@@ -108,6 +108,31 @@ test.describe("native assistant (enabled verification build, fixture API)", () =
   });
 
   for (const width of [320, 390]) {
+    test(`the AI disclosure is visible on first open, inside the panel header (${width}px)`, async ({
+      page,
+    }, info) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto(start(info.project.name, "/"));
+      await openPanel(page);
+      const disclosure = panel(page).getByTestId("assistant-ai-disclosure");
+      await expect(disclosure).toBeVisible();
+      await expect(disclosure).toHaveText("Asistente con IA. Usa la información de la tienda.");
+      await expect(panel(page).getByTestId("assistant-ai-badge")).toBeVisible();
+      await expect(panel(page)).toHaveAttribute(
+        "aria-describedby",
+        (await disclosure.getAttribute("id")) ?? "",
+      );
+      const [box, view] = [await disclosure.boundingBox(), page.viewportSize()];
+      expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+      expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(view?.width ?? 0);
+      expect(box?.y ?? 0).toBeLessThan(view?.height ?? 0);
+      // Readable: 12 px or larger, not a hidden or clipped text.
+      const size = await disclosure.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(size).toBeGreaterThanOrEqual(12);
+    });
+  }
+
+  for (const width of [320, 390]) {
     test(`a partial resource selection is distinguished from the full nine-PDF kit at 200 percent (${width}px)`, async ({
       page,
     }) => {
