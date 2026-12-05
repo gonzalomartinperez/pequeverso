@@ -78,7 +78,7 @@ Verbatim list: `ecosystem.md` section 2.1 (requirements 1-12, binding). Repo-spe
 - Hotmart internals (payment methods per country, bump behaviour, native pixel consent) are not verifiable from the repo.
 - The live pixel finding, the 4-hour static cache and the hub LCP numbers are measured; their causes are hypotheses until the M3 trace tasks run.
 - Spain and EU items (GDPR art. 27 representative, European Accessibility Act scope for a one-person third-country seller, VAT display in Hotmart's euro checkout) come from general knowledge and the repo's own checklist, not from sources opened this session; counsel confirms them (PV-D8).
-- Branch flow: EX-PV-16 (squash into `develop`) is superseded; every merge is a merge commit (ecosystem section 3, rulesets allow merge commits only).
+- Branch flow: EX-PV-16 (squash into `develop`) is superseded; every merge is a merge commit (ecosystem section 3; verified 2026-12-05: the `develop` first-parent history is merge commits only, while the rulesets still list both `merge` and `squash` as allowed methods, so the rule holds by working agreement).
 - Declined nice-to-haves: a recorded fixture of the real third-party cost lane is not added to this plan (M2-1 captures it on its first run and stores it under `ratchets/`); test names are given only where a file already exists (`tracking.test.ts`, `tracking.spec.ts`), the rest are named by the implementing agent in its PR to avoid inventing paths.
 - Phase V (VPS) items: assistant activation, in-house analytics collection, RUM ingestion.
 

@@ -16,9 +16,9 @@ may only fall. `measuredAt`, `commit` and `source` say where the baseline comes 
   A ratchet with a `mode` must set `calibrated: true` (values taken from real CI runs, not
   placeholders) once it enforces, and a unit test fails otherwise. Postponing `expires`, going
   enforce to warn or withdrawing `calibrated` counts as loosening.
-- Baselines today: `interaction` (frame time, LoAF and INP proxy; `warn` until its `expires`, see docs/development.md), `mutation` (M2-3, scoped modules, no collector in the scorecard yet), `coverage`, `diff-coverage` (changed-line floor per PR, `tools/ci/diff-coverage.ts`), `bundle`, `lighthouse` (live, mobile), `lighthouse-lab` (production-config export, CI gate `tools/lhci-assert.ts`), `a11y`, `repo-size` and
-  `complexity` (enforced by `tests/unit/complexity.test.ts`, M4-3). The plan adds more files as their gates land (`ci-duration`, `mutation`,
-  `design-lint`, `scorecard-axes`, ...); the nightly scorecard (M2-9) compares measurements with
+- Baselines today: `interaction` (frame time, LoAF and INP proxy; `mode` and `expires` are in the file, see docs/development.md), `mutation` (M2-3, scoped modules, no collector in the scorecard yet), `coverage`, `diff-coverage` (changed-line floor per PR, `tools/ci/diff-coverage.ts`), `bundle`, `lighthouse` (live, mobile), `lighthouse-lab` (production-config export, CI gate `tools/lhci-assert.ts`), `a11y`, `design-lint` (legacy counts of the design lint), `repo-size` and
+  `complexity` (enforced by `tests/unit/complexity.test.ts`, M4-3). The plan adds more files as their gates land (`ci-duration`,
+  `scorecard-axes`, ...); the nightly scorecard (M2-9) compares measurements with
   these baselines.
 
 ## Scorecard run (M2-9)
@@ -39,10 +39,12 @@ and per axis (D*, P*, C*) which metrics feed it (an axis with an absent or empty
 The nightly `scorecard` job produces coverage, bundle and repo size itself and requires coverage and
 bundle. It leaves Lighthouse `missing` on purpose: the `lighthouse` baselines are the live site,
 while the nightly lab run is the local export, so they are not comparable (the M2-1 production-config
-lane adds its own keys). Two regressions are expected on the first nightlies and are reported, not
-hidden: `repo-size` is exceeded until M2-5 shrinks the visual baselines, and `coverage` is currently
-below its floor on develop (lines about 96.05 against 96.19, branches about 87.46 against 88.11;
-M2-5 owns the coverage gate). Do not loosen either baseline.
+lane adds its own keys). Regressions are reported, not hidden, and the baselines are not loosened. State when this was
+written (2026-12-05): `repo-size` was exceeded on the nightly and was brought back under its
+ceiling in M6-1 (#262, ceiling 45125000 bytes). `coverage` still holds the 2026-11-09 floors
+(lines 96.19, branches 88.11, functions 92.78, `measuredAt` 2026-11-09); they are tightened by
+raising the values to a fresh measurement. The `bundle` ceilings are blocked on an
+owner decision recorded in `docs/master-plan/progress.md`.
 
 `lighthouse-lab` starts from the medians of CI run 43592256267 (first-party `js-kb` gated, `third-party-js-kb`
 reported at WARN only, revisit in M3-3). To tighten it later, download the `lighthouse` artifact and run
