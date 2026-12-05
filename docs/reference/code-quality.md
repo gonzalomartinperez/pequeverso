@@ -9,8 +9,7 @@ Next config; files Node runs directly are erasable TypeScript executed by Node's
 forwarded values declare `| undefined`), `noImplicitReturns`, `noImplicitOverride`,
 `erasableSyntaxOnly`, `verbatimModuleSyntax`; unused code is Biome's job. Server Components by default and client
 islands only where the browser is required; Tailwind utilities over the tokens in
-`src/app/globals.css` (kebab-case files, `data-slot` roots, cva variants; CSS Modules only for
-custom geometry, never with `@apply`; see `docs/design-system.md`); concise JSDoc on exported symbols, no narrative
+`src/app/globals.css` (kebab-case files, `data-slot` roots, cva variants; custom geometry only in plain `pv-*` stylesheets, never with `@apply`, and the assistant's CSS Module is the only one; see `docs/design-system.md`); concise JSDoc on exported symbols, no narrative
 comments; no dead code (knip is a gate); business facts come from `config/` and `config/products`.
 
 ## Gates

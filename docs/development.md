@@ -89,7 +89,7 @@ With the optional variables empty no pixel is injected and the Conversions API r
 
 - Server Components by default; `"use client"` only at leaves that need the browser.
 - Copy in `content/es/*.ts` (typed objects), facts in `config/*.ts`; Tailwind utilities use tokens
-  from `src/app/globals.css`. CSS Modules are reserved for custom geometry; see the design system.
+  from `src/app/globals.css`. Custom geometry lives in plain `pv-*` stylesheets next to the component (page wall, playground); the assistant keeps the only CSS Module.
 - TypeScript for every new file (ADR-0007). Scripts, server code, unit tests and anything they
   import run under Node's type stripping: erasable syntax only (no `enum`, runtime `namespace`
   or parameter properties), `import type` for types, relative imports with the `.ts` extension,

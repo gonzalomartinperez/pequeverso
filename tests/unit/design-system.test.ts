@@ -19,10 +19,15 @@ function files(dir: string, pattern: RegExp): string[] {
 const read = (file: string): string => readFileSync(file, "utf8");
 const globals = read("src/app/globals.css");
 
-test("CSS Modules never use @apply", () => {
-  for (const file of files("src", /\.module\.css$/)) {
+test("no stylesheet under src uses @apply (modules and plain pv-* sheets)", () => {
+  for (const file of files("src", /\.css$/)) {
     assert.ok(!/@apply\b/.test(read(file)), `${toPosix(relative(".", file))} uses @apply`);
   }
+});
+
+test("the legacy product-page CSS Modules are gone; only the assistant keeps one (M5-2)", () => {
+  const modules = files("src", /\.module\.css$/).map((file) => toPosix(relative(".", file)));
+  assert.deepEqual(modules, ["src/features/assistant/presentation/assistant.module.css"]);
 });
 
 test("nothing imports retired source roots or PascalCase shared folders", () => {

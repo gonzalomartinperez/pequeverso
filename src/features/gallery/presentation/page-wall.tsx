@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { getImage } from "@/shared/media/media.ts";
 import { MediaImage } from "@/shared/media/media-image.tsx";
 import { cn } from "@/shared/styles/cn.ts";
-import styles from "./page-wall.module.css";
+import "./page-wall.css";
 import { WallToggle } from "./wall-toggle";
 
 type Props = {
@@ -32,13 +32,13 @@ function lap(ids: readonly string[]): string[] {
 
 function Lap({ ids, hidden }: { ids: readonly string[]; hidden?: boolean }) {
   return (
-    <div className={styles.lap} aria-hidden={hidden ? "true" : undefined}>
+    <div className="pv-wall-lap" aria-hidden={hidden ? "true" : undefined}>
       {ids.map((id, index) => (
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: a lap repeats pages; order is fixed #177
           key={`${id}-${index}`}
           className={cn(
-            styles.card,
+            "pv-wall-card",
             "rounded-[18px] bg-white p-1.5 shadow-float [&_img]:rounded-[12px]",
           )}
           style={{ "--card-rotate": TILTS[index % TILTS.length] } as CSSProperties}
@@ -66,20 +66,20 @@ export function PageWall({ ids, label, rows = 2, className }: Props) {
     "--wall-height": "clamp(9.5rem, 14vw + 4rem, 14.5rem)",
   } as CSSProperties;
   return (
-    <div data-slot="page-wall" className={cn(styles.wall, "relative", className)} style={style}>
+    <div data-slot="page-wall" className={cn("pv-wall relative", className)} style={style}>
       <ul className="sr-only" aria-label={label}>
         {ids.map((id) => (
           <li key={id}>{getImage(id).alt}</li>
         ))}
       </ul>
-      <div className={styles.tilt}>
+      <div className="pv-wall-tilt">
         {split.map((row, index) => {
           const cards = lap(row);
           return (
             <div
               // biome-ignore lint/suspicious/noArrayIndexKey: at most two fixed rows #177
               key={index}
-              className={styles.row}
+              className="pv-wall-row"
               data-direction={index % 2 === 1 ? "reverse" : "forward"}
               style={
                 {
@@ -88,7 +88,7 @@ export function PageWall({ ids, label, rows = 2, className }: Props) {
               }
               aria-hidden="true"
             >
-              <div className={styles.track} data-slot="page-wall-track">
+              <div className="pv-wall-track" data-slot="page-wall-track">
                 <Lap ids={cards} />
                 <Lap ids={cards} hidden />
               </div>
