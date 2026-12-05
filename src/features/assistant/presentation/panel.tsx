@@ -270,13 +270,26 @@ export function AssistantPanel({
                     className={cx(styles.headerMark, "rounded-full bg-white")}
                   />
                   <div className="min-w-0 [overflow-wrap:anywhere]">
-                    <h2
-                      id={titleId}
-                      className={cx(styles.headerTitle, "m-0 font-sans font-bold text-white")}
+                    <div className="flex items-center gap-1.5">
+                      <h2
+                        id={titleId}
+                        className={cx(styles.headerTitle, "m-0 font-sans font-bold text-white")}
+                      >
+                        {t.name}
+                      </h2>
+                      <span
+                        aria-hidden="true"
+                        data-testid="assistant-ai-badge"
+                        className="rounded-pill bg-gold px-1.5 text-tiny leading-snug font-extrabold text-ink"
+                      >
+                        {t.aiBadge}
+                      </span>
+                    </div>
+                    <p
+                      id={descriptionId}
+                      data-testid="assistant-ai-disclosure"
+                      className="m-0 text-tiny leading-snug text-white/80"
                     >
-                      {t.name}
-                    </h2>
-                    <p id={descriptionId} className="sr-only">
                       {t.aiDisclosure}
                     </p>
                   </div>
