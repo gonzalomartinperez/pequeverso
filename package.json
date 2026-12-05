@@ -45,6 +45,7 @@
     "test:browser:prod": "PW_SET=prod playwright test",
     "knip": "knip --no-progress",
     "knip:production": "knip --no-progress --production",
+    "csp:hashes": "SITE_DIR=${SITE_DIR:-site} node tools/csp-hash-spike.ts",
     "check:bundle": "SITE_DIR=${SITE_DIR:-site} node tools/check-bundle-budget.ts",
     "scorecard": "node tools/scorecard/run.ts",
     "complexity": "node tools/complexity.ts",

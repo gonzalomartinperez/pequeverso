@@ -65,7 +65,7 @@ without ever reaching Node.
 ## Alternatives considered
 
 - **Nonce per request.** Rejected: needs request-time rendering (AGENTS.md), defeats CDN caching.
-- **Per-route script hashes now.** Deferred to M5-9 (a generated CSP hash file, build-time
+- **Per-route script hashes now.** Spiked in M5-9 (`docs/verification/csp/2026-12-05-m5-9-hash-spike.md`): feasible through a post-build `routes-manifest.json` patch, not adopted before the M7 rollout; the decision stands. Originally deferred to M5-9 (a generated CSP hash file, build-time
   extraction, route-specific `headers()`): Next's inline bootstrap changes every build and the
   Hotmart and Meta snippets are third-party. If the spike works, `'unsafe-inline'` leaves
   `script-src`; if not, this decision stands.
