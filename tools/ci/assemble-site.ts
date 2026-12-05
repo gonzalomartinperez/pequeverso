@@ -1,7 +1,7 @@
 /**
  * Assembles the deployable standalone tree, minus node_modules, into a NEW directory:
  *
- *   NEXT_OUTPUT=standalone npm run build && node tools/ci/assemble-site.ts [site]
+ *   npm run build && node tools/ci/assemble-site.ts [site]
  *
  * `site/` is what Hostinger's Node.js Web App serves after its own build: the standalone
  * `server.js`, `package.json`, `.next/` and `media/`, plus `.next/static` and `public/` (which

@@ -74,7 +74,7 @@ test("isolatedBuild builds a copy with an explicit environment and hands over th
       assert.equal(existsSync(join(site, "node_modules")), false);
       seen = JSON.parse(readFileSync(join(site, "public/seen-env.json"), "utf8"));
     });
-    assert.deepEqual(seen, { output: "standalone", extra: "yes", leaked: null });
+    assert.deepEqual(seen, { extra: "yes", leaked: null });
     // The repository itself is never built into or assembled.
     assert.equal(existsSync(join(root, ".next")), false);
     assert.equal(existsSync(join(root, "site")), false);

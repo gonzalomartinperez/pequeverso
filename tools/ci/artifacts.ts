@@ -349,7 +349,6 @@ function expectedBinding(): Binding {
   if (process.env.CI_CANDIDATE_SHA && process.env.CI_CANDIDATE_SHA !== source)
     throw new Error("Candidate mismatch");
   const keys = [
-    "NEXT_OUTPUT",
     "NEXT_PUBLIC_SITE_URL",
     "NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO",
     "NEXT_PUBLIC_META_PIXEL_ID",

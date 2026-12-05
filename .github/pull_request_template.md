@@ -30,6 +30,6 @@
 - [ ] Keyboard, focus and reduced-motion reviewed (where the change is interactive)
 - [ ] Hotmart still owns payment, delivery and refunds; no `InitiateCheckout` or `Purchase` event
 - [ ] Prices, guarantee, checkout URL and other facts come from `config/`, not copy
-- [ ] Static export and `NEXT_OUTPUT=standalone` both still build
+- [ ] `npm run build` (the standalone production build) still passes
 - [ ] The native assistant stays disabled (`npm run check:assistant-disabled`)
 - [ ] No secrets, originals, product files or customer data committed

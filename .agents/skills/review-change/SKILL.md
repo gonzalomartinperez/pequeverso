@@ -20,8 +20,8 @@ Check, in this order, and cite file paths:
    motion honoured, media alternatives.
 4. Performance: LCP element has priority and explicit size, everything else lazy, no layout shift from
    the widget slot or fonts, no new dependency without justification.
-5. Both targets: nothing that breaks `output: 'export'` or `standalone`; edge rules only in
-   `config/edge-rules.json`; golden `.htaccess` updated.
+5. Build target: the standalone server only; edge rules only in `config/edge-rules.json` and the
+   headers snapshot (`tests/unit/fixtures/headers.json`) updated when they change.
 6. Assistant: stays disabled in publishable builds (`npm run check:assistant-disabled`), no tracking,
    checkout or cart features, contract pinned to a committed API revision (`docs/explanation/assistant.md`).
 7. Tests: the behaviour is covered by unit or Playwright tests; CI is green; PR body states what was

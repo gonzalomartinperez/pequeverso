@@ -2,7 +2,7 @@ import bundleAnalyzer from "@next/bundle-analyzer";
 import { withCn } from "cn/next";
 import type { NextConfig } from "next";
 import { parseAssistantEnv } from "../src/features/assistant/flag.ts";
-import { buildOutput, isHostingerNodeBuilder } from "../tools/lib/build-target.ts";
+import { isHostingerNodeBuilder } from "../tools/lib/build-target.ts";
 import { loadEdgeRules, toNextHeaders, toNextRedirects } from "../tools/lib/edge-rules.ts";
 import { SceneBudgetPlugin } from "../tools/scene-budget-plugin.ts";
 import { designGalleryEnabled } from "./design-gallery-env.ts";
@@ -14,14 +14,9 @@ import { parseAnalyticsEnv } from "./site-analytics-env.ts";
  * with native type stripping, so it and everything it imports must stay erasable TypeScript with
  * explicit `.ts` relative imports.
  *
- * Build target selection:
- *
- * - Static export (build script default, parity only until M4; ADR-0010): `NEXT_OUTPUT` unset or
- *   "export"; redirects and headers come from the generated .htaccess (tools/gen-htaccess.ts).
- * - Node server (production): `NEXT_OUTPUT=standalone`, or automatically when the build runs inside Hostinger's
- *   Node.js Web App builder (its working directory lives under `/hbuilds/`). Hostinger wraps this
- *   config and forces `output: 'standalone'` itself; here we make sure the same redirects/headers
- *   from config/edge-rules.json are attached, since no .htaccess of ours is served in that mode.
+ * Build target: always `output: "standalone"` (ADR-0010), the Node server Hostinger's Node.js Web
+ * App builds and runs. Redirects and headers from config/edge-rules.json are attached here as
+ * `redirects()` and `headers()`; no `.htaccess` of ours is served.
  *
  * Builds use `next build --webpack` (package.json): Hostinger's builder has GLIBC 2.28, where the
  * native SWC/Turbopack bindings cannot load and only the WASM fallback (webpack-compatible) works.
@@ -31,7 +26,6 @@ import { parseAnalyticsEnv } from "./site-analytics-env.ts";
  * before the compiler starts (dev, build and typegen alike); `SceneBudgetPlugin` records the
  * chunk closure of the deferred 3D scene for `tools/check-scene-budget.ts`.
  */
-const output = buildOutput();
 const edgeRules = loadEdgeRules();
 
 /**
@@ -72,7 +66,7 @@ const productAnalytics = parseAnalyticsEnv({
 });
 
 const nextConfig: NextConfig = {
-  output,
+  output: "standalone",
   env: {
     ...assistantEnv,
     NEXT_PUBLIC_PRODUCT_ANALYTICS_ENABLED: productAnalytics.enabled ? "true" : "false",
@@ -80,15 +74,8 @@ const nextConfig: NextConfig = {
       ? new URL(productAnalytics.endpoint).origin
       : "",
   },
-  // Route handlers live only in the standalone build: `*.standalone.ts` is a page extension there
-  // and plain `route.standalone.ts` files are ignored by the static export (a POST handler breaks
-  // `output: "export"`). See docs/decisions/ADR-0005-conversions-api-relay.md.
-  pageExtensions: [
-    ...(designGallery ? ["design.tsx"] : []),
-    ...(output === "standalone" ? ["standalone.ts", "standalone.tsx"] : []),
-    "tsx",
-    "ts",
-  ],
+  // `page.design.tsx` routes only when `design.tsx` is a page extension (state gallery above).
+  pageExtensions: [...(designGallery ? ["design.tsx"] : []), "tsx", "ts"],
   trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
@@ -102,12 +89,8 @@ const nextConfig: NextConfig = {
     if (!dev && !isServer) config.plugins.push(new SceneBudgetPlugin());
     return config;
   },
-  ...(output === "standalone"
-    ? {
-        redirects: async () => toNextRedirects(edgeRules),
-        headers: async () => toNextHeaders(edgeRules),
-      }
-    : {}),
+  redirects: async () => toNextRedirects(edgeRules),
+  headers: async () => toNextHeaders(edgeRules),
 };
 
 const withAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === "1", openAnalyzer: false });

@@ -35,10 +35,8 @@ Production reachability exposed two obsolete, unreferenced price renderers (`pri
 and `price-tag.tsx`), previously hidden by the broad shared-UI entry glob. Retire them rather
 than invent consumers or expand exemptions. The original 230-module equivalence receipt remains
 historical: the final comparison retains 228 unchanged runtime modules and two explicitly retired,
-unreferenced modules. `tools/serve-static.ts` is an exact production Knip entry and project file because
-`tools/start.ts` selects it through a computed file URL and `start:static` invokes it directly;
-this preserves analysis of the actual static-server consumer of `createMetaCapiHandler` without
-changing the relay implementation or marking every CLI as a production entry.
+unreferenced modules. The static server tool that was an exact production Knip entry at the time was retired at M4-2
+(ADR-0010); `createMetaCapiHandler` remains as a unit-test transport tagged `@internal`.
 The development-only CLI globs exclude that exact file so their production negations do not
 cancel its explicit entry/project membership. The separate media package's `build` and `check`
 scripts invoke `tools/media/media-build.ts`; an explicit `tools/media` Knip workspace binds its

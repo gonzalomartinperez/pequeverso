@@ -32,10 +32,9 @@ Spanish. Read this file first, then the doc that matches your task.
   `InitiateCheckout` or `Purchase`. A thank-you URL is not proof of payment; never expose files.
 - **Business facts are configuration, not copy.** Prices, composition, guarantee period, checkout
   URL and social profiles live in `config/`. Do not invent testimonials, results, guarantees or claims.
-- **Both build targets must keep working.** `NEXT_OUTPUT=standalone` is production (ADR-0010); the
-  static export is a parity build only, kept until M4 retires it.
-  No `proxy.ts`, no request-time APIs, no runtime image optimization. Redirects and headers only in
-  `config/edge-rules.json` (rendered to `.htaccess` and `next.config`).
+- **One build target: the Node standalone server** (ADR-0010; the static export was retired at
+  M4-2). Keep pages statically prerendered: no `proxy.ts`, no request-time APIs, no runtime image
+  optimization. Redirects and headers only in `config/edge-rules.json` (attached by `config/next.ts`).
 - **Media enters the repo only through `tools/media` with a `media/manifest.json` record** (source
   path outside the repo, provenance, rights, export parameters). Never commit originals, product
   PDFs, backups or anything with unresolved rights. Budget: 5 MB per file, 25 MB total.
@@ -70,12 +69,12 @@ Spanish. Read this file first, then the doc that matches your task.
   then a PR `main` → `develop` (merge commit). Both branches are protected rulesets (required
   checks `ci` + `ci-gate`; branch names and PR titles follow the flow by working agreement, with no workflow enforcing it). Conventional Commits with a body that states what was verified
   and what was not.
-- Before opening a PR: `npm run check` and the relevant `npm run test:browser` projects. Keep
-  `docs/generated/htaccess.txt` in sync (`node tools/gen-htaccess.ts`).
+- Before opening a PR: `npm run check` and the relevant `npm run test:browser` projects. Browser
+  gates run against the assembled site: `npm run build:site` first.
 - One owner per lockfile change; dependency updates are their own PR.
 - Optional tagged publication uses `vX.Y.Z` manually through the `Deploy` workflow with environment
-  approval; it publishes the export to the `deploy` branch (pulled by Hostinger Git) and verifies
-  the deployed commit, not just an HTTP 200. Never commit to `deploy` by hand.
+  approval; it builds the standalone server, promotes the commit to the `release` branch and
+  verifies the deployed commit, not just an HTTP 200.
 
 ## Physical module ownership
 

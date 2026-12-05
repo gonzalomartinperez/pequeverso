@@ -7,9 +7,7 @@ import {
 } from "@server/meta-capi.ts";
 
 /**
- * Meta Conversions API relay for the standalone target (`POST /api/meta/events/`). The file
- * exists only in standalone builds: `config/next.ts` adds the `standalone.ts` page extension
- * there and the static export ignores it (a POST handler breaks `output: "export"`). The
+ * Meta Conversions API relay (`POST /api/meta/events/`). The
  * validation, dedup payload and upstream call live in `src/features/tracking/adapters/server/meta-capi.ts`; environment is
  * read at request time so the token never enters a build.
  */

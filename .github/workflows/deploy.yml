@@ -1,11 +1,10 @@
 name: Deploy
 
-# Gated release to Hostinger through Hostinger's Git integrations (no SSH, no secrets):
-# 1. build the static export of the requested tag/commit with the environment's variables;
-# 2. publish `out/` (with .htaccess and build-info.json) to the `deploy` branch as a
-#    single orphan commit — for a Hostinger *website* whose Git deployment pulls that branch
-#    into public_html (no build on the host) — and promote the source commit to `release`,
-#    the branch a Hostinger *Node.js Web App* builds and runs (standalone, webpack build);
+# Gated release to Hostinger's Node.js Web App through its Git integration (no SSH, no secrets):
+# 1. build the standalone server of the requested tag/commit with the environment's variables
+#    and run the launch gates on it;
+# 2. promote the source commit to `release`, the branch a Hostinger Node.js Web App can build and
+#    run (standalone, webpack build; ADR-0010);
 # 3. wait for the host to pick it up and verify the deployed revision over HTTP.
 # The `production` environment requires an approval; rollback = re-run with the previous tag.
 # See docs/deployment.md.
@@ -35,17 +34,16 @@ env:
 
 jobs:
   release:
-    name: Build, publish deploy branch, promote release branch
+    name: Build and promote the release branch
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      contents: write # pushes the deploy(-staging) and release(-staging) branches
+      contents: write # pushes the release(-staging) branch
     environment:
       name: ${{ inputs.target }}
       url: ${{ env.NEXT_PUBLIC_SITE_URL }}
     env:
       REF_NAME: ${{ inputs.ref }}
-      DEPLOY_BRANCH: ${{ inputs.target == 'production' && 'deploy' || 'deploy-staging' }}
       RELEASE_BRANCH: ${{ inputs.target == 'production' && 'release' || 'release-staging' }}
       # Business values come from the environment's variables (Settings → Environments → <target>);
       # environment-scoped `vars` resolve only inside a job that declares the environment, hence
@@ -99,30 +97,10 @@ jobs:
           set -euo pipefail
           test -n "$NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO" || { echo "::error::Set NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO (or NEXT_PUBLIC_CHECKOUT_URL) in the environment's variables"; exit 1; }
           npm run build
-          test -f out/.htaccess && test -f out/build-info.json && test -f out/index.html
-          # Published exports must not contain the assistant (no-op until the check exists).
+          test -f public/build-info.json && test -f .next/BUILD_ID && test -f .next/standalone/server.js
+          # Published builds must not contain the assistant (no-op until the check exists).
           npm run --if-present check:assistant-disabled
           npm run check:design-gallery-disabled
-
-      - name: Publish static export to the deploy branch
-        env:
-          SHA: ${{ steps.meta.outputs.sha }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # Orphan commit containing only the exported files; history stays tiny.
-          git checkout --orphan "$DEPLOY_BRANCH-tmp"
-          git rm -rfq --cached . >/dev/null
-          find . -mindepth 1 -maxdepth 1 ! -name out ! -name .git -exec rm -rf {} +
-          shopt -s dotglob
-          mv out/* .
-          rmdir out
-          printf 'Static export of %s (%s). Built by the Deploy workflow; do not edit.\n' "$REF_NAME" "$SHA" > DEPLOY-README.txt
-          git add -A
-          git commit -qm "deploy: $REF_NAME ($SHA)"
-          git push --force origin "HEAD:refs/heads/$DEPLOY_BRANCH"
-          echo "published $DEPLOY_BRANCH at $(git rev-parse HEAD)"
 
       - name: Promote the source commit to the release branch (Hostinger Node.js Web App mode)
         # If the hPanel Node.js app is connected to `release` instead of `main`, this is what
@@ -143,7 +121,6 @@ jobs:
             echo "| | |"
             echo "|---|---|"
             echo "| Commit | $SHA |"
-            echo "| Static export branch | $DEPLOY_BRANCH |"
             echo "| Node app source branch | $RELEASE_BRANCH |"
             echo "| Site | $SITE_URL |"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -19,8 +19,7 @@ refunds; the site owns the explanation. Business facts live in typed configurati
 
 - Next.js 16 App Router and React 19: Server Components by default, small client islands.
 - Production is the Hostinger Node.js Web App building `main` as a standalone server
-  ([ADR-0010](docs/decisions/ADR-0010-standalone-production-target.md)); the static export is a
-  parity build until it is retired.
+  ([ADR-0010](docs/decisions/ADR-0010-standalone-production-target.md)); the static export was retired at M4-2.
 - Strict TypeScript 7, Tailwind 4 with owned shadcn/Base UI primitives, one light theme
   ([ADR-0006](docs/decisions/ADR-0006-shadcn-tailwind-design-system.md)).
 - Accessibility (WCAG 2.2 AA), CLS and LCP budgets are acceptance criteria, checked by Playwright,
@@ -58,7 +57,7 @@ variables; see [.env.example](.env.example) and [docs/development.md](docs/devel
 ## Usage
 
 - Browser gates: `npm run test:browser` after `npx playwright install --with-deps chromium`.
-- Production build: `NEXT_OUTPUT=standalone` (ADR-0010); verify the deployed SHA at `/build-info.json`.
+- Production build: `npm run build` (the standalone server, ADR-0010); `npm run build:site` assembles `site/` for the browser gates; verify the deployed SHA at `/build-info.json`.
 - Change copy, prices or products: [content model](docs/reference/content-model.md) and `config/`.
 - Release and verification: [deployment](docs/deployment.md). Live site: https://pequeverso.com/
 

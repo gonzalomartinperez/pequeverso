@@ -6,7 +6,6 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildOutput } from "./lib/build-target.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -30,8 +29,8 @@ const info = {
   sha: process.env.GITHUB_SHA || git("rev-parse HEAD") || "unknown",
   ref: process.env.GITHUB_REF_NAME || git("rev-parse --abbrev-ref HEAD") || "unknown",
   builtAt: new Date().toISOString(),
-  // Same detection as config/next.ts: Hostinger's builder is standalone without NEXT_OUTPUT.
-  output: buildOutput(),
+  // Production is always the standalone server (ADR-0010); the field is checked by the artifact tools.
+  output: "standalone",
   site_analytics:
     process.env.NEXT_PUBLIC_PRODUCT_ANALYTICS_ENABLED === "true" ? "enabled" : "disabled",
   assistant:

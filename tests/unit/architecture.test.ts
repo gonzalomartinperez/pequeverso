@@ -159,8 +159,8 @@ describe("store architecture", () => {
     }
     const positive = new Map([
       [
-        "src/app/api/meta/events/route.standalone.ts",
-        sourceModule("route.standalone.ts", 'import { relay } from "@server/meta-capi.ts";'),
+        "src/app/api/meta/events/route.ts",
+        sourceModule("route.ts", 'import { relay } from "@server/meta-capi.ts";'),
       ],
       [
         "src/features/tracking/adapters/server/meta-capi.ts",
@@ -291,7 +291,7 @@ describe("store architecture", () => {
   it("preserves existing route, component, feature, generated and public-content placements", () => {
     const files = [
       "src/app/[product]/page.tsx",
-      "src/app/api/meta/events/route.standalone.ts",
+      "src/app/api/meta/events/route.ts",
       "src/shared/editorial/section.tsx",
       "src/shell/site-header.tsx",
       "src/shared/ui/button.tsx",

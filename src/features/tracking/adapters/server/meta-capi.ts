@@ -1,8 +1,7 @@
 // First-party relay for the Meta Conversions API: the browser posts the events it already sent
 // to the pixel (same event ids) and this handler forwards them to Graph API from the server so
 // Meta deduplicates browser/server pairs. Transport-agnostic core (createMetaCapiRelay) used by
-// the Node adapter in tools/serve-static.ts (static export) and by the standalone route
-// handler src/app/api/meta/events/route.standalone.ts. Zero package dependencies: Node built-ins
+// the route handler src/app/api/meta/events/route.ts. Zero package dependencies: Node built-ins
 // plus the import-free consent policy (the consent cookie gate, ADR-0016), both runnable by `node`.
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { isIP } from "node:net";
@@ -57,7 +56,7 @@ export type MetaCapiRelay = {
   pending: Set<Promise<void>>;
 };
 
-/** Node `http` adapter; resolves `false` for paths it does not own. */
+/** Node `http` test adapter; resolves `false` for paths it does not own. */
 export type MetaCapiHandler = ((req: IncomingMessage, res: ServerResponse) => Promise<boolean>) & {
   pending: Set<Promise<void>>;
 };
@@ -404,9 +403,12 @@ function header(headers: IncomingMessage["headers"], name: string): string | und
 }
 
 /**
- * Node `http` adapter for the static server: `(req, res) => Promise<boolean>` that answers
+ * Node `http` adapter used by the unit tests as a transport for the relay (production serves the
+ * route handler src/app/api/meta/events/route.ts): `(req, res) => Promise<boolean>` that answers
  * `/api/meta/events/` (slash-less form accepted) and returns `false` for any other path so the
  * caller continues. `handler.pending` is the relay's set of upstream promises.
+ *
+ * @internal
  */
 export function createMetaCapiHandler(options: RelayOptions): MetaCapiHandler {
   const relay = createMetaCapiRelay(options);

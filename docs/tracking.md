@@ -58,11 +58,10 @@ error, token in the `Authorization: Bearer` header, never logged).
 
 Server: `createMetaCapiRelay()` in `src/features/tracking/adapters/server/meta-capi.ts` is a transport-agnostic core
 (`process({ method, bodyText, contentType, origin, host, ip, userAgent }) → { status, headers,
-body? }` plus the background upstream sender). Two thin adapters call it: the Node `req/res`
-handler mounted by `tools/serve-static.ts` (accepts both `/api/meta/events/` and
-`/api/meta/events`), and the standalone route handler
-`src/app/api/meta/events/route.standalone.ts` (Next's own server on Hostinger; env read at
-request time; IP from `cf-connecting-ip` → first `x-forwarded-for`).
+body? }` plus the background upstream sender). The route handler
+`src/app/api/meta/events/route.ts` calls it (Next's own server on Hostinger; env read at
+request time; IP from `cf-connecting-ip` → first `x-forwarded-for`; the slash-less form redirects
+to `/api/meta/events/`).
 
 Contract:
 
@@ -90,8 +89,6 @@ upstream failure (`meta-capi: upstream 4xx 400 code=190 ...` = invalid token) an
 `meta-capi: enabled|disabled` at boot. A missing or invalid token never affects the page: the
 endpoint answers `204`/`202` before Meta is contacted.
 
-Static hosting mode (`deploy` branch, no Node) has no relay: the endpoint returns the 404 page and
-the browser ignores it. Only the Node.js Web App mode gains the Conversions API.
 
 ## Consent (prior opt-in)
 

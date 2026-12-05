@@ -47,7 +47,6 @@ export function isolatedBuild(
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
         GITHUB_SHA: sha,
-        NEXT_OUTPUT: "standalone",
         ...env,
       },
     });

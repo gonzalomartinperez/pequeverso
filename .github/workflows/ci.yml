@@ -27,7 +27,6 @@ env:
   NEXT_PUBLIC_ASSISTANT_ENABLED: "false"
   NEXT_PUBLIC_ASSISTANT_API_ORIGIN: ""
   NEXT_PUBLIC_DESIGN_GALLERY: ""
-  NEXT_OUTPUT: standalone
 jobs:
   classify:
     uses: gonzalomartinperez/engineering-standards/.github/workflows/classify.yml@1f33be46bcb95f42f550f74608bc679cae5575ad # v1.0.0
@@ -305,7 +304,7 @@ jobs:
         run: |
           node -e 'require("next/dist/build/swc").loadBindings().then((b) => { if (!b.isWasm) throw new Error("expected the WASM SWC bindings on glibc 2.28"); console.log("swc: wasm bindings loaded"); })'
       - name: Build standalone (webpack, WASM SWC)
-        run: npm run build:standalone
+        run: npm run build
       - name: Smoke the standalone server
         run: |
           set -euo pipefail

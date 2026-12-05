@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { hstsValue, loadEdgeRules, toHtaccess, toNextHeaders } from "../../tools/lib/edge-rules.ts";
+import { hstsValue, loadEdgeRules, toNextHeaders } from "../../tools/lib/edge-rules.ts";
 
 // ADR-0014: the enforced policy and the staged HSTS plan are reviewed contracts.
 const rules = loadEdgeRules(undefined, {});
@@ -12,10 +12,9 @@ function directive(name: string): string[] {
   return found.find(([head]) => head === name)?.slice(1) ?? [];
 }
 
-test("the policy is enforced (not report-only) on both targets", () => {
+test("the policy is enforced (not report-only) on the Next headers", () => {
   assert.ok(csp, "Content-Security-Policy must be set");
   assert.equal(security?.headers["Content-Security-Policy-Report-Only"], undefined);
-  assert.match(toHtaccess(rules), /Header always set Content-Security-Policy "default-src/);
   assert.ok(
     toNextHeaders(rules).some((rule) =>
       rule.headers.some((header) => header.key === "Content-Security-Policy"),
@@ -89,19 +88,17 @@ test("HSTS is staged: the active stage is in the plan, the last stage is one yea
     .find((header) => header.key === "Strict-Transport-Security");
   assert.equal(sts?.value, "max-age=604800");
   assert.doesNotMatch(JSON.stringify(toNextHeaders(rules)), /preload/i);
-  assert.doesNotMatch(toHtaccess(rules), /preload/i);
 });
 
-test("CSP_MODE=report-only moves the same policy to the report-only header on both targets", () => {
+test("CSP_MODE=report-only moves the same policy to the report-only header on the Next headers", () => {
   const relaxed = loadEdgeRules(undefined, { CSP_MODE: "report-only" });
   const header = relaxed.headers.find((rule) => rule.id === "security")?.headers;
   assert.equal(header?.["Content-Security-Policy"], undefined);
   assert.equal(header?.["Content-Security-Policy-Report-Only"], csp);
-  assert.match(
-    toHtaccess(relaxed),
-    /Header always set Content-Security-Policy-Report-Only "default-src/,
+  assert.doesNotMatch(
+    JSON.stringify(toNextHeaders(relaxed)),
+    /"key":"Content-Security-Policy","value"/,
   );
-  assert.doesNotMatch(toHtaccess(relaxed), /Header always set Content-Security-Policy "/);
   assert.ok(
     toNextHeaders(relaxed).some((rule) =>
       rule.headers.some((h) => h.key === "Content-Security-Policy-Report-Only"),
@@ -112,7 +109,7 @@ test("CSP_MODE=report-only moves the same policy to the report-only header on bo
 test("CSP_MODE empty or enforce keeps the golden enforced policy; junk fails", () => {
   for (const mode of ["", "enforce", " enforce "]) {
     const same = loadEdgeRules(undefined, { CSP_MODE: mode });
-    assert.equal(toHtaccess(same), toHtaccess(rules));
+    assert.deepEqual(toNextHeaders(same), toNextHeaders(rules));
   }
   assert.throws(() => loadEdgeRules(undefined, { CSP_MODE: "off" }), /CSP_MODE/);
 });

@@ -249,7 +249,7 @@ It exists only when `NEXT_PUBLIC_DESIGN_GALLERY=true` at build time: `src/app/%5
 is a page only when `design.tsx` is a page extension (`config/next.ts`), so otherwise no route,
 chunk or string is emitted. (The folder is `%5Fdesign` because `_design` would be a private
 folder.) The page is `noindex` and not in the sitemap. `tools/check-design-gallery-disabled.ts`
-proves the absence in `out/` and the standalone output and runs in `npm run build` and CI; a
+proves the absence in the standalone output and runs in `npm run build` and CI; a
 gallery build (`npm run build:design-gallery`, `npm run test:browser:design-gallery`) is never
 publishable. Not yet covered: the consent banner variants (mounted by the layout, opened with
 "Configurar cookies"), the 404 and error views (they own a page shell or `main`), tracked for M5.

@@ -106,7 +106,7 @@ test("profile routing: docs stay on the fast path, code and workflows run everyt
     ".agents/skills/x/ci.yaml",
   ])
     assert.ok(profilesFor(file).includes("code"), `${file} must run lint and typecheck`);
-  assert.deepEqual(profilesFor("docs/generated/htaccess.txt").sort(), ["code", "docs"]);
+  assert.deepEqual(profilesFor("docs/generated/reference.txt").sort(), ["code", "docs"]);
   assert.deepEqual(profilesFor("src/app/page.tsx"), ["code"]);
   assert.deepEqual(profilesFor(".github/workflows/ci.yml"), ["workflow"]);
   assert.deepEqual(profilesFor("unknown-top-level-file"), []);

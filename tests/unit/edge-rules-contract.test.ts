@@ -14,9 +14,6 @@ import {
   isAffiliateUrl,
   loadEdgeRules,
   resolveEdgeRules,
-  toApacheIfExpression,
-  toApacheRegex,
-  toHtaccess,
   toNextHeaders,
   toNextRedirects,
   validateEdgeRules,
@@ -236,16 +233,11 @@ test("HSTS rendering and the disabled switch", () => {
     "max-age=31536000; includeSubDomains",
   );
   const on = rules({ hsts: { enabled: true, maxAge: 604_800, includeSubDomains: false } });
-  assert.match(
-    toHtaccess(on),
-    /Header always set Strict-Transport-Security "max-age=604800" env=HTTPS/,
-  );
   assert.deepEqual(toNextHeaders(on)[0], {
     source: "/:path*",
     headers: [{ key: "Strict-Transport-Security", value: "max-age=604800" }],
   });
   const off = rules({ hsts: { enabled: false, maxAge: 604_800, includeSubDomains: true } });
-  assert.doesNotMatch(toHtaccess(off), /Strict-Transport-Security/);
   assert.deepEqual(toNextHeaders(off), []);
 });
 
@@ -275,53 +267,6 @@ test("toNextRedirects: www to apex rules come first with exact shapes", () => {
   );
 });
 
-test("toApacheRegex and toApacheIfExpression", () => {
-  assert.equal(toApacheRegex("/shop-2/:path*"), "^shop-2/(.*)$");
-  assert.equal(toApacheRegex("/a.b/:p*"), "^a\\.b/(.*)$");
-  assert.equal(toApacheRegex("/x/*"), "^x/(.*)$");
-  assert.equal(toApacheRegex("/a*b"), "^a*b$");
-  assert.equal(toApacheRegex("/a/:p*/b"), "^a/:p*/b$");
-  assert.equal(toApacheRegex("a/b"), "^a/b$");
-  assert.equal(toApacheRegex("/a.b/"), "^a\\.b/?$");
-  assert.equal(toApacheIfExpression("/:path*"), null);
-  assert.equal(toApacheIfExpression("/:path*.html"), "%{REQUEST_URI} =~ m#^/.*\\.html$#");
-  assert.equal(
-    toApacheIfExpression("/build-info.json"),
-    "%{REQUEST_URI} =~ m#^/build-info\\.json$#",
-  );
-  assert.equal(toApacheIfExpression("a/b"), "%{REQUEST_URI} =~ m#^/a/b$#");
-});
-
-test("toHtaccess: build id comment, escaping and Permissions-Policy quoting", () => {
-  const r = rules({
-    redirects: [
-      { id: "p", source: "/p/", destination: "/q%20r/" },
-      { id: "g", source: "/g/", gone: true },
-    ],
-    headers: [
-      {
-        id: "h",
-        source: "/x/",
-        headers: { "Permissions-Policy": 'payment=(self "https://p.example")' },
-      },
-    ],
-  });
-  assert.match(toHtaccess(r, { buildId: "abc123" }), /^# build abc123$/m);
-  assert.doesNotMatch(toHtaccess(r), /^# build/m);
-  const out = toHtaccess(r);
-  assert.match(out, /RewriteRule \^p\/\?\$ \/q\\%20r\/ \[R=301,L\]/);
-  assert.match(out, /RewriteRule \^g\/\?\$ - \[G,L\]/);
-  // A redirect without destination (an affiliate skipped at build time) renders empty, not a stub.
-  assert.match(
-    toHtaccess(redirect({ id: "e", source: "/e/", permanent: false })),
-    /^RewriteRule \^e\/\?\$ {2}\[R=302,L\]$/m,
-  );
-  assert.match(
-    out,
-    /Header always set Permissions-Policy "payment=\(self \\"https:\/\/p\.example\\"\)"/,
-  );
-});
-
 test("the shipped Permissions-Policy delegates payment to the Hotmart checkout only", () => {
   const value =
     loadEdgeRules(undefined, {}).headers.find((h) => h.id === "security")?.headers[
@@ -330,10 +275,6 @@ test("the shipped Permissions-Policy delegates payment to the Hotmart checkout o
   assert.equal(
     value,
     'camera=(), microphone=(), geolocation=(), payment=(self "https://pay.hotmart.com" "https://pci-pay.hotmart.com"), browsing-topics=()',
-  );
-  assert.match(
-    toHtaccess(loadEdgeRules(undefined, {})),
-    /payment=\(self \\"https:\/\/pay\.hotmart\.com\\"/,
   );
 });
 

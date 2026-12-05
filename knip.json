@@ -8,13 +8,12 @@
         "src/app/**/{page,layout,error,global-error,not-found}.tsx!",
         "src/app/**/{sitemap,robots}.ts!",
         "src/shared/ui/*.{ts,tsx}!",
-        "tools/!(serve-static).ts",
-        "tools/serve-static.ts!",
+        "tools/*.ts",
         "tools/lib/*.ts",
         "tools/tokens/*.ts",
         "tests/unit/**/*.test.ts",
         "tests/browser/**/*.spec.ts",
-        "src/app/**/route.standalone.ts!",
+        "src/app/**/route.ts!",
         "src/app/**/page.design.tsx!",
         "config/next.ts!",
         "config/cn.ts!",
@@ -23,15 +22,7 @@
         "src/shell/*.{ts,tsx}!",
         "src/views/**/*.{ts,tsx}!"
       ],
-      "project": [
-        "src/**!",
-        "config/**!",
-        "content/**!",
-        "tools/!(serve-static).ts",
-        "tools/*/**",
-        "tools/serve-static.ts!",
-        "tests/**"
-      ]
+      "project": ["src/**!", "config/**!", "content/**!", "tools/*.ts", "tools/*/**", "tests/**"]
     },
     "tools/media": {
       "entry": ["media-build.ts"],

@@ -1,11 +1,9 @@
-// `npm start` for both build targets:
-// - standalone (Hostinger Node.js Web App, NEXT_OUTPUT=standalone): copies public/ and .next/static
-//   next to the standalone server if they are missing, then runs it (honours PORT/HOSTNAME). The
-//   Meta CAPI relay is the route handler src/app/api/meta/events/route.standalone.ts inside Next.
+// `npm start` (ADR-0010: the standalone Node server is the only target):
+// - default (Hostinger Node.js Web App): copies public/ and .next/static next to the standalone
+//   server if they are missing, then runs it (honours PORT/HOSTNAME). The Meta CAPI relay is the
+//   route handler src/app/api/meta/events/route.ts inside Next.
 // - SITE_DIR (an assembled site from tools/ci/assemble-site.ts, e.g. verified in CI): runs
 //   ${SITE_DIR}/server.js from that directory as it is; nothing is copied.
-// - static export (parity build until M4, ADR-0010): serves out/ with production semantics (tools/serve-static.ts),
-//   which mounts the same relay from src/features/tracking/adapters/server/meta-capi.ts.
 import { cpSync, existsSync, lstatSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -57,5 +55,6 @@ if (process.env.SITE_DIR) {
   }
   await runStandalone(standaloneDir, standaloneServer);
 } else {
-  await import(pathToFileURL(resolve(root, "tools/serve-static.ts")).href);
+  console.error("start: no standalone build found; run `npm run build` first");
+  process.exit(1);
 }

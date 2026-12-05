@@ -7,7 +7,7 @@ or the client bundle; tighten the budgets, never loosen them without a decision 
 
 ## Budgets (`config/budgets.json`)
 
-Gzip bytes per route, enforced by `npm run check:bundle` on the static export. Values are the
+Gzip bytes per route, enforced by `npm run check:bundle` on the assembled standalone site. Values are the
 measured size plus 10 % headroom, rounded up to 512 bytes. Re-baselined for the Tailwind +
 shadcn migration in ADR-0006 (main = the export before the migration, 2026-09-22).
 
@@ -40,7 +40,7 @@ except the polyfills chunk; `css` sums the linked stylesheets.
 | `/grafismo-fonetico/` | LCP | 941 ms | 659 ms |
 | `/grafismo-fonetico/` | CLS | 0 | 0 |
 
-Collected with the `lighthouserc.json` settings against `tools/serve-static.ts`. The LCP element
+Collected with the `lighthouserc.json` settings against the assembled site served by `tools/serve-site.ts`. The LCP element
 is the `h1` at 390 px on both routes; the hero `<img data-lcp>` becomes the LCP element on wider
 viewports, which `tests/browser/lcp.spec.ts` accepts as the only alternative. Intermediate steps on
 `/`: font preload + Georgia/Arial metric fallbacks took LCP to 832 ms and CLS to 0; preloading the

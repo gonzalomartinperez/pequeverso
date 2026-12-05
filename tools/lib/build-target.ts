@@ -1,18 +1,8 @@
 /**
- * Which Next.js target this build produces. Hostinger's Node.js Web App builder forces
- * `output: 'standalone'` without setting NEXT_OUTPUT; its working directory lives under
- * `/hbuilds/`. config/next.ts, tools/build-info.ts and (through build-info.json)
- * tools/check-assistant-disabled.ts must agree, or the post-build checks look for `out/`.
+ * Hostinger's Node.js Web App builder runs `next build` from a working directory under
+ * `/hbuilds/`. Production is always `output: "standalone"` (ADR-0010); this detection only decides
+ * whether verification-only builds (the state gallery) are refused.
  */
-export type BuildOutput = "export" | "standalone";
-
 export function isHostingerNodeBuilder(cwd: string = process.cwd()): boolean {
   return cwd.replace(/\\/g, "/").includes("/hbuilds/");
-}
-
-export function buildOutput(
-  env: Record<string, string | undefined> = process.env,
-  cwd: string = process.cwd(),
-): BuildOutput {
-  return env.NEXT_OUTPUT === "standalone" || isHostingerNodeBuilder(cwd) ? "standalone" : "export";
 }
