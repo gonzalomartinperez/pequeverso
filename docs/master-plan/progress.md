@@ -21,9 +21,10 @@ Updated on every task merge (task ID, branch, PR, status as in `roadmap.md`). RE
 | Task ID | Branch | PR | Status | Last update |
 |---|---|---|---|---|
 | M5-1 | `feat/m5-1-button-states` | #245 | done (tokens, sticker, loading, aria-disabled, hub first-viewport test) | 2026-12-05 |
-| M5-2 | `feat/m5-2-guarantee-block` | #247 | partial (guarantee block and section order; hero, buy box, CSS Modules removal remain) | 2026-12-05 |
+| M5-2 | `feat/m5-2-guarantee-block` | #247, #251, #252, #254, #255 | done (guarantee block; price fit; CSS Modules retired; hero and buy box; walkthrough) | 2026-12-05 |
 | M5-3 | `fix/m5-3-hub-short-viewport` | #248 | done (gap: product names below the fold at 320 x 568) | 2026-12-05 |
-| M5-4 | `feat/m5-4-sunrise` | #249 | partial (sunrise; signature shapes remain) | 2026-12-05 |
+| M5-4 | `feat/m5-4-sunrise` | #249, #255 | done (sunrise; sheet frames and paper-cut planet; reduced-motion static) | 2026-12-05 |
+| M5-11 to M5-17 | one branch per PR (see the PR list) | #251, #252, #253, #254, #255, #256, #257 | done (gap-list rounds; independent re-score about 77 to 80 of 100 from stills, 95 not reached) | 2026-12-05 |
 | M5-9 | `docs/m5-9-csp-hash-spike` | #246 | done (compensating control kept) | 2026-12-05 |
 | M5-6, M5-7, M5-8, M5-10 | none | none | parked on owner inputs (PV-D6, PV-D11, OD-81, human device run) | 2026-12-05 |
 | M1-10 | `docs/m1-10-old-domain-sweep` | #161 | done (repo docs and `SECURITY.md` on `develop` no longer mention the old domain; `tests/unit/old-domain.test.ts` guards it; interim: support contact is the `config/site.ts` mailbox until a pequeverso.com mailbox exists) | 2026-11-14 |
