@@ -30,10 +30,17 @@ const PUBLIC_ROUTES = [
 ];
 /**
  * The only cross-origin hosts allowed before a choice: the strictly necessary Hotmart purchase
- * widget and what it loads (ADR-0011, "Functional exception"). Everything else, Meta first, must
- * stay at zero.
+ * widget and what it loads (ADR-0011, "Functional exception"), and only on the route that renders
+ * the widget (the post-purchase offer pages, `HotmartWidgetSlot`). Everywhere else, Hotmart
+ * included, the allowlist is empty and any cross-origin request fails the test.
  */
-const FUNCTIONAL_HOSTS = /(^|\.)hotmart\.com$/;
+const HOTMART_HOSTS = /(^|\.)hotmart\.com$/;
+const WIDGET_ROUTES: readonly string[] = products
+  .filter((product) => product.kind === "post-purchase-offer")
+  .map((product) => product.path);
+function functionalHosts(route: string): RegExp | null {
+  return WIDGET_ROUTES.includes(route) ? HOTMART_HOSTS : null;
+}
 const FAKE_FBEVENTS = [
   "window.__fbqCalls=[];",
   "document.cookie='_fbp=fb.1.1.test; Path=/';",
@@ -107,13 +114,17 @@ function watchMetaRequests(page: Page): string[] {
   return urls;
 }
 
-/** Every cross-origin request the page attempts (also when the context aborts it), minus the functional exception. */
-function watchThirdPartyRequests(page: Page, origin: string): string[] {
+/** Every cross-origin request the page attempts (also when the context aborts it), minus the route's functional hosts. */
+function watchThirdPartyRequests(
+  page: Page,
+  origin: string,
+  allowedHosts: RegExp | null = null,
+): string[] {
   const urls: string[] = [];
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (!/^https?:$/.test(url.protocol) || url.origin === origin) return;
-    if (!FUNCTIONAL_HOSTS.test(url.hostname)) urls.push(request.url());
+    if (!allowedHosts?.test(url.hostname)) urls.push(request.url());
   });
   return urls;
 }
@@ -177,12 +188,16 @@ test.beforeEach(async ({ page }) => {
 
 for (const route of PUBLIC_ROUTES) {
   test(`third_party_requests_before_consent == 0 on ${route}`, async ({ page, baseURL }) => {
-    await page.route(/^https:\/\/([a-z0-9-]+\.)*hotmart\.com\//, (r) =>
-      r.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
-    );
+    // Hotmart is stubbed only where the widget is functional; elsewhere a Hotmart request is
+    // not answered and must be reported as a third-party request.
+    if (functionalHosts(route))
+      await page.route(/^https:\/\/([a-z0-9-]+\.)*hotmart\.com\//, (r) =>
+        r.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+      );
     const crossOrigin = watchThirdPartyRequests(
       page,
       new URL(baseURL ?? "http://localhost").origin,
+      functionalHosts(route),
     );
     const relayRequests = watchRelayRequests(page);
     await page.goto(route);
@@ -199,6 +214,31 @@ for (const route of PUBLIC_ROUTES) {
       "undefined",
     );
     expect(await thirdPartyCookies(page)).toEqual([]);
+  });
+}
+
+for (const route of PUBLIC_ROUTES.filter((candidate) => !functionalHosts(candidate))) {
+  test(`an injected Hotmart request before consent is reported on ${route}`, async ({
+    page,
+    baseURL,
+  }) => {
+    await page.route(/^https:\/\/([a-z0-9-]+\.)*hotmart\.com\//, (r) =>
+      r.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+    );
+    const crossOrigin = watchThirdPartyRequests(
+      page,
+      new URL(baseURL ?? "http://localhost").origin,
+      functionalHosts(route),
+    );
+    await page.goto(route);
+    await page.evaluate(() => {
+      const script = document.createElement("script");
+      script.src = "https://checkout.hotmart.com/lib/hotmart-checkout-elements.js";
+      document.head.append(script);
+    });
+    await expect
+      .poll(() => crossOrigin)
+      .toContain("https://checkout.hotmart.com/lib/hotmart-checkout-elements.js");
   });
 }
 
