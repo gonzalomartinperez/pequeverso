@@ -16,6 +16,8 @@ Conversions API relay, and one probe endpoint, health.
 | `revision` | the commit SHA recorded by `tools/build-info.ts`; `"unknown"` when not ready |
 | `builtAt` | ISO build time from the same record; `"unknown"` when not ready |
 
+`revision` comes from `tools/build-info.ts`, which uses `GITHUB_SHA`, then `git rev-parse HEAD`, and only then the literal `unknown`; a build with none of them (no git metadata) reports not ready (503) and `tools/check-live.ts` fails on it, which is the intended signal. Whether the Hostinger build always has git metadata is not verified here; `post-deploy-verify.yml` already compares the published SHA. A ready record is cached for 5 seconds, a missing one is re-read on every request.
+
 Status `200` when ready, `503` when not. Other methods answer `405`. The body has no other
 field: no environment value, no credential, no request data, no personal data. `revision` is
 the same value `build-info.json` already publishes. The record is read per request from the

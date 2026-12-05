@@ -29,8 +29,21 @@ function readBuildRecord(): BuildRecord | null {
   }
 }
 
-export function GET(): Response {
+const CACHE_MS = 5000;
+let cached: { dir: string; at: number; record: BuildRecord } | null = null;
+
+/** A ready record is reused for a few seconds; "not ready" is always re-read. */
+function currentRecord(): BuildRecord | null {
+  const dir = process.cwd();
+  const at = Date.now();
+  if (cached && cached.dir === dir && at - cached.at < CACHE_MS) return cached.record;
   const record = readBuildRecord();
+  cached = record ? { dir, at, record } : null;
+  return record;
+}
+
+export function GET(): Response {
+  const record = currentRecord();
   const ready = record !== null;
   return Response.json(
     {

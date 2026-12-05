@@ -232,3 +232,27 @@ test("a Request without Content-Length is bounded through the same reader", asyn
     reason: "size",
   });
 });
+
+test("free-form upstream error fields never reach the log", async () => {
+  const logs: string[] = [];
+  const relay = createMetaCapiRelay({
+    pixelId: "1234567890123456",
+    accessToken: "synthetic-unit-test-token",
+    siteUrl: "https://example.invalid/",
+    now: () => now,
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({ error: { code: "parent@example.invalid", fbtrace_id: "a b\nc@d" } }),
+        { status: 400 },
+      ),
+    log: (line) => logs.push(line),
+  });
+  relay.process({
+    method: "POST",
+    bodyText,
+    contentType: "application/json",
+    cookie: "pv_consent=a1m1.v3",
+  });
+  await Promise.all(relay.pending);
+  assert.deepEqual(logs, ["meta-capi: upstream 4xx 400"]);
+});

@@ -12,7 +12,7 @@ that holds it; "residual" is what the controls do not remove.
 | Asset | Where it lives |
 |---|---|
 | `META_CAPI_ACCESS_TOKEN` | server environment only; sent to Graph API as a `Authorization: Bearer` header; never in a build, URL, body, log or response |
-| Visitor events (name, event id, page URL, allowlisted params, `fbp`, `fbc`) | browser, then relay memory for the length of one request, then Graph API |
+| Visitor events (name, event id, page URL, allowlisted params, `fbp`, `fbc`) | browser, then relay memory (request handling, then the background upstream call and its one retry, which run after the `202`), then Graph API; nothing is stored |
 | Client IP and user agent | request headers; forwarded to Graph API only for a granted batch; never logged |
 | Consent choice | cookie `pv_consent` (`a<0|1>m<0|1>.v<version>`, `SameSite=Lax; Secure`, 180 days) and local storage |
 
@@ -25,11 +25,11 @@ the edge (Cloudflare, Hostinger) in front of the relay (supplies `cf-connecting-
 | Threat | Control | Residual |
 |---|---|---|
 | Spoofing: a non-browser client posts events | `Origin`, when present, must be the site or the request host (`403`); consent cookie required; strict allowlist; UUID v4 event ids; `sourceUrl` must be on the site origin | there is no authentication: a script can omit `Origin` and forge the cookie, so it can submit allowlisted events for itself, within the rate limit |
-| Spoofing: forged forwarding headers choose the rate-limit key | `cf-connecting-ip` first, then the first valid `x-forwarded-for` entry; only plain IPv4/IPv6 values count | behind a proxy that does not overwrite `x-forwarded-for` a client can pick its own key |
+| Spoofing: forged forwarding headers choose the rate-limit key | `cf-connecting-ip` first, then the first valid `x-forwarded-for` entry; only plain IPv4/IPv6 values count; the route does not read the socket address, so a request with neither header shares one `unknown` rate-limit bucket | behind a proxy that does not overwrite `x-forwarded-for` a client can pick its own key |
 | Tampering: crafted payload reaches Graph API | validation rejects unknown event names, `InitiateCheckout`/`Purchase`/`PlaceAnOrder`/`begin_checkout`, unknown params, non-finite numbers, strings over 200 chars, malformed `fbp`/`fbc`; at most 10 events; `event_time` clamped to the last 10 minutes; input never echoed (`400 { "error": "<field>" }`) | none known beyond the allowlisted fields |
 | Repudiation: no trail of what was relayed | each response carries a server-generated `X-Request-Id`; a failed upstream call logs one line with that id, the failure class, upstream status, Meta error code and trace id | accepted: payloads are deliberately not logged, so a single event cannot be reconstructed |
 | Information disclosure: token or personal data leaks | token only in the bearer header; failure log asserted free of email, IP, `fbp`/`fbc`, cookie values, user agent and token (`tests/unit/meta-capi-relay.test.ts`); `GET /api/health/` returns a revision only; responses are `Cache-Control: no-store` | Meta receives IP, user agent, `fbp` and `fbc` for granted batches by design (ADR-0005); the site collects no other personal data |
-| Denial of service: large or many requests | body over 16 KiB gets `413` (declared `Content-Length`, and the bytes actually read: a chunked body is counted while streaming and cancelled at the cap); token bucket of 60 events per minute per client IP; upstream call runs after the `202`, with a 3 s timeout and one retry; limiter map pruned past 10,000 keys | the limiter is per process and in memory; distributed floods are the edge's concern |
+| Denial of service (the body is read, bounded to 16 KiB, before the consent, content-type and rate-limit checks run): large or many requests | body over 16 KiB gets `413` (declared `Content-Length`, and the bytes actually read: a chunked body is counted while streaming and the reader is cancelled at the cap; closing the connection is left to the Node server); token bucket of 60 events per minute per client IP; upstream call runs after the `202`, with a 3 s timeout and one retry; limiter map pruned past 10,000 keys | the limiter is per process and in memory; distributed floods are the edge's concern |
 | Elevation of privilege: relay used for more than events | no state change on the site; no credential or session; the route accepts `POST` only (`405` with `Allow: POST` otherwise) | none known |
 
 ## Consent

@@ -318,7 +318,11 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
         } | null;
         const code = json?.error?.code;
         const trace = json?.error?.fbtrace_id;
-        detail = `${code !== undefined ? ` code=${code}` : ""}${trace ? ` fbtrace=${trace}` : ""}`;
+        // Upstream text is untrusted: log a code only if it is an integer and a trace id only if
+        // it looks like one, so nothing free-form (or personal) can reach the log.
+        const safeCode = typeof code === "number" && Number.isInteger(code) ? code : undefined;
+        const safeTrace = typeof trace === "string" && /^[\w-]{1,40}$/.test(trace) ? trace : "";
+        detail = `${safeCode !== undefined ? ` code=${safeCode}` : ""}${safeTrace ? ` fbtrace=${safeTrace}` : ""}`;
       } catch {
         detail = "";
       }
@@ -403,7 +407,8 @@ export async function readBodyCapped(
   } catch {
     return { ok: false, reason: "body" };
   }
-  return { ok: true, text: Buffer.concat(chunks).toString("utf8") };
+  // TextDecoder strips a leading BOM, as `request.text()` did.
+  return { ok: true, text: new TextDecoder().decode(Buffer.concat(chunks)) };
 }
 
 function readBody(req: IncomingMessage, limit: number): Promise<string> {
