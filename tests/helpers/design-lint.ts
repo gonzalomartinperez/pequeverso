@@ -25,7 +25,8 @@ const COLOR_FN = /(?<![\w-])(?:oklch|oklab|lab|lch|hwb|rgba?|hsla?|color-mix|col
 // string (`href="#cafe"`) is a fragment; the same digits inside a utility or value are a colour.
 const HEX = /(?<![\w#&/-])#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{4}|[\da-f]{3})(?![\w-])/gi;
 const CORAL_VAR = /(?:var\(\s*|\()--(?:primary|pv-coral|destructive)\b/;
-const CORAL_UTILITY = /(?:^|-)(?:coral|primary|destructive)(?:-(?:foreground|hover))?(?:\/\S+)?$/;
+const CORAL_UTILITY =
+  /(?:^|-)(?:coral|primary|destructive)(?:-(?:foreground|hover|press|\d{2,3}))?(?:\/\S+)?$/;
 const SPACING =
   /^-?(?:[pm][xytrblse]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xy])?|top|right|bottom|left|start|end|[wh]|size|min-[wh]|max-[wh]|rounded(?:-[a-z]{1,2})?|scroll-[mp][xytrblse]?)-\[[^\]]*\d(?:px|rem|em)\b[^\]]*\]$/;
 const LENGTH = /\d(?:px|rem|em)\b/;

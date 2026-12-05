@@ -82,6 +82,86 @@
       "pv-planet-turquoise-lo": {
         "$value": "oklch(0.5 0.09 191)",
         "$type": "color"
+      },
+      "pv-navy-50": {
+        "$value": "oklch(0.975 0.012 256)",
+        "$type": "color",
+        "$description": "#f2f7ff · tint ground"
+      },
+      "pv-navy-100": {
+        "$value": "oklch(0.945 0.026 256)",
+        "$type": "color",
+        "$description": "#e2eeff · tint ground, sky card"
+      },
+      "pv-navy-200": {
+        "$value": "oklch(0.89 0.054 256)",
+        "$type": "color",
+        "$description": "#c4ddff · hairlines on dusk"
+      },
+      "pv-navy-400": {
+        "$value": "oklch(0.72 0.092 256)",
+        "$type": "color",
+        "$description": "#7ea7de · decorative"
+      },
+      "pv-navy-600": {
+        "$value": "oklch(0.52 0.111 256)",
+        "$type": "color",
+        "$description": "#3b6aa8 · links on cream (alternate), 5.5:1 on white"
+      },
+      "pv-navy-700": {
+        "$value": "oklch(0.43 0.099 256)",
+        "$type": "color",
+        "$description": "#285085 · text, 8.2:1 on white"
+      },
+      "pv-navy-950": {
+        "$value": "oklch(0.21 0.065 256)",
+        "$type": "color",
+        "$description": "#021835 · shadow tint source"
+      },
+      "pv-coral-press": {
+        "$value": "oklch(0.44 0.14 28)",
+        "$type": "color",
+        "$description": "#902822 · pressed purchase fill, white on coral-press 8.4:1"
+      },
+      "pv-coral-700": {
+        "$value": "oklch(0.43 0.151 28)",
+        "$type": "color",
+        "$description": "#911e19 · price numerals on light grounds, 8.7:1 on white"
+      },
+      "pv-coral-100": {
+        "$value": "oklch(0.945 0.027 28)",
+        "$type": "color",
+        "$description": "#ffe6e3 · tint behind a price chip"
+      },
+      "pv-paper-100": {
+        "$value": "oklch(0.945 0.009 80)",
+        "$type": "color",
+        "$description": "#f0ece6 · paper edge and dividers"
+      },
+      "pv-paper-600": {
+        "$value": "oklch(0.52 0.019 80)",
+        "$type": "color",
+        "$description": "#6f685d · secondary text on cream, 5.5:1 on white"
+      },
+      "pv-sunrise-100": {
+        "$value": "oklch(0.945 0.034 60)",
+        "$type": "color",
+        "$description": "#ffe8d7 · horizon top"
+      },
+      "pv-sunrise-200": {
+        "$value": "oklch(0.89 0.072 60)",
+        "$type": "color",
+        "$description": "#ffd0ab · horizon middle"
+      },
+      "pv-sunrise-glow": {
+        "$value": "oklch(0.86 0.11 70)",
+        "$type": "color",
+        "$description": "#fec582 · horizon glow near the star"
+      },
+      "pv-sunrise-700": {
+        "$value": "oklch(0.43 0.101 60)",
+        "$type": "color",
+        "$description": "#774000 · text on sunrise tints, 8.3:1 on white"
       }
     },
     "neutral": {
@@ -190,6 +270,10 @@
       },
       "primary-hover": {
         "$value": "{color.brand.pv-coral-hover}",
+        "$type": "color"
+      },
+      "primary-press": {
+        "$value": "{color.brand.pv-coral-press}",
         "$type": "color"
       },
       "secondary": {
@@ -431,6 +515,31 @@
     "pv-shadow-glow": {
       "$value": "0 0 0 1px oklch(1 0 0 / 60%), 0 24px 80px -20px oklch(0.5324 0.0917 190.84 / 40%)",
       "$type": "shadow"
+    },
+    "pv-shadow-paper-1": {
+      "$value": "0 1px 0 oklch(0.21 0.065 256 / 8%), 0 2px 6px oklch(0.21 0.065 256 / 10%)",
+      "$type": "shadow",
+      "$description": "cards on cream"
+    },
+    "pv-shadow-paper-2": {
+      "$value": "0 1px 0 oklch(0.21 0.065 256 / 10%), 0 6px 16px oklch(0.21 0.065 256 / 14%), 0 18px 36px oklch(0.21 0.065 256 / 10%)",
+      "$type": "shadow",
+      "$description": "floating sheets, buy box"
+    },
+    "pv-shadow-sticker": {
+      "$value": "0 3px 0 oklch(0.3175 0.1094 256.25)",
+      "$type": "shadow",
+      "$description": "sticker button slab (hard offset, navy)"
+    },
+    "pv-shadow-sticker-pressed": {
+      "$value": "0 1px 0 oklch(0.3175 0.1094 256.25)",
+      "$type": "shadow",
+      "$description": "sticker button slab collapsed under the face"
+    },
+    "pv-paper-edge": {
+      "$value": "inset 0 0 0 1px oklch(0.945 0.009 80)",
+      "$type": "shadow",
+      "$description": "hairline paper edge on sheet imagery"
     }
   },
   "motion": {
@@ -532,7 +641,7 @@
           {
             "foreground": "color.neutral.pv-white",
             "background": "color.brand.pv-navy-deep",
-            "min": 15.0
+            "min": 15
           },
           {
             "foreground": "color.neutral.pv-white",
@@ -557,7 +666,7 @@
           {
             "foreground": "color.brand.pv-teal-text",
             "background": "color.neutral.pv-cream",
-            "min": 7.0
+            "min": 7
           },
           {
             "foreground": "color.neutral.pv-ink",
@@ -592,12 +701,12 @@
           {
             "foreground": "color.brand.pv-gold",
             "background": "color.brand.pv-navy",
-            "min": 9.0
+            "min": 9
           },
           {
             "foreground": "color.brand.pv-navy",
             "background": "color.band.pv-mint",
-            "min": 11.0
+            "min": 11
           },
           {
             "foreground": "color.brand.pv-teal-text",
@@ -612,12 +721,12 @@
           {
             "foreground": "color.neutral.pv-ink",
             "background": "color.band.pv-lemon",
-            "min": 14.0
+            "min": 14
           },
           {
             "foreground": "color.brand.pv-navy",
             "background": "color.band.pv-sky",
-            "min": 11.0
+            "min": 11
           },
           {
             "foreground": "color.neutral.pv-body",
@@ -632,7 +741,7 @@
           {
             "foreground": "color.neutral.pv-ink",
             "background": "color.band.pv-celeste",
-            "min": 13.0
+            "min": 13
           },
           {
             "foreground": "color.brand.pv-coral",
@@ -643,6 +752,46 @@
             "foreground": "color.brand.pv-coral",
             "background": "color.neutral.pv-cream",
             "min": 4.5
+          },
+          {
+            "foreground": "color.neutral.pv-white",
+            "background": "color.brand.pv-coral-press",
+            "min": 8.3
+          },
+          {
+            "foreground": "color.brand.pv-coral-700",
+            "background": "color.neutral.pv-white",
+            "min": 8.5
+          },
+          {
+            "foreground": "color.brand.pv-navy-700",
+            "background": "color.neutral.pv-white",
+            "min": 8
+          },
+          {
+            "foreground": "color.brand.pv-navy-600",
+            "background": "color.neutral.pv-white",
+            "min": 5.4
+          },
+          {
+            "foreground": "color.brand.pv-paper-600",
+            "background": "color.neutral.pv-white",
+            "min": 5.4
+          },
+          {
+            "foreground": "color.brand.pv-sunrise-700",
+            "background": "color.brand.pv-sunrise-100",
+            "min": 7
+          },
+          {
+            "foreground": "color.brand.pv-sunrise-700",
+            "background": "color.brand.pv-sunrise-200",
+            "min": 5.5
+          },
+          {
+            "foreground": "color.brand.pv-navy",
+            "background": "color.brand.pv-navy-100",
+            "min": 10
           }
         ]
       }

@@ -98,6 +98,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-press: var(--primary-press);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-hover: var(--secondary-hover);
@@ -123,6 +124,22 @@
   --color-teal-text: var(--pv-teal-text);
   --color-coral: var(--pv-coral);
   --color-coral-hover: var(--pv-coral-hover);
+  --color-coral-press: var(--pv-coral-press);
+  --color-coral-700: var(--pv-coral-700);
+  --color-coral-100: var(--pv-coral-100);
+  --color-navy-50: var(--pv-navy-50);
+  --color-navy-100: var(--pv-navy-100);
+  --color-navy-200: var(--pv-navy-200);
+  --color-navy-400: var(--pv-navy-400);
+  --color-navy-600: var(--pv-navy-600);
+  --color-navy-700: var(--pv-navy-700);
+  --color-navy-950: var(--pv-navy-950);
+  --color-paper-100: var(--pv-paper-100);
+  --color-paper-600: var(--pv-paper-600);
+  --color-sunrise-100: var(--pv-sunrise-100);
+  --color-sunrise-200: var(--pv-sunrise-200);
+  --color-sunrise-glow: var(--pv-sunrise-glow);
+  --color-sunrise-700: var(--pv-sunrise-700);
   --color-gold: var(--pv-gold);
   --color-turquoise: var(--pv-turquoise);
   --color-hero-top: var(--pv-hero-top);
@@ -182,6 +199,11 @@
   --shadow-cta-hover: var(--pv-shadow-cta-hover);
   --shadow-float: var(--pv-shadow-float);
   --shadow-glow: var(--pv-shadow-glow);
+  --shadow-paper-1: var(--pv-shadow-paper-1);
+  --shadow-paper-2: var(--pv-shadow-paper-2);
+  --shadow-sticker: var(--pv-shadow-sticker);
+  --shadow-sticker-pressed: var(--pv-shadow-sticker-pressed);
+  --shadow-paper-edge: var(--pv-paper-edge);
 
   --ease-out: var(--pv-ease-out);
   --ease-emphasis: var(--pv-ease-emphasis);

@@ -22,6 +22,22 @@
   --pv-planet-gold-lo: oklch(0.72 0.14 90);
   --pv-planet-turquoise-hi: oklch(0.96 0.04 187);
   --pv-planet-turquoise-lo: oklch(0.5 0.09 191);
+  --pv-navy-50: oklch(0.975 0.012 256); /* #f2f7ff · tint ground */
+  --pv-navy-100: oklch(0.945 0.026 256); /* #e2eeff · tint ground, sky card */
+  --pv-navy-200: oklch(0.89 0.054 256); /* #c4ddff · hairlines on dusk */
+  --pv-navy-400: oklch(0.72 0.092 256); /* #7ea7de · decorative */
+  --pv-navy-600: oklch(0.52 0.111 256); /* #3b6aa8 · links on cream (alternate), 5.5:1 on white */
+  --pv-navy-700: oklch(0.43 0.099 256); /* #285085 · text, 8.2:1 on white */
+  --pv-navy-950: oklch(0.21 0.065 256); /* #021835 · shadow tint source */
+  --pv-coral-press: oklch(0.44 0.14 28); /* #902822 · pressed purchase fill, white on coral-press 8.4:1 */
+  --pv-coral-700: oklch(0.43 0.151 28); /* #911e19 · price numerals on light grounds, 8.7:1 on white */
+  --pv-coral-100: oklch(0.945 0.027 28); /* #ffe6e3 · tint behind a price chip */
+  --pv-paper-100: oklch(0.945 0.009 80); /* #f0ece6 · paper edge and dividers */
+  --pv-paper-600: oklch(0.52 0.019 80); /* #6f685d · secondary text on cream, 5.5:1 on white */
+  --pv-sunrise-100: oklch(0.945 0.034 60); /* #ffe8d7 · horizon top */
+  --pv-sunrise-200: oklch(0.89 0.072 60); /* #ffd0ab · horizon middle */
+  --pv-sunrise-glow: oklch(0.86 0.11 70); /* #fec582 · horizon glow near the star */
+  --pv-sunrise-700: oklch(0.43 0.101 60); /* #774000 · text on sunrise tints, 8.3:1 on white */
 
   /* color.neutral */
   --pv-cream: oklch(0.9868 0.0118 79.79); /* #fffaf2 */
@@ -51,6 +67,7 @@
   --primary: var(--pv-coral);
   --primary-foreground: var(--pv-white);
   --primary-hover: var(--pv-coral-hover);
+  --primary-press: var(--pv-coral-press);
   --secondary: var(--pv-navy);
   --secondary-foreground: var(--pv-white);
   --secondary-hover: var(--pv-navy-deep);
@@ -121,6 +138,11 @@
   --pv-shadow-cta-hover: 0 16px 32px oklch(0.5623 0.1722 28.49 / 32%);
   --pv-shadow-float: 0 1px 2px oklch(0.3175 0.1094 256.25 / 6%), 0 8px 20px -6px oklch(0.3175 0.1094 256.25 / 10%), 0 32px 64px -16px oklch(0.3175 0.1094 256.25 / 18%);
   --pv-shadow-glow: 0 0 0 1px oklch(1 0 0 / 60%), 0 24px 80px -20px oklch(0.5324 0.0917 190.84 / 40%);
+  --pv-shadow-paper-1: 0 1px 0 oklch(0.21 0.065 256 / 8%), 0 2px 6px oklch(0.21 0.065 256 / 10%); /* cards on cream */
+  --pv-shadow-paper-2: 0 1px 0 oklch(0.21 0.065 256 / 10%), 0 6px 16px oklch(0.21 0.065 256 / 14%), 0 18px 36px oklch(0.21 0.065 256 / 10%); /* floating sheets, buy box */
+  --pv-shadow-sticker: 0 3px 0 oklch(0.3175 0.1094 256.25); /* sticker button slab (hard offset, navy) */
+  --pv-shadow-sticker-pressed: 0 1px 0 oklch(0.3175 0.1094 256.25); /* sticker button slab collapsed under the face */
+  --pv-paper-edge: inset 0 0 0 1px oklch(0.945 0.009 80); /* hairline paper edge on sheet imagery */
 
   /* motion */
   --pv-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -160,6 +182,7 @@
     --primary: light-dark(var(--pv-coral), var(--pv-coral));
     --primary-foreground: light-dark(var(--pv-white), var(--pv-white));
     --primary-hover: light-dark(var(--pv-coral-hover), var(--pv-coral-hover));
+    --primary-press: light-dark(var(--pv-coral-press), var(--pv-coral-press));
     --secondary: light-dark(var(--pv-navy), var(--pv-navy));
     --secondary-foreground: light-dark(var(--pv-white), var(--pv-white));
     --secondary-hover: light-dark(var(--pv-navy-deep), var(--pv-navy-deep));
