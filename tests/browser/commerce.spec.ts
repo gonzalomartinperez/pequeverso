@@ -1,3 +1,5 @@
+import { guaranteeDays } from "../../config/commerce.ts";
+import { site } from "../../config/site.ts";
 import { expect, test } from "./fixtures";
 
 const CHECKOUT_ORIGIN = "https://pay.hotmart.com/";
@@ -152,4 +154,27 @@ test("home recommends the affiliate course with a visible disclosure and its own
     await expect(other).toHaveAttribute("rel", /sponsored/);
     await expect(other).toHaveAttribute("target", "_blank");
   }
+});
+
+test("the guarantee block sits right before the offer and links to the refund page", async ({
+  page,
+}) => {
+  await page.goto("/grafismo-fonetico/");
+  const block = page.locator("#garantia");
+  await expect(block.getByRole("heading", { level: 2 })).toContainText(`${guaranteeDays} días`);
+  await expect(block.getByRole("link", { name: /Compras y reembolsos/ })).toHaveAttribute(
+    "href",
+    "/compras-y-reembolsos/#garantia-y-ley",
+  );
+  await expect(block.getByRole("link", { name: site.supportEmail })).toHaveAttribute(
+    "href",
+    `mailto:${site.supportEmail}`,
+  );
+  const order = await page.evaluate(() => {
+    const ids = ["#problema-title", "#audience-title", "#garantia-title", "#oferta-title"];
+    return ids.map((id) => document.querySelector(id)?.getBoundingClientRect().top ?? -1);
+  });
+  expect(order.every((top) => top >= 0)).toBe(true);
+  expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await expect(page.locator("#garantia + #oferta")).toHaveCount(1);
 });
