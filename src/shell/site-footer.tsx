@@ -138,7 +138,10 @@ export function Footer({ hub = false }: { hub?: boolean } = {}) {
           )}
           <LinkColumn label="Ayuda" items={helpLinks}>
             <li>
-              <a href={`mailto:${site.supportEmail}`} className={footerLinkClass}>
+              <a
+                href={`mailto:${site.supportEmail}`}
+                className={`${footerLinkClass} text-small cq-sm:text-base`}
+              >
                 {emailParts[0]}
                 <wbr />@{emailParts[1]}
               </a>
