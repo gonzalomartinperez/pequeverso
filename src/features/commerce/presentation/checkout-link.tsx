@@ -26,7 +26,8 @@ type Props = {
 /**
  * Principal CTA. Server-renders the base checkout URL, then upgrades it on the client with
  * the allowlisted acquisition parameters from the page URL and a per-position `sck`.
- * Fires exactly one CheckoutIntent per click and navigates in the same tab.
+ * Fires exactly one CheckoutIntent per click. The link opens the checkout in a new tab
+ * (`target="_blank"` with `rel="noopener"`) whenever a checkout URL is configured.
  */
 export function CheckoutLink({ product, position, children, className, title }: Props) {
   const { checkoutUrl, fallbackPath, sckPrefix } = product;

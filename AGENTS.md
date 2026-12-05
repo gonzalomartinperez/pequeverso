@@ -64,7 +64,9 @@ Spanish. Read this file first, then the doc that matches your task.
   publishes every merge on its own; `HOSTINGER_MAIN_AUTODEPLOY_ENABLED=true` runs the
   post-deploy verification. Check `https://pequeverso.com/build-info.json` for the merged SHA.
   Work on `type/kebab-case` (`feat|fix|chore|docs|refactor|perf|test|ci|build|revert`)
-  → squash PR into `develop`. A release is a PR `develop` → `main` merged with a **merge commit**
+  → PR into `develop`, merged with a **merge commit** (never squash: the first-parent history of
+  `develop` is merge commits only; the rulesets still allow squash, so this holds by working
+  agreement, with a Conventional Commit PR title). A release is a PR `develop` → `main` merged with a **merge commit**
   (keeps the shared history, so the next release merges cleanly). Hotfix: `fix/…` → PR into `main`,
   then a PR `main` → `develop` (merge commit). Both branches are protected rulesets (required
   checks `ci` + `ci-gate`; branch names and PR titles follow the flow by working agreement, with no workflow enforcing it). Conventional Commits with a body that states what was verified

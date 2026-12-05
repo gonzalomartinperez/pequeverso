@@ -44,6 +44,18 @@ spectacular but performant motion and a full-responsive guarantee.
 6. **Responsive contract** as an acceptance criterion (`docs/design-system.md`), enforced by
    `tests/e2e/responsive.spec.ts` at 320–1920 px on both engines.
 
+## Evidence: single light theme
+
+Facts that hold on `develop` (2026-12-05), asserted by `tests/unit/adr-0006-light-theme.test.ts`:
+
+- The generated token sheet `src/shared/tokens/theme.css` pins `color-scheme: light` on `:root`
+  (`tools/tokens/build.ts` emits it; `tests/unit/tokens.test.ts` checks the generated file).
+- No stylesheet or source file under `src/` has a `prefers-color-scheme` rule, a `.dark` selector, a
+  `@custom-variant dark` or a `dark:` utility.
+- Not measured: the repository holds no user research, survey or analytics about dark-mode demand,
+  so the decision rests on the brand argument above (a cream page with navy bands), not on usage
+  data. Revisit it if such data appears.
+
 ## Budgets
 
 Measured on the static export against `origin/main` at the time (gzip):
