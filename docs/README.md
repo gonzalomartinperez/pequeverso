@@ -29,6 +29,7 @@ Facts to look up.
 - [Architecture](reference/architecture.md) and [architecture contracts](reference/architecture-contracts.md); [generated diagrams](architecture/README.md)
 - [Commerce configuration](reference/commerce-config.md) and [content model](reference/content-model.md)
 - [CI profile](reference/ci-profile.md) and [code quality](reference/code-quality.md)
+- [Health contract and service objectives](reference/slo.md)
 - [Affiliates](reference/affiliates.md), [site analytics](reference/site-analytics.md), [third-party assets](reference/third-party-assets.md)
 - [Design system](design-system.md) and [its spec](specs/design-system.md)
 - [Tracking and consent](tracking.md), [performance](performance.md), [legal checklist](legal-checklist.md)

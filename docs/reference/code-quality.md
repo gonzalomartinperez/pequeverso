@@ -111,7 +111,9 @@ Two scheduled workflows, both reporting in their job summary:
    `no-store` as a warning), robots and sitemap, Hotmart checkout href on the landing, Conversions
    API relay probe (`POST /api/meta/events/` with `{"events":[]}`: 400 = enabled, 204 = disabled,
    308/404 = relay not deployed → fail), and every internal `href`/`src` on the sitemap pages
-   (Cloudflare `/cdn-cgi/` excluded). On failure one issue labelled `production` is opened (or
+   (Cloudflare `/cdn-cgi/` excluded), and the health endpoint (`GET /api/health/`: 200, `ready`,
+   a real revision, `no-store`; 404 is a warning until the endpoint reaches production,
+   [slo.md](slo.md)). On failure one issue labelled `production` is opened (or
    commented on); the next green run closes it. Run it any time with
    `gh workflow run production-daily.yml`.
 

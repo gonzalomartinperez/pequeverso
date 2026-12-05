@@ -50,6 +50,14 @@ if (info.ok) {
   if (expectedSha)
     expect(json.sha === expectedSha, `deployed sha ${json.sha} != expected ${expectedSha}`);
 }
+const health = await fetch(`${base}/api/health/`, { cache: "no-store" });
+expect(health.status === 200, `/api/health/ → ${health.status}, expected 200`);
+if (health.ok) {
+  const json = (await health.json()) as { ready: boolean; revision: string };
+  expect(json.ready === true, "/api/health/ is not ready");
+  if (expectedSha)
+    expect(json.revision === expectedSha, `health revision ${json.revision} != ${expectedSha}`);
+}
 const upsell = await fetch(`${base}/imprime-y-juega/`);
 const html = await upsell.text();
 expect(
@@ -65,4 +73,4 @@ if (failures.length) {
   for (const f of failures) console.error(`✖ ${f}`);
   process.exit(1);
 }
-console.log(`smoke: ${routes.length + 3} checks passed against ${base}`);
+console.log(`smoke: ${routes.length + 4} checks passed against ${base}`);

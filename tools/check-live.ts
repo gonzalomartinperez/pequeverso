@@ -149,6 +149,32 @@ async function relayProbe(): Promise<void> {
   record("Conversions API relay", state ? "pass" : "fail", detail);
 }
 
+async function health(): Promise<void> {
+  const res = await get("/api/health/");
+  let body: { ready?: unknown; revision?: unknown } = {};
+  try {
+    body = (await res.json()) as typeof body;
+  } catch {
+    // Reported below as a failure: a health endpoint must answer JSON.
+  }
+  const cache = res.headers.get("cache-control") || "";
+  const ok =
+    res.status === 200 &&
+    body.ready === true &&
+    typeof body.revision === "string" &&
+    body.revision !== "unknown" &&
+    /no-store/.test(cache);
+  // 404 means the revision serving production predates the endpoint (it ships with the next
+  // release to main): a warning, so production-daily stays green until then.
+  record(
+    "Health /api/health/",
+    ok ? "pass" : res.status === 404 ? "warn" : "fail",
+    ok
+      ? `ready, revision ${String(body.revision).slice(0, 12)}`
+      : `${res.status}, ready=${String(body.ready)}, cache-control=${cache || "none"}`,
+  );
+}
+
 async function crawl(pages: string[]): Promise<void> {
   const targets = new Set<string>();
   for (const page of pages) {
@@ -179,7 +205,7 @@ async function crawl(pages: string[]): Promise<void> {
   );
 }
 
-for (const check of [tlsDays, headers, checkoutLink, relayProbe]) {
+for (const check of [tlsDays, headers, checkoutLink, relayProbe, health]) {
   await check().catch((error: unknown) =>
     record(check.name, "fail", error instanceof Error ? error.message : String(error)),
   );

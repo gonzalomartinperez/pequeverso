@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const NO_STORE = { "Cache-Control": "no-store" };
+const REQUEST_ID_HEADER = "X-Request-Id";
 
 let relay: MetaCapiRelay | null = null;
 let relayKey = "";
@@ -29,17 +30,22 @@ function currentRelay(): MetaCapiRelay {
   return relay;
 }
 
-function toResponse(outcome: {
-  status: number;
-  headers: Record<string, string>;
-  body?: string;
-}): Response {
-  return new Response(outcome.body ?? null, { status: outcome.status, headers: outcome.headers });
+function toResponse(
+  outcome: { status: number; headers: Record<string, string>; body?: string },
+  requestId: string,
+): Response {
+  return new Response(outcome.body ?? null, {
+    status: outcome.status,
+    headers: { ...outcome.headers, [REQUEST_ID_HEADER]: requestId },
+  });
 }
 
 export async function POST(request: Request): Promise<Response> {
   const headers = request.headers;
+  // Server-generated and opaque: an inbound id is never trusted, so it cannot carry user data.
+  const requestId = crypto.randomUUID();
   const base = {
+    requestId,
     method: "POST",
     contentType: headers.get("content-type") ?? undefined,
     origin: headers.get("origin") ?? undefined,
@@ -49,17 +55,23 @@ export async function POST(request: Request): Promise<Response> {
     cookie: headers.get("cookie") ?? undefined,
   };
   const active = currentRelay();
-  if (!active.enabled) return toResponse(active.process({ ...base, bodyText: "" }));
+  if (!active.enabled) return toResponse(active.process({ ...base, bodyText: "" }), requestId);
   if (Number(headers.get("content-length") ?? 0) > MAX_BODY_BYTES) {
-    return Response.json({ error: "size" }, { status: 413, headers: NO_STORE });
+    return Response.json(
+      { error: "size" },
+      { status: 413, headers: { ...NO_STORE, [REQUEST_ID_HEADER]: requestId } },
+    );
   }
   let bodyText: string;
   try {
     bodyText = await request.text();
   } catch {
-    return Response.json({ error: "body" }, { status: 400, headers: NO_STORE });
+    return Response.json(
+      { error: "body" },
+      { status: 400, headers: { ...NO_STORE, [REQUEST_ID_HEADER]: requestId } },
+    );
   }
-  return toResponse(active.process({ ...base, bodyText }));
+  return toResponse(active.process({ ...base, bodyText }), requestId);
 }
 
 function methodNotAllowed(): Response {

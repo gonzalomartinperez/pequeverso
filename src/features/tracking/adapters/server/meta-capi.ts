@@ -44,6 +44,8 @@ export type RelayInput = {
   userAgent?: string | undefined;
   /** Raw `Cookie` header: the relay forwards events only with a stored marketing grant. */
   cookie?: string | undefined;
+  /** Opaque per-request id (random, carries no user data); echoed in the failure log line. */
+  requestId?: string | undefined;
 };
 
 /** The response the adapter must write. */
@@ -324,7 +326,7 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
     return { status: response.status, detail };
   }
 
-  async function relay(body: string): Promise<void> {
+  async function relay(body: string, requestId: string): Promise<void> {
     let attempts = 0;
     let last: { status: number; detail: string } | null = null;
     let failure = "";
@@ -343,7 +345,7 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
     const ok = status >= 200 && status < 300;
     if (!ok) {
       if (status >= 400 && status < 500) failure = `upstream 4xx ${status}${last?.detail ?? ""}`;
-      log(`meta-capi: ${failure}`);
+      log(`meta-capi: ${failure}${requestId ? ` rid=${requestId}` : ""}`);
     }
     onResult?.({ status, ok, attempts });
   }
@@ -366,7 +368,7 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
     const ip = input.ip || "";
     if (!limiter.take(ip || "unknown", events.length)) return result(429, "rate");
     const body = JSON.stringify(payload(events, ip, input.userAgent || ""));
-    const job = relay(body).finally(() => pending.delete(job));
+    const job = relay(body, input.requestId || "").finally(() => pending.delete(job));
     pending.add(job);
     return result(202);
   }

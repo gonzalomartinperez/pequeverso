@@ -88,3 +88,68 @@ for (const { name, responses, expected, message } of [
     );
   });
 }
+
+test("the failure log carries the opaque request id and no personal data or credential", async () => {
+  const logs: string[] = [];
+  const token = "synthetic-unit-test-token";
+  const email = "parent@example.invalid";
+  const ip = "203.0.113.77";
+  const fbp = "fb.1.1800000000000.1234567890";
+  const fbc = "fb.1.1800000000000.AbCdEfGhIjKl";
+  const requestId = "7d444840-9dc0-4f7b-9d6a-1a2b3c4d5e6f";
+  const relay = createMetaCapiRelay({
+    pixelId: "1234567890123456",
+    accessToken: token,
+    siteUrl: "https://example.invalid/",
+    now: () => now,
+    // The upstream echoes personal data in its error body: it must not reach the log.
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ error: { code: 190, message: `${email} ${ip}` } }), {
+        status: 400,
+      }),
+    log: (line) => logs.push(line),
+  });
+  const body = JSON.stringify({
+    events: [
+      {
+        name: "PageView",
+        eventId: "3f1c2a9e-5b7d-4c8e-9a1b-2c3d4e5f6a7b",
+        time: now,
+        sourceUrl: "https://example.invalid/?email=parent%40example.invalid",
+        fbp,
+        fbc,
+      },
+    ],
+  });
+  const cookie = `pv_consent=a1m1.v3; fbp=${fbp}; session=cookie-value-secret`;
+  assert.equal(
+    relay.process({
+      method: "POST",
+      bodyText: body,
+      contentType: "application/json",
+      cookie,
+      ip,
+      userAgent: "Mozilla/5.0 synthetic",
+      requestId,
+    }).status,
+    202,
+  );
+  await Promise.all(relay.pending);
+  assert.deepEqual(logs, [`meta-capi: upstream 4xx 400 code=190 rid=${requestId}`]);
+  for (const forbidden of [
+    token,
+    email,
+    ip,
+    fbp,
+    fbc,
+    "cookie-value-secret",
+    "Mozilla",
+    "pv_consent",
+  ]) {
+    assert.equal(
+      logs.some((line) => line.includes(forbidden)),
+      false,
+      `log leaked ${forbidden}`,
+    );
+  }
+});
