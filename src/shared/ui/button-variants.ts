@@ -38,10 +38,10 @@ export const buttonVariants = cva(
       },
       size: {
         default: "min-h-14 px-8 text-[1.0625rem]",
-        sm: "min-h-11 px-5 text-[1rem] [&_svg:not([class*='size-'])]:size-[18px]",
+        sm: "min-h-11 px-5 text-[1rem] [&_svg:not([class*='size-'])]:size-4.5",
         lg: "min-h-16 px-10 text-lead",
         /** Store "add to cart" action: 60 px tall, full width, larger type (pair with `primary`). */
-        xl: "min-h-15 w-full px-6 text-[1.125rem] tracking-[0.005em] [&_svg:not([class*='size-'])]:size-[22px]",
+        xl: "min-h-15 w-full px-6 text-[1.125rem] tracking-[0.005em] [&_svg:not([class*='size-'])]:size-5.5",
         icon: "size-11 rounded-full p-0",
       },
       block: {

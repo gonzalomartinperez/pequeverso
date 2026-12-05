@@ -30,14 +30,6 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       "src/features/assistant/presentation/messages.tsx": ["h-[1.1em]", "w-[2px]"],
       "src/features/assistant/presentation/products.tsx": ["h-[42px]", "min-w-[36rem]"],
       "src/features/commerce/presentation/hotmart-widget-slot.tsx": ["min-h-[1.4em]"],
-      "src/features/commerce/presentation/sticky-cta.tsx": [
-        "[&>*]:px-[20px]",
-        "gap-[min(0.625rem,10px)]",
-        "max-[25rem]:[&>*]:px-[16px]",
-        "p-[min(0.5rem,8px)]",
-        "rounded-[2rem]",
-        "size-[44px]",
-      ],
       "src/features/gallery/presentation/gallery-carousel.tsx": ["max-w-[52rem]", "min-h-[1.5em]"],
       "src/features/gallery/presentation/page-wall.css": ["padding-block: 18px 30px"],
       "src/features/gallery/presentation/page-wall.tsx": [
@@ -85,10 +77,6 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       ],
       "src/shared/motion/marquee.tsx": ["gap-[var(--marquee-gap,1rem)]"],
       "src/shared/ui/badge-variants.ts": ["px-[0.9em]", "py-[0.4em]"],
-      "src/shared/ui/button-variants.ts": [
-        "[&_svg:not([class*='size-'])]:size-[18px]",
-        "[&_svg:not([class*='size-'])]:size-[22px]",
-      ],
       "src/shared/ui/dialog.tsx": ["max-w-[calc(100%-2rem)]"],
       "src/shared/ui/tooltip.tsx": ["rounded-[2px]"],
       "src/shell/site-footer.tsx": [
@@ -253,8 +241,6 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       "src/features/gallery/presentation/gallery-carousel.tsx": ["transition", "transition"],
       "src/features/gallery/presentation/page-wall.css": [
         "transition: translate var(--duration) var(--pv-ease-out), rotate var(--duration) var(--pv-ease-out), box-shadow var(--duration) var(--pv-ease-out)",
-        "transition: translate var(--duration) var(--pv-ease-out), rotate var(--duration) var(--pv-ease-out), box-shadow var(--duration) var(--pv-ease-out)",
-        "transition: translate var(--duration) var(--pv-ease-out), rotate var(--duration) var(--pv-ease-out), box-shadow var(--duration) var(--pv-ease-out)",
       ],
       "src/features/gallery/presentation/video-block.tsx": ["transition"],
       "src/features/gallery/presentation/video-player.tsx": ["transition"],
@@ -277,33 +263,20 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       ],
       "src/features/playground/presentation/playground-game.tsx": ["transition"],
       "src/features/playground/presentation/playground.css": [
-        "transition: opacity 280ms var(--pv-ease-out) 760ms, scale 560ms cubic-bezier(0.3, 1.5, 0.5, 1) 760ms",
-        "transition: opacity var(--duration) var(--pv-ease-out) 700ms, scale 420ms cubic-bezier(0.3, 1.6, 0.5, 1) 700ms",
-        "transition: opacity var(--duration-reveal) var(--pv-ease-out) 600ms, translate var(--duration-reveal) var(--pv-ease-out) 600ms",
-        "transition: rotate 700ms var(--pv-ease-emphasis) 250ms, scale 700ms var(--pv-ease-emphasis) 250ms",
-        "transition: rotate 700ms var(--pv-ease-emphasis) 250ms, scale 700ms var(--pv-ease-emphasis) 250ms",
         "transition: stroke-dashoffset 700ms cubic-bezier(0.45, 0, 0.2, 1), fill-opacity 320ms var(--pv-ease-out) 420ms",
         "transition: stroke-dashoffset 700ms cubic-bezier(0.45, 0, 0.2, 1), fill-opacity 320ms var(--pv-ease-out) 420ms",
-        "transition: translate 120ms var(--pv-ease-out), box-shadow 120ms var(--pv-ease-out), opacity var(--duration) var(--pv-ease-out)",
         "transition: translate 120ms var(--pv-ease-out), box-shadow 120ms var(--pv-ease-out), opacity var(--duration) var(--pv-ease-out)",
       ],
       "src/shared/editorial/faq.tsx": [
         "transition-[border-color,box-shadow,background-color]",
         "transition-[rotate,background-color,color]",
-        "transition-[scale]",
       ],
-      "src/shared/editorial/resource-grid.tsx": [
-        "[&_img]:transition-[scale]",
-        "transition-[transform,translate,box-shadow]",
-      ],
+      "src/shared/editorial/resource-grid.tsx": ["transition-[transform,translate,box-shadow]"],
       "src/shared/motion/flip-preview.tsx": ["after:transition", "transition", "transition"],
       "src/shared/motion/motion.css": [
-        "@keyframes pv-float: translate: 0 0",
-        "@keyframes pv-float: translate: 0 calc(-1 * var(--float-range, 12px))",
         "@keyframes pv-glow-spin: --glow-angle: 560deg",
         "@keyframes pv-header-condense: border-color: oklch(1 0 0 / 100%)",
         "@keyframes pv-header-condense: box-shadow: var(--pv-shadow-float)",
-        "@keyframes pv-menu-in: translate: 0 10px",
         "@keyframes pv-orbit-travel: offset-distance: 100%",
         "@keyframes pv-reveal-blur: filter: blur(10px)",
         "@keyframes pv-reveal-blur: filter: none",
@@ -311,16 +284,12 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
         "transition: height var(--duration) var(--pv-ease-out), content-visibility var(--duration) allow-discrete",
         "transition: opacity var(--duration) var(--pv-ease-out), scale var(--duration) var(--pv-ease-emphasis), overlay var(--duration) allow-discrete, display var(--duration) allow-discrete",
         "transition: opacity var(--duration) var(--pv-ease-out), scale var(--duration) var(--pv-ease-emphasis), overlay var(--duration) allow-discrete, display var(--duration) allow-discrete",
-        "transition: opacity var(--duration) var(--pv-ease-out), scale var(--duration) var(--pv-ease-emphasis), overlay var(--duration) allow-discrete, display var(--duration) allow-discrete",
-        "transition: translate 700ms var(--pv-ease-out)",
-        "transition: translate var(--duration-hide, 340ms) var(--pv-ease-emphasis)",
       ],
       "src/shared/motion/scene/scene-stage.tsx": ["transition-[background-color,color]"],
       "src/shared/ui/accordion.tsx": [
         "transition-[border-color,box-shadow]",
         "transition-[height]",
         "transition-[rotate,background-color,color]",
-        "transition-[scale]",
       ],
       "src/shared/ui/button-variants.ts": [
         "transition-[background,border-color,color,translate,scale,box-shadow]",
@@ -465,7 +434,6 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
     reason:
       "Legacy motion (animates colour, layout and painted effects); behaviour is preserved until the M5 design build.",
     files: {
-      "src/features/commerce/presentation/sticky-cta.tsx": ["transition-all"],
       "src/features/gallery/presentation/gallery-carousel.tsx": ["before:transition-all"],
       "src/features/playground/presentation/playground-game.tsx": ["transition-all"],
       "src/shell/site-header.tsx": ["transition-all"],

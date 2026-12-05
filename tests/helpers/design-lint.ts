@@ -66,7 +66,10 @@ function utility(token: string): string {
 }
 
 const flat = (value: string) => value.replace(/\s+/g, " ");
-const ANIMATABLE = ["transform", "opacity", "none"];
+/** Compositor-only properties: `transform`, its individual forms (Tailwind 4 `translate-*`, `scale-*`, `rotate-*`) and `opacity`. */
+const ANIMATABLE = ["transform", "translate", "scale", "rotate", "opacity", "none"];
+const ANIMATABLE_LIST =
+  /^\[?(?:transform|translate|scale|rotate|opacity)(?:,(?:transform|translate|scale|rotate|opacity))*\]?$/;
 
 /** Transition value (CSS, inline style or arbitrary utility) to the rules it breaks. */
 function transitionRules(value: string): string[] {
@@ -112,9 +115,7 @@ function namedTransitionRule(property: string | undefined): string | null {
   if (property === "all") return "transition-all";
   if (!property) return "animated-property";
   if (property === "none") return null;
-  return /^\[?(?:transform|opacity)(?:,(?:transform|opacity))*\]?$/.test(property)
-    ? null
-    : "animated-property";
+  return ANIMATABLE_LIST.test(property) ? null : "animated-property";
 }
 
 /** Transition utilities of one token (arbitrary property first, then the named form). */
