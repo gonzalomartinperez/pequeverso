@@ -2,7 +2,7 @@
 
 This is validation, not deployment authority. The website remains on Hostinger Business and its
 publishable assistant stays disabled. Existing Deploy, post-deploy verification, Production daily
-and Branch policy workflows are unchanged. Main publication remains the owner's separate release.
+workflows are unchanged. Main publication remains the owner's separate release.
 
 ## Core CI
 
@@ -40,7 +40,7 @@ Fail closed: a changed file outside every profile, a diff error, an empty diff o
 
 `ci-gate` is the required check. `ci` is a temporary alias that needs `ci-gate` and passes only on
 its success; it is removed once the `develop` and `main` rulesets require `ci-gate` alone (one week
-after both names are required, roadmap M1-1). Branch policy stays independently required. Only
+after both names are required, roadmap M1-1). Only
 superseded PR CI is cancelled; pushes and Nightly are not cancelled. Production remains the
 standalone build (ADR-0010); the PR path keeps building the export for the browser and Lighthouse
 legs until M4-2 retires it, and the `hosting` job builds, starts and smoke-tests standalone on every

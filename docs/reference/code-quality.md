@@ -96,7 +96,6 @@ manual dispatch uses the selected ref. Caches created on a PR branch remain invi
 | `nightly.yml` | 04:17 UTC, `workflow_dispatch` (`update_snapshots`) | build 0:49 · chromium 6:13 · webkit 11:04 · visual 1:57 · clean-clone 0:49 · quality 5:00 | 10:14–12:01 (runs 35535185028, 35944132257) | ≈ 26 |
 | `production-daily.yml` | 09:00 UTC (06:00 Buenos Aires), `workflow_dispatch` | revision 0:03 · verify (reused post-deploy-verify) 1:10 · live checks 0:14 · report 0:07 | 1:29 (run 35944174387) | ≈ 2 |
 | `deploy.yml` | manual, environment approval | release ≈ 2:00 + verify | ≈ 5:00 | ≈ 5 |
-| `branch-policy.yml` | `pull_request_target` (no checkout, no permissions) | 1 shell step | ≈ 0:10 | < 0.5 |
 
 ## Daily cadence
 

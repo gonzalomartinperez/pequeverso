@@ -40,7 +40,6 @@ primary PR build and move the export to the nightly parity job (ADR-0010).
 | `production-daily.yml` | 09:00 UTC, manual | live-site checks without building: reuses `post-deploy-verify` with the live sha, plus TLS, header matrix, relay probe, checkout link, sitemap/robots, internal links; opens/closes one `production` issue | `contents: read`; `issues: write` on the report job only |
 | `supply-chain.yml` | pull request, push to `main` or `develop`, manual | `dependency-review-action` on PRs (fails on high advisories or licences outside the allow-list in the workflow); CycloneDX SBOM of the production tree (`npm sbom`) uploaded as a run artifact | `contents: read` |
 | `scorecard.yml` | Monday 07:17 UTC, push to `develop`, manual | OpenSSF Scorecard; SARIF to code scanning and the public Scorecard API | `contents: read`, `security-events: write`, `id-token: write`, `actions: read` |
-| `branch-policy.yml` | `pull_request_target` | base `develop` (features) or `main` (releases from `develop`, hotfixes), branch name and PR title policy from the base branch; no checkout, `permissions: {}` | none |
 
 `.github/actions/setup` is the shared composite (Node from `.nvmrc`, npm cache, `npm ci`,
 optional cached Playwright browser). `deploy.yml` keeps its setup inline because it checks out the

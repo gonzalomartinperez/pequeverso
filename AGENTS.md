@@ -68,7 +68,7 @@ Spanish. Read this file first, then the doc that matches your task.
   → squash PR into `develop`. A release is a PR `develop` → `main` merged with a **merge commit**
   (keeps the shared history, so the next release merges cleanly). Hotfix: `fix/…` → PR into `main`,
   then a PR `main` → `develop` (merge commit). Both branches are protected rulesets (required
-  checks `ci` + `Branch policy`). Conventional Commits with a body that states what was verified
+  checks `ci` + `ci-gate`; branch names and PR titles follow the flow by working agreement, with no workflow enforcing it). Conventional Commits with a body that states what was verified
   and what was not.
 - Before opening a PR: `npm run check` and the relevant `npm run test:browser` projects. Keep
   `docs/generated/htaccess.txt` in sync (`node tools/gen-htaccess.ts`).
