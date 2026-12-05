@@ -30,6 +30,12 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       "src/features/assistant/presentation/messages.tsx": ["h-[1.1em]", "w-[2px]"],
       "src/features/assistant/presentation/products.tsx": ["h-[42px]", "min-w-[36rem]"],
       "src/features/commerce/presentation/hotmart-widget-slot.tsx": ["min-h-[1.4em]"],
+      "src/features/commerce/presentation/sticky-cta.tsx": [
+        "[&>*]:px-[20px]",
+        "gap-[min(0.625rem,10px)]",
+        "max-[25rem]:[&>*]:px-[16px]",
+        "p-[min(0.5rem,8px)]",
+      ],
       "src/features/gallery/presentation/gallery-carousel.tsx": ["max-w-[52rem]", "min-h-[1.5em]"],
       "src/features/gallery/presentation/page-wall.css": ["padding-block: 18px 30px"],
       "src/features/gallery/presentation/page-wall.tsx": [

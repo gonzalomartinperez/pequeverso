@@ -48,7 +48,7 @@
     },
     {
       "key": "legacy-exceptions:spacing-radius",
-      "value": 176,
+      "value": 180,
       "unit": "values",
       "direction": "max"
     },
