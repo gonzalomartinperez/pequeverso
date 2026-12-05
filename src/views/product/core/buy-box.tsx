@@ -5,8 +5,6 @@ import { Icon, type IconName } from "@/shared/editorial/icon.tsx";
 import { cn } from "@/shared/styles/cn.ts";
 import { Accent } from "./parts";
 
-type Detail = { title: string; body: ReactNode };
-
 type Props = {
   id: string;
   titleId: string;
@@ -26,14 +24,13 @@ type Props = {
   /** Payment, access and guarantee facts under the CTA. */
   trust: readonly { icon: IconName; text: string }[];
   secondary?: { label: string; href: string } | undefined;
-  details: readonly Detail[];
   className?: string | undefined;
 };
 
 /**
  * The product page "buy box": name, promise, fact badges, price with its tax and currency
- * notes, the age variant, the full-width coral CTA, trust icons and detail accordions (native
- * `<details>`, no JavaScript). Carries `#comprar`, the target of the checkout fallback.
+ * notes, the age variant, the full-width coral CTA and trust icons, on a paper card. Carries
+ * `#comprar`, the target of the checkout fallback. The detail accordions live in `ProductDetails`.
  */
 export function BuyBox({
   id,
@@ -51,7 +48,6 @@ export function BuyBox({
   cta,
   trust,
   secondary,
-  details,
   className,
 }: Props) {
   return (
@@ -59,7 +55,7 @@ export function BuyBox({
       id={id}
       data-slot="buy-box"
       className={cn(
-        "on-light cq grid scroll-mt-(--header-height) gap-5 rounded-2xl border border-white bg-white/94 p-5 shadow-float cq-sm:p-8",
+        "on-light cq grid scroll-mt-(--header-height) gap-5 rounded-2xl border border-paper-100 bg-white p-5 shadow-paper-2 cq-sm:p-8",
         className,
       )}
     >
@@ -107,13 +103,13 @@ export function BuyBox({
 
       <div className="grid gap-4">
         {cta}
-        <ul className="grid grid-cols-3 gap-2 text-center" role="list">
+        <ul className="grid gap-2 cq-xs:grid-cols-3" role="list">
           {trust.map((item) => (
             <li
               key={item.text}
-              className="grid justify-items-center gap-1.5 text-tiny leading-snug font-bold text-body"
+              className="flex items-center gap-3 text-left text-tiny leading-snug font-bold text-body cq-xs:grid cq-xs:justify-items-center cq-xs:gap-1.5 cq-xs:text-center"
             >
-              <span className="grid size-10 place-items-center rounded-full bg-sky text-navy">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sky text-navy">
                 <Icon name={item.icon} size={20} strokeWidth={2.2} />
               </span>
               {item.text}
@@ -130,23 +126,6 @@ export function BuyBox({
             <ChevronDownIcon aria-hidden="true" className="size-4" strokeWidth={2.6} />
           </a>
         ) : null}
-      </div>
-
-      <div className="grid border-t border-border">
-        {details.map((detail) => (
-          <details key={detail.title} className="pv-details group/detail border-b border-border">
-            <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-4 py-3 font-extrabold text-heading focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-              <span>{detail.title}</span>
-              <span
-                aria-hidden="true"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-sky text-navy transition-transform duration-(--duration) ease-out group-open/detail:rotate-180"
-              >
-                <ChevronDownIcon className="size-4" strokeWidth={2.6} />
-              </span>
-            </summary>
-            <div className="pb-5 text-small text-pretty text-body">{detail.body}</div>
-          </details>
-        ))}
       </div>
     </div>
   );

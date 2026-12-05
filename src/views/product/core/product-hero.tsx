@@ -8,16 +8,20 @@ type Props = {
   breadcrumb: { home: string; label: string };
   /** The product gallery (client island with server-rendered slides). */
   gallery: ReactNode;
-  /** The buy box (name, price, variant, CTA, details). */
+  /** The buy box (name, price, variant, CTA). */
   buyBox: ReactNode;
+  /** The product accordions: under the gallery from lg, after the buy box on phones. */
+  details?: ReactNode;
 };
 
 /**
  * Product-page hero. A navy "pequeño universo" band (live 3D scene, pause control) paints behind
  * the floating header and the top of the page and closes on a paper arc; the gallery card and the
- * buy box float over that boundary. From lg the gallery sticks while the buy box scrolls.
+ * buy box float over that boundary. From lg the gallery and the accordions stack in the left
+ * column while the buy box spans both rows beside them (the facts fill the space the tall buy box
+ * used to leave empty under the gallery).
  */
-export function ProductHero({ id, titleId, breadcrumb, gallery, buyBox }: Props) {
+export function ProductHero({ id, titleId, breadcrumb, gallery, buyBox, details }: Props) {
   return (
     <section
       id={id}
@@ -55,11 +59,14 @@ export function ProductHero({ id, titleId, breadcrumb, gallery, buyBox }: Props)
             </li>
           </ol>
         </nav>
-        <div className="grid items-start gap-6 cq-lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] cq-lg:gap-10 cq-xl:gap-14">
-          <div className="min-w-0 cq-lg:sticky cq-lg:top-[calc(var(--header-height)+1rem)]">
-            {gallery}
+        <div className="grid items-start gap-6 cq-lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] cq-lg:gap-x-10 cq-xl:gap-x-14">
+          <div className="min-w-0">{gallery}</div>
+          <div className="min-w-0 cq-lg:col-start-2 cq-lg:row-span-2 cq-lg:row-start-1">
+            {buyBox}
           </div>
-          <div className="min-w-0">{buyBox}</div>
+          {details ? (
+            <div className="min-w-0 cq-lg:col-start-1 cq-lg:row-start-2">{details}</div>
+          ) : null}
         </div>
       </div>
     </section>
