@@ -35,7 +35,7 @@ export function GuaranteeBlock({
       className="mx-auto max-w-[70ch] justify-items-start border-2 border-teal/30 border-l-8 border-l-teal"
     >
       <Eyebrow>{kicker}</Eyebrow>
-      <div className="flex items-start gap-4">
+      <div className="flex flex-col gap-4 cq-sm:flex-row cq-sm:items-start">
         <span
           aria-hidden="true"
           className="grid size-12 shrink-0 place-items-center rounded-full bg-mint text-teal-text"
@@ -46,7 +46,7 @@ export function GuaranteeBlock({
           <h2 id={titleId} className="text-h2">
             {title}
           </h2>
-          <p>
+          <p className="text-lead">
             {text} {emailLead} <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
           </p>
           <p>
