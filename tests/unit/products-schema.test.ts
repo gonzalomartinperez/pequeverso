@@ -28,6 +28,19 @@ function accepts(base: object, label: string, change: (draft: Json) => void): vo
   );
 }
 
+/** One test per `[value, expected]` pair: the parser's verdict must equal `expected`. */
+function defineCases(
+  label: string,
+  cases: readonly (readonly [string, boolean])[],
+  verdict: (value: string) => boolean,
+): void {
+  for (const [value, ok] of cases) {
+    it(`${label} ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
+      assert.equal(verdict(value), ok);
+    });
+  }
+}
+
 describe("product schema: the real products are valid", () => {
   it("parses both", () => {
     assert.ok(ProductSchema.safeParse(core).success);
@@ -55,17 +68,13 @@ describe("product schema: identifiers", () => {
     ["a/b", false],
     ["\na", false],
   ];
-  for (const [value, ok] of slugs) {
-    it(`slug ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
-      assert.equal(parse(offer, (d) => (d.slug = value)).success, ok);
-    });
-    it(`parent ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
-      assert.equal(parse(offer, (d) => (d.parent = value)).success, ok);
-    });
-    it(`resource id ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
-      assert.equal(parse(offer, (d) => (first(d, "resources").id = value)).success, ok);
-    });
-  }
+  defineCases("slug", slugs, (value) => parse(offer, (d) => (d.slug = value)).success);
+  defineCases("parent", slugs, (value) => parse(offer, (d) => (d.parent = value)).success);
+  defineCases(
+    "resource id",
+    slugs,
+    (value) => parse(offer, (d) => (first(d, "resources").id = value)).success,
+  );
 
   const codes: [string, boolean][] = [
     ["a", true],
@@ -77,14 +86,12 @@ describe("product schema: identifiers", () => {
     ["!a", false],
     ["a b", false],
   ];
-  for (const [value, ok] of codes) {
-    it(`code ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
-      assert.equal(parse(offer, (d) => (d.code = value)).success, ok);
-    });
-    it(`sckPrefix ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
-      assert.equal(parse(core, (d) => (section(d, "checkout").sckPrefix = value)).success, ok);
-    });
-  }
+  defineCases("code", codes, (value) => parse(offer, (d) => (d.code = value)).success);
+  defineCases(
+    "sckPrefix",
+    codes,
+    (value) => parse(core, (d) => (section(d, "checkout").sckPrefix = value)).success,
+  );
 
   it("sckPrefix is at most six characters", () => {
     accepts(core, "six", (d) => (section(d, "checkout").sckPrefix = "abcdef"));
@@ -103,11 +110,11 @@ describe("product schema: identifiers", () => {
     ["NEXT_PUBLIC_A!", false],
     ["", false],
   ];
-  for (const [value, ok] of envKeys) {
-    it(`envKey ${JSON.stringify(value)} is ${ok ? "accepted" : "rejected"}`, () => {
-      assert.equal(parse(core, (d) => (section(d, "checkout").envKey = value)).success, ok);
-    });
-  }
+  defineCases(
+    "envKey",
+    envKeys,
+    (value) => parse(core, (d) => (section(d, "checkout").envKey = value)).success,
+  );
 
   it("thanksPath must be /<slug>/gracias/ with a single slug segment", () => {
     for (const bad of ["", "/gracias/", "/a/gracias", "a/gracias/", "/A/gracias/", "/a/b/gracias/"])

@@ -62,3 +62,14 @@ describe("untrusted assistant visitor context", () => {
     );
   });
 });
+
+describe("visitorContext presentation", () => {
+  const base = { opened_path: null, current_path: null } as const;
+
+  it("keeps only the two known presentation modes", () => {
+    for (const presentation of ["compact", "expanded"] as const)
+      assert.deepEqual(visitorContext({ ...base, presentation }), { ...base, presentation });
+    for (const presentation of ["", "full", "Expanded", "compact "])
+      assert.equal(visitorContext({ ...base, presentation: presentation as never }), null);
+  });
+});
