@@ -6,11 +6,11 @@ Updated only at milestones. A drift check compares the ecosystem table below wit
 
 | Field | Value |
 |---|---|
-| Current milestone | M3 tasks merged or parked 2026-11-14 (M2 finished in the same run); waiting for the orchestrator's `checkpoint/M3` |
+| Current milestone | M4 in progress (resumed 2026-12-05) |
 | Date | 2026-11-14 |
 | `develop` SHA | `6b6b682` (after #208; this docs PR follows) |
 | Live build measured | `cf61f20` (2026-11-09; production is `main` built by Hostinger) |
-| Next item | **M4** after `checkpoint/M3`: M4-1 guards (needs M3-C2/C3, merged) and M4-2 static-export retirement. Before 2026-11-28: calibrate `ratchets/interaction.json` from three CI runs with `tools/interaction-suggest.ts` and set `calibrated: true` (otherwise `tests/unit/ratchets.test.ts` turns develop red on 2026-11-29). Housekeeping: remove the `ci` alias job and required check on 2026-11-21; confirm the Monday 2026-11-16 Dependabot PR; check the first nightly with iPhone 15 and Pixel 7 against the 45-minute budget |
+| Next item | **M4 remainder**: M4-2 (switch CI, Lighthouse, nightly and deploy to the standalone site, then delete the export path), M4-4 generated reference docs and how-tos, M4-5 lhci replacement spike. Done in M4: M4-1 consent feature, M4-3 complexity and cycle gates, `ratchets/interaction.json` calibrated from three CI runs (#233, #235), Branch policy workflow removed (#234; rulesets require `ci` and `ci-gate`). Watch: the lab LCP ceiling for `/imprime-y-juega/` flaked once on a runner (0.75 s vs 0.54 s); Production daily stays red until the M7 release because the live site predates the enforced CSP |
 | Pending owner inputs (3) | PV-D10 (one-time phone check of the live Hotmart checkout), PV-D11 (written family consent for proof), PV-D9 (dashboard steps: HSTS one year, Cloudflare beacon); also flagged by the M3 re-score: a pequeverso.com support mailbox (today gmail.com) and PV-D6 (free sample). RELEASE_PLEASE_TOKEN is no longer needed (OD-78, ADR-0018 version-PR flow). Lawyer review of the legal pack recommended before M7 (DR-07) |
 | Known issues | Lens minimums at the M3 re-score: developer 55 (D7 observability), designer 80 (P2), CRO 78 (C2); every axis below 90 has a named blocker (`docs/verification/scorecard/2026-11-14-m3-rescore.md`). Hotmart iframe `link-name` axe exclusion (#183) expires 2026-12-31. Interaction ceilings are provisional (warn until 2026-11-28). OpenSSF Scorecard repository findings (#7 branch protection, #10 code review, #11 maintained, #12 CII, #15 vulnerabilities) are settings signals, open. Live site still runs the pre-M3 build until M7 (OD-11) |
 
