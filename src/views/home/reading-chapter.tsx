@@ -98,7 +98,7 @@ function ReadingBox() {
       </div>
       <p className="grid gap-0.5 border-t border-line pt-3">
         <span className="flex items-baseline gap-2">
-          <span className="font-display text-price leading-none font-bold text-navy tabular-nums">
+          <span className="font-display price-fit leading-none font-bold text-navy tabular-nums">
             {price}
           </span>
           <span className="text-small font-extrabold text-subtle">{r.priceSuffix}</span>

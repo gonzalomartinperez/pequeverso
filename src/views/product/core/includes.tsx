@@ -29,7 +29,7 @@ const COVER_SIZES = "(min-width: 1024px) 280px, (min-width: 640px) 45vw, 46vw";
 
 /**
  * "Todo lo que incluye" as a bento: a large navy tile for the main PDF, glass tiles with the
- * cover of every bonus, the whole-kit tile and the coral all-included price tile. Counts and
+ * cover of every bonus, the whole-kit tile and the all-included price tile (coral numeral). Counts and
  * price come from the registry; the grid follows its own width (1 → 2 → 4 columns).
  */
 export function Includes({
@@ -118,11 +118,11 @@ export function Includes({
             >
               <div className="relative overflow-hidden rounded-lg bg-sky [&_img]:aspect-[4/3] [&_img]:w-full [&_img]:object-cover [&_picture]:contents">
                 <MediaImage id={resource.card} sizes={COVER_SIZES} />
-                <span className="absolute top-2 left-2 rounded-pill bg-navy px-2.5 py-1 text-tiny font-extrabold text-gold shadow-sm">
-                  {labels.bonus} {index + 1}
-                </span>
               </div>
               <div className="grid gap-1 px-1 pb-1">
+                <span className="w-fit rounded-pill bg-navy px-2.5 py-0.5 text-tiny font-extrabold text-gold">
+                  {labels.bonus} {index + 1}
+                </span>
                 <h3 className="text-[0.9375rem] leading-snug font-extrabold text-ink cq-sm:text-base">
                   {resource.title}
                 </h3>
@@ -156,23 +156,21 @@ export function Includes({
         </li>
 
         <li
-          className="relative grid content-center gap-1 overflow-hidden rounded-2xl bg-linear-160 from-coral to-coral-hover p-6 text-white shadow-cta cq-xs:col-span-2 cq-sm:p-8 cq-lg:col-span-1"
+          className="relative grid content-center gap-1 overflow-hidden rounded-2xl border-2 border-white bg-white p-6 shadow-float cq-xs:col-span-2 cq-sm:p-8 cq-lg:col-span-1"
           data-reveal=""
         >
-          <div
-            aria-hidden="true"
-            className="absolute -right-10 -bottom-10 size-40 rounded-full bg-white/10"
-          />
-          <p className="text-tiny font-extrabold tracking-[0.1em] text-white uppercase">
+          <p className="text-tiny font-extrabold tracking-[0.1em] text-teal-text uppercase">
             {price.kicker}
           </p>
-          <p className="font-display text-[clamp(2.25rem,1.9rem+1.2vw,2.75rem)] leading-none font-bold text-white tabular-nums">
-            {price.value}
-          </p>
-          <p className="font-bold text-white/90">{price.note}</p>
+          <div className="cq">
+            <p className="font-display text-[min(clamp(2.25rem,1.9rem+1.2vw,2.75rem),20cqw)] leading-none font-bold whitespace-nowrap text-coral tabular-nums">
+              {price.value}
+            </p>
+          </div>
+          <p className="font-bold text-body">{price.note}</p>
           <a
             href={price.href}
-            className="mt-2 inline-flex min-h-11 w-fit items-center font-extrabold text-white underline decoration-2 underline-offset-4 hover:text-white hover:decoration-gold focus-visible:outline-white"
+            className="mt-2 inline-flex min-h-11 w-fit items-center font-extrabold text-link underline decoration-2 underline-offset-4 hover:text-link-hover hover:decoration-gold"
           >
             {price.link}
           </a>

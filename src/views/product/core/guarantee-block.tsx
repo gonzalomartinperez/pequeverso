@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmailAddress } from "@/shared/editorial/email-address.tsx";
 import { Eyebrow } from "@/shared/editorial/eyebrow.tsx";
 import { Icon } from "@/shared/editorial/icon.tsx";
 import { Card } from "@/shared/ui/card.tsx";
@@ -47,7 +48,11 @@ export function GuaranteeBlock({
             {title}
           </h2>
           <p className="text-lead">
-            {text} {emailLead} <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+            {text} {emailLead}{" "}
+            <a href={`mailto:${supportEmail}`}>
+              <EmailAddress address={supportEmail} />
+            </a>
+            .
           </p>
           <p>
             <Link href={href}>{linkLabel}</Link>
