@@ -202,3 +202,55 @@ for (const width of widths) {
       .toEqual({ inViewport: true, centerReachable: true });
   });
 }
+
+// A price numeral never breaks across lines ("US$14," over "99") and stays inside its container and
+// the viewport at 320 and 390 px, with and without 200 % text.
+const priceRoutes = [
+  ["/", 1],
+  ["/grafismo-fonetico/", 3],
+  ["/imprime-y-juega/", 1],
+] as const;
+for (const [route, minimum] of priceRoutes) {
+  for (const width of widths) {
+    for (const zoomed of [false, true]) {
+      test(`price numerals stay on one line: ${route} at ${width}px${zoomed ? " with 200 % text" : ""}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(route, { waitUntil: "load" });
+        // Deferred bands are forced visible so every price is laid out and measured.
+        await page.addStyleTag({
+          content: zoomed ? TEXT_ZOOM_CSS : "* { content-visibility: visible !important; }",
+        });
+        await page.evaluate(() => document.fonts.ready);
+        const prices = await page.evaluate(() => {
+          const found: { text: string; lines: number; inside: boolean }[] = [];
+          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            const text = (node.textContent ?? "").trim();
+            const element = node.parentElement;
+            if (!element || !/^US\$\d+,\d{2}$/.test(text)) continue;
+            if (element.closest(".sr-only, [aria-hidden='true'], script, style, template"))
+              continue;
+            // An offer variant that is not on screen (`hidden`, `display: none`) has no lines to measure.
+            if (!element.checkVisibility()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const rects = [...range.getClientRects()];
+            const lines = new Set(rects.map((rect) => Math.round(rect.top))).size;
+            const container = element.closest(".cq") ?? document.body;
+            const limit = Math.min(container.getBoundingClientRect().right, innerWidth);
+            found.push({
+              text,
+              lines,
+              inside: rects.every((rect) => rect.right <= limit + 1 && rect.left >= -1),
+            });
+          }
+          return found;
+        });
+        expect(prices.length).toBeGreaterThanOrEqual(minimum);
+        for (const price of prices) expect(price).toMatchObject({ lines: 1, inside: true });
+      });
+    }
+  }
+}

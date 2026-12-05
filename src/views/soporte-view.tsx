@@ -6,6 +6,7 @@ import { Check, Mail, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CTAButton } from "@/shared/editorial/cta-button.tsx";
+import { EmailAddress } from "@/shared/editorial/email-address.tsx";
 import { FAQ } from "@/shared/editorial/faq.tsx";
 import { Icon, icons } from "@/shared/editorial/icon.tsx";
 import { MediaImage } from "@/shared/media/media-image.tsx";
@@ -44,8 +45,8 @@ export default function SoportePage() {
                   <Mail aria-hidden="true" className="size-4" strokeWidth={2.4} />
                 </span>
                 <span>{copy.contact.label}</span>
-                <a href={`mailto:${seller.supportEmail}`} className="break-all">
-                  {seller.supportEmail}
+                <a href={`mailto:${seller.supportEmail}`}>
+                  <EmailAddress address={seller.supportEmail} />
                 </a>
               </p>
             </div>
@@ -135,8 +136,10 @@ export default function SoportePage() {
             <p className="text-small">{copy.limits.note}</p>
             <p className="text-small">
               {copy.contact.label}{" "}
-              <a href={`mailto:${seller.supportEmail}`}>{seller.supportEmail}</a> ·{" "}
-              {copy.contact.moreLabel}{" "}
+              <a href={`mailto:${seller.supportEmail}`}>
+                <EmailAddress address={seller.supportEmail} />
+              </a>{" "}
+              · {copy.contact.moreLabel}{" "}
               <Link href="/compras-y-reembolsos/">{copy.contact.moreLink}</Link>.
             </p>
           </div>

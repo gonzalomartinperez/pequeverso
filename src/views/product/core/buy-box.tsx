@@ -87,8 +87,8 @@ export function BuyBox({
       </div>
 
       <div className="grid gap-1.5 border-y border-border py-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="font-display text-[clamp(2.5rem,2.1rem+1.4vw,3.25rem)] leading-none font-bold text-coral tabular-nums">
+        <div className="cq flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="font-display text-[min(clamp(2.5rem,2.1rem+1.4vw,3.25rem),20cqw)] leading-none font-bold whitespace-nowrap text-coral tabular-nums">
             <span className="sr-only">Precio: </span>
             {formatUsd(price)}
           </p>

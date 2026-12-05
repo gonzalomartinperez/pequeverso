@@ -33,7 +33,7 @@ export function OfferPrice({ kicker, price, previous, taxNote, cta, hint, classN
           <p className="text-tiny font-extrabold tracking-[0.08em] text-teal-text uppercase">
             {kicker}
           </p>
-          <p className="font-display text-price font-bold text-coral tabular-nums">
+          <p className="font-display price-fit font-bold text-coral tabular-nums">
             <span className="sr-only">Precio: </span>
             {formatUsd(price)}
           </p>

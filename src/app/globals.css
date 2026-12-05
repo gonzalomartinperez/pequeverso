@@ -440,6 +440,15 @@
 }
 
 /* Intro paragraph under a heading. */
+/* A full-width price numeral ("US$14,99") never breaks across lines: it stays on one line and its size
+   is capped by the viewport minus the page and card gutters, so it also fits at 200 % text (the gutters
+   are rem and grow with the text; the viewport does not). */
+@utility price-fit {
+  font-size: min(var(--pv-text-price), calc((100vw - 5rem) / 5));
+  line-height: 1;
+  white-space: nowrap;
+}
+
 @utility lead {
   font-size: var(--pv-text-lead);
   font-weight: 600;
