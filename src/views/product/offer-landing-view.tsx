@@ -69,6 +69,15 @@ export function OfferLanding({ product }: Props) {
   const momentPage = media.pageIds[4] ?? media.pageIds[0] ?? media.hero;
   return (
     <>
+      {/*
+       * Render-blocks until each hero title is parsed (React hoists these links into <head>), so the
+       * first frame always carries the LCP heading: without them a frame could be painted after only
+       * the strips and the header were parsed and the title followed one frame later, which showed
+       * up as a bimodal /imprime-y-juega/ LCP in the lab (0.29 s or 0.76 s). Chrome 124+; other
+       * browsers ignore them. Both views ship in the HTML, so both titles are expected.
+       */}
+      <link rel="expect" href="#hero-title-upsell" blocking="render" />
+      <link rel="expect" href="#hero-title-downsell" blocking="render" />
       <WithdrawalStrip />
       <Topbar tone="mint">
         <span>{copy.topbar}</span>
