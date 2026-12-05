@@ -97,7 +97,7 @@ export function OfferCard({
         {pointer ? (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-6 bottom-0 hidden w-64 @min-[68rem]:block [&_img]:h-auto [&_img]:w-full [&_picture]:contents"
+            className="pointer-events-none absolute right-6 bottom-0 hidden w-64 @min-[68rem]:block [&_img]:h-auto [&_img]:w-full [&_picture]:contents"
           >
             <MediaImage id={pointer} sizes="288px" alt="" />
           </div>
