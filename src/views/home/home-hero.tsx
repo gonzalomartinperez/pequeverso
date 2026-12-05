@@ -15,7 +15,8 @@ const DISCLOSURE_ID = "hero-afiliado";
  * side by side, so both are inside the first viewport; from lg each door turns horizontal. A
  * dashed orbit with the gold star joins the two doors (the small universe, scroll-driven, still
  * under reduced motion). The reading door holds the one priority image; the h1 is the LCP
- * candidate at every width. The course door is described by the affiliate disclosure printed
+ * candidate at every width. On short phones (height up to 36rem, e.g. 320 x 568) the kicker chip
+ * is dropped so the doors start higher and show their image and origin chip above the fold. The course door is described by the affiliate disclosure printed
  * under the doors. The header floats over the band (`PageShell overlay`), so it reserves
  * `--header-height` itself.
  */
@@ -28,7 +29,7 @@ export function HomeHero() {
     >
       <HeroGlows />
       <div className="page-container grid justify-items-center gap-3 text-center cq-sm:gap-4">
-        <div data-hero-enter="" style={enter(0)}>
+        <div className="[@media(max-height:36rem)]:hidden" data-hero-enter="" style={enter(0)}>
           <Pill tone="white">{copy.hero.kicker}</Pill>
         </div>
         <h1
