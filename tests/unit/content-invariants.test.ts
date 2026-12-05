@@ -151,3 +151,15 @@ test("price literals never use a decimal point (customer-facing prices read US$1
     );
   }
 });
+
+test("customer copy never says the project is closed (OD-82) and uses tu, not voseo", () => {
+  const closed =
+    /\b(proyecto|sitio|tienda|Pequeverso)\b[^.\n]{0,40}\b(cerrad[oa]|discontinuad[oa]|clausurad[oa])\b|\bhemos\s+cerrado\b|\bdejamos\s+de\s+(vender|operar)\b/i;
+  const voseo =
+    /\b(tenés|podés|querés|sabés|sos|elegí|probá|mirá|escribí|revisá|contanos|escribinos|hacé|dejá|usás|comprás|descargá)\b|\bvos\b/i;
+  for (const file of files.filter((f) => !f.includes("config/"))) {
+    const text = read(file);
+    assert.doesNotMatch(text, closed, `${relative(".", file)} implies the project is closed`);
+    assert.doesNotMatch(text, voseo, `${relative(".", file)} uses voseo`);
+  }
+});
