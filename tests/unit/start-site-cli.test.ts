@@ -84,3 +84,14 @@ test("start refuses an absolute SITE_DIR, one outside the repository and a symli
     rmSync(parent, { recursive: true, force: true });
   }
 });
+
+test("start without SITE_DIR or a standalone build says to build first", () => {
+  const root = mkdtempSync(join(tmpdir(), "pv-start-nobuild-"));
+  try {
+    const result = runCli(start, [], root, cleanEnv());
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr, "start: no standalone build found; run `npm run build` first\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
