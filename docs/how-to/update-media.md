@@ -245,6 +245,6 @@ const demo = getVideo("video.gf.mapa"); // { mp4, webm?, poster: { src, srcSet }
 ## Fonts
 
 Fraunces and Nunito Sans are self-hosted variable woff2 files in `public/fonts/` (SIL OFL, license
-texts alongside), declared with `@font-face` in `src/styles/tokens.css` and preloaded from
+texts alongside), declared with `@font-face` in `src/app/globals.css` and preloaded from
 `src/app/layout.tsx`. File names carry a content hash because `/fonts/*` is served immutable; see
 `public/fonts/README.md` for provenance and `docs/performance.md` for the fallback metrics.

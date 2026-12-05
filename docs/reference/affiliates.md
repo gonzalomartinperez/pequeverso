@@ -53,7 +53,7 @@ phone sticky bar and a card in the close.
 | Chapter copy (kicker, title, pain, desire, button label, note, mandatory disclosure, «how it works») | `content/es/home.ts` → `affiliate` |
 | Door/menu/sticky labels and the short disclosure | `content/es/hub.ts` → `feeding` |
 | Components | `src/views/home/feeding-chapter.tsx` (chapter + how), `door.tsx`, `hub-sticky.tsx`, `closing-band.tsx`, `src/features/hub/presentation/products-menu.tsx` |
-| Link | `src/features/commerce/AffiliateLink` |
+| Link | `src/features/commerce/presentation/affiliate-link.tsx` |
 | Legal | `/aviso-legal/#afiliados` (linked from the disclosure), `/terminos/#afiliados`, `/privacidad/` (destinatarios), `/cookies/#afiliados` |
 
 Rules the hub keeps:

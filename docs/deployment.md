@@ -64,7 +64,7 @@ enabled 2026-11-14), secret scanning with push protection, private vulnerability
 "require actions pinned to a full-length commit SHA" (enabled 2026-11-14), Dependabot alerts
 (security-update PRs off, OD-75), and the
 `ci` required check on the `main` ruleset. A merge queue is not used: one maintainer. Branch flow:
-features squash into `develop` (the default branch; nightly runs there); a release is a PR
+features merge into `develop` (the default branch; nightly runs there); a release is a PR
 `develop` → `main` merged with a merge commit. Once hosting is connected, that merge deploys
 and the verification variable enables `post-deploy-verify`; hotfixes go to `main` and are merged back into `develop`. PRs into `main`
 must be up to date with it.

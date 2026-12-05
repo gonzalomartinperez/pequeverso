@@ -55,7 +55,7 @@ See [architecture contracts](docs/reference/architecture-contracts.md) for owner
 ## Commits and pull requests
 
 Conventional Commits; the body says what was verified and what was not. One owner per lockfile
-change; dependency updates are their own PR. PRs target `develop` (squash). A user-visible change
+change; dependency updates are their own PR. PRs target `develop` (merge commit). A user-visible change
 adds an entry under `## [Unreleased]` in `CHANGELOG.md`; a release is a version-bump PR
 (`docs/deployment.md`, ADR-0018). Releases to `main` follow `.claude/skills/prepare-delivery/SKILL.md`
 and need the owner's approval each time.

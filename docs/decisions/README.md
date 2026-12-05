@@ -4,7 +4,9 @@ One file per decision, `ADR-NNNN-title.md`, with stable paths. A superseding ADR
 superseded one and the superseded one links back. `tests/unit/adr-index.test.ts` keeps this index
 complete (every ADR listed once, title and status word matching) and checks that backticked
 repository paths in non-superseded ADRs exist or the ADR carries a `Path note`. Numbers need not be
-contiguous (ADR-0018 follows the numbering of the ecosystem plan).
+contiguous (ADR-0018 follows the numbering of the ecosystem plan). ADR-0013 (conversion page
+architecture and CTA rhythm) is reserved for the M5 conversion-page rebuild and is written when that
+work lands (`docs/master-plan/target-state.md` section 7); its number is intentionally unused.
 
 | ADR | Title | Status |
 |---|---|---|

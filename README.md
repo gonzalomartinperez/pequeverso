@@ -86,7 +86,7 @@ Ratchets in [`ratchets/`](ratchets) only tighten; the scorecard is described in
 | Explanation | [Decisions (ADRs)](docs/decisions/README.md), [Assistant](docs/explanation/assistant.md) |
 | Master plan | [docs/master-plan](docs/master-plan/README.md) |
 
-Agents start with [AGENTS.md](AGENTS.md).
+Full index: [docs/README.md](docs/README.md). Agents start with [AGENTS.md](AGENTS.md).
 
 ## Ecosystem
 
@@ -103,8 +103,8 @@ Agents start with [AGENTS.md](AGENTS.md).
 ## Contributing and security
 
 [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) ·
-[SUPPORT.md](SUPPORT.md). Task branches go to `develop` by squash PR; releases are a merge-commit
-PR `develop` to `main`.
+[SUPPORT.md](SUPPORT.md). Task branches go to `develop` by merge-commit PR once `ci-gate` is green; releases are a
+merge-commit PR `develop` to `main`.
 
 ## Scope and limits
 
