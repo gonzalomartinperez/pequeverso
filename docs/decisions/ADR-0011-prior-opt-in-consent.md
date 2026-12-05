@@ -35,6 +35,11 @@ volume drops (`docs/master-plan/README.md` section 7).
   allowed before a choice. They are strictly necessary for the purchase service the visitor
   explicitly requests, they carry no measurement or advertising purpose of ours, and Hotmart owns
   payment and delivery. No other host is exempt.
+  Revision 2026-12-05 (M6): the exception is also scoped by route. Only the pages that render the
+  widget (the post-purchase offer pages, `HotmartWidgetSlot`) may reach `*.hotmart.com` before a
+  choice; `tests/browser/tracking.spec.ts` keeps an empty allowlist and no Hotmart stub on every
+  other public route (hub, product landings, thank-you pages, support, legal), and a negative test
+  injects a Hotmart script on each of them and requires it to be reported.
 - Consent is always re-read from validated storage: `pv:consent` and cross-tab `storage` events
   only signal that storage changed, the pending idle load re-checks storage before injecting and
   is cancelled on a withdrawal in any tab, and the relay requires exactly one `pv_consent`
