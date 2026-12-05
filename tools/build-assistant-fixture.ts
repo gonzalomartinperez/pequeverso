@@ -49,6 +49,9 @@ isolatedBuild(
     NEXT_PUBLIC_ASSISTANT_ENABLED: "true",
     NEXT_PUBLIC_ASSISTANT_API_ORIGIN: apiOrigin,
     ASSISTANT_LOCAL_TEST_BUILD: "true",
+    // The storefront and the fixture API are different loopback origins; the production policy
+    // (connect-src without the API) is reported, not enforced, in this verification build only.
+    CSP_MODE: "report-only",
     // The same fake pixel id as CI: the consent banner exists, so stacking with it is tested.
     // Tests abort every Meta host; nothing is sent.
     NEXT_PUBLIC_META_PIXEL_ID: "1234567890123456",

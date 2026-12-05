@@ -11,6 +11,7 @@ import {
   chooseEncoding,
   compress,
   forwardHeaders,
+  parseOmitHeaders,
   shouldCompress,
   waitForUpstream,
   withAcceptEncoding,
@@ -52,6 +53,21 @@ test("compression round-trips and hop-by-hop headers are dropped", () => {
       "set-cookie": ["a=1", "b=2"],
     }),
     { "content-type": "text/html", "cache-control": "no-cache", "set-cookie": ["a=1", "b=2"] },
+  );
+});
+
+test("named response headers can be omitted (the lab run drops the CSP)", () => {
+  assert.deepEqual(
+    [...parseOmitHeaders(" Content-Security-Policy, x-a ,,")],
+    ["content-security-policy", "x-a"],
+  );
+  assert.equal(parseOmitHeaders(undefined).size, 0);
+  assert.deepEqual(
+    forwardHeaders(
+      { "content-security-policy": "default-src 'self'", "cache-control": "no-cache" },
+      parseOmitHeaders("Content-Security-Policy"),
+    ),
+    { "cache-control": "no-cache" },
   );
 });
 

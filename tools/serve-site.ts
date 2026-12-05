@@ -51,11 +51,29 @@ export function compress(body: Buffer, encoding: "br" | "gzip"): Buffer {
     : gzipSync(body, { level: 6 });
 }
 
-/** Response headers to forward: hop-by-hop and length/encoding are recomputed by the proxy. */
-export function forwardHeaders(headers: IncomingHttpHeaders): Record<string, string | string[]> {
+/** Lower-case header names listed in a comma-separated `SERVE_OMIT_HEADERS` value. */
+export function parseOmitHeaders(value: string | undefined): Set<string> {
+  return new Set(
+    (value ?? "")
+      .split(",")
+      .map((name) => name.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+/**
+ * Response headers to forward: hop-by-hop and length/encoding are recomputed by the proxy. `omit`
+ * drops named headers: the Lighthouse lab run omits the CSP so that the first-party script transfer
+ * it ratchets measures script bytes and not the size of the policy repeated on every response (the
+ * policy itself is asserted by the browser and header contract tests).
+ */
+export function forwardHeaders(
+  headers: IncomingHttpHeaders,
+  omit: ReadonlySet<string> = parseOmitHeaders(process.env.SERVE_OMIT_HEADERS),
+): Record<string, string | string[]> {
   const out: Record<string, string | string[]> = {};
   for (const [name, value] of Object.entries(headers)) {
-    if (value === undefined || HOP_BY_HOP.has(name)) continue;
+    if (value === undefined || HOP_BY_HOP.has(name) || omit.has(name)) continue;
     if (name === "content-length" || name === "content-encoding") continue;
     out[name] = value;
   }
