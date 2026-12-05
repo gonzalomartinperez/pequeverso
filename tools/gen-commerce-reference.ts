@@ -60,17 +60,26 @@ export function renderCommerceReference(list: readonly Product[]): string {
   return lines.join("\n");
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const file = resolve(root, REFERENCE_PATH);
-  const next = renderCommerceReference(products);
-  if (process.argv.includes("--check")) {
+/** Rewrites `file` (or, with `--check`, compares it); returns the process exit code. */
+export function runReference(
+  args: readonly string[],
+  file: string,
+  list: readonly Product[],
+): number {
+  const next = renderCommerceReference(list);
+  if (args.includes("--check")) {
     if (readFileSync(file, "utf8") !== next) {
       console.error(`${REFERENCE_PATH} is out of date: run node tools/gen-commerce-reference.ts`);
-      process.exit(1);
+      return 1;
     }
     console.log(`${REFERENCE_PATH} is up to date`);
-  } else {
-    writeFileSync(file, next);
-    console.log(`wrote ${REFERENCE_PATH}`);
+    return 0;
   }
+  writeFileSync(file, next);
+  console.log(`wrote ${REFERENCE_PATH}`);
+  return 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  process.exitCode = runReference(process.argv.slice(2), resolve(root, REFERENCE_PATH), products);
 }
