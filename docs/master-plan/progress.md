@@ -6,11 +6,11 @@ Updated only at milestones. A drift check compares the ecosystem table below wit
 
 | Field | Value |
 |---|---|
-| Current milestone | M4 complete, `checkpoint/M4` pending (tagged by the orchestrator) |
-| Date | 2026-11-14 |
-| `develop` SHA | `6b6b682` (after #208; this docs PR follows) |
+| Current milestone | M5 complete to the extent the repo can do alone; remaining M5 rows are parked on owner inputs (`checkpoint/M5` tagged by the orchestrator) |
+| Date | 2026-12-05 |
+| `develop` SHA | see `git log` (M5 merged: #245, #246, #247, #248, #249; this docs PR follows) |
 | Live build measured | `cf61f20` (2026-11-09; production is `main` built by Hostinger) |
-| Next item | **M5** (after the orchestrator tags `checkpoint/M4`). Done in M4: M4-1 consent feature, M4-2 standalone-only build and CI (#237, #239; #243 fixed the bimodal `/imprime-y-juega/` lab LCP with render-blocking `link rel="expect"` for the hero titles), M4-3 complexity and cycle gates, M4-4 docs (#221, #223, #240), M4-5 (#211, #212; `@lhci/cli` replacement spike concluded, not adopted yet), security patch next 16.4.6 (#238), `ratchets/interaction.json` calibrated from three CI runs (#233, #235), Branch policy workflow removed (#234; rulesets require `ci` and `ci-gate`), `run.progress` accepted by the assistant stream validator (#241). Watch: Production daily stays red until the M7 release because the live site predates the enforced CSP; the interaction ceilings are tight and one browser leg flaked once on a runner (`/grafismo-fonetico/` inp-proxy-ms) |
+| Next item | **M6** (after `checkpoint/M5`). M5 done: M5-1 tokens, ramps, shadows, sticker variant, Button `loading` and `aria-disabled` (#245); M5-9 CSP hash spike (#246, compensating control kept); M5-2 first slice, guarantee block and section order (#247); M5-3 short-phone hub (#248); M5-4 sunrise (#249). Parked: M5-6 (PV-D6 sample sheet asset), M5-7 (PV-D11 consented proof and the launch-line decision), M5-8 (content production, OD-81), M5-10 (human step: Instagram in-app and real-device Safari). Remaining M5-2 and M5-4 work: hero and buy box rebuild, legacy CSS Modules removal, walkthrough, signature shapes. Evaluator scores 67 to 79 (below the 95 target); gap list in `docs/verification/design/2026-12-05-m5-gap-list.md` |
 | Pending owner inputs (3) | PV-D10 (one-time phone check of the live Hotmart checkout), PV-D11 (written family consent for proof), PV-D9 (dashboard steps: HSTS one year, Cloudflare beacon); also flagged by the M3 re-score: a pequeverso.com support mailbox (today gmail.com) and PV-D6 (free sample). RELEASE_PLEASE_TOKEN is no longer needed (OD-78, ADR-0018 version-PR flow). Lawyer review of the legal pack recommended before M7 (DR-07) |
 | Known issues | Lens minimums at the M3 re-score: developer 55 (D7 observability), designer 80 (P2), CRO 78 (C2); every axis below 90 has a named blocker (`docs/verification/scorecard/2026-11-14-m3-rescore.md`). Hotmart iframe `link-name` axe exclusion (#183) expires 2026-12-31. Interaction ceilings are provisional (warn until 2026-11-28). OpenSSF Scorecard repository findings (#7 branch protection, #10 code review, #11 maintained, #12 CII, #15 vulnerabilities) are settings signals, open. Live site still runs the pre-M3 build until M7 (OD-11) |
 
@@ -20,6 +20,12 @@ Updated on every task merge (task ID, branch, PR, status as in `roadmap.md`). RE
 
 | Task ID | Branch | PR | Status | Last update |
 |---|---|---|---|---|
+| M5-1 | `feat/m5-1-button-states` | #245 | done (tokens, sticker, loading, aria-disabled, hub first-viewport test) | 2026-12-05 |
+| M5-2 | `feat/m5-2-guarantee-block` | #247 | partial (guarantee block and section order; hero, buy box, CSS Modules removal remain) | 2026-12-05 |
+| M5-3 | `fix/m5-3-hub-short-viewport` | #248 | done (gap: product names below the fold at 320 x 568) | 2026-12-05 |
+| M5-4 | `feat/m5-4-sunrise` | #249 | partial (sunrise; signature shapes remain) | 2026-12-05 |
+| M5-9 | `docs/m5-9-csp-hash-spike` | #246 | done (compensating control kept) | 2026-12-05 |
+| M5-6, M5-7, M5-8, M5-10 | none | none | parked on owner inputs (PV-D6, PV-D11, OD-81, human device run) | 2026-12-05 |
 | M1-10 | `docs/m1-10-old-domain-sweep` | #161 | done (repo docs and `SECURITY.md` on `develop` no longer mention the old domain; `tests/unit/old-domain.test.ts` guards it; interim: support contact is the `config/site.ts` mailbox until a pequeverso.com mailbox exists) | 2026-11-14 |
 | M1-4 | `docs/m1-4-community-files` | #162 | done (security.txt, issue forms, PR template, SUPPORT, CODE_OF_CONDUCT, CODEOWNERS; private vulnerability reporting enabled) | 2026-11-14 |
 | M1-5 | `docs/m1-5-standalone-adr` | #164 | done (ADR-0010 supersedes ADR-0001; AGENTS, README, architecture, deployment and development docs say standalone is production). Deviation: the PR-path CI inversion moves to M4-2 (see roadmap) | 2026-11-14 |
