@@ -3,12 +3,11 @@
  * Static first: four real pages in paper sheet frames, 2 x 2. From lg, when the browser supports
  * scroll-driven animation and motion is allowed, the frames in the list hide and a sticky stage
  * crossfades the same pages as each step crosses the viewport (opacity and a small rise only).
- * The planets are cut paper: flat shapes with a hard paper shadow, never a gradient or glow.
+ * The planets are cut paper: a flat shape, never a gradient or glow.
  */
 .pv-walk {
   display: grid;
   gap: var(--space-6);
-  position: relative;
 }
 
 .pv-walk-stage {
@@ -17,20 +16,11 @@
 
 .pv-walk-steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(max(7.5rem, 45%), 1fr));
-  gap: var(--space-5) var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
 }
 
-.pv-walk-figure {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-/* A sheet of paper: hairline edge, two layers behind it, navy-tinted shadow. */
+/* A sheet of paper: hairline edge, one layer behind it, navy-tinted shadow. */
 .pv-walk-frame,
 .pv-walk-sheet {
   position: relative;
@@ -42,16 +32,13 @@
 }
 
 .pv-walk-frame::before,
-.pv-walk-frame::after,
-.pv-walk-sheet::before,
-.pv-walk-sheet::after {
+.pv-walk-sheet::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
   background: var(--pv-paper-100);
-  box-shadow: var(--pv-shadow-paper-1);
 }
 
 .pv-walk-frame::before,
@@ -59,64 +46,19 @@
   rotate: -2.5deg;
 }
 
-.pv-walk-frame::after,
-.pv-walk-sheet::after {
-  rotate: 2deg;
-  background: var(--pv-cream);
-  translate: 0 var(--space-1);
-}
-
 .pv-walk-frame img,
 .pv-walk-sheet img {
-  display: block;
   width: 100%;
-  height: auto;
-  border-radius: var(--pv-radius-sm);
-}
-
-.pv-walk-caption {
-  display: grid;
-  gap: var(--space-1);
-  font-size: var(--pv-text-small);
-  font-weight: 700;
-  line-height: 1.4;
-  color: var(--pv-ink);
-}
-
-.pv-walk-label {
-  font-size: var(--pv-text-tiny);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pv-teal-text);
 }
 
 .pv-walk-planet {
   position: absolute;
-  border-radius: 50%;
+  inset: -8% -6% auto auto;
   z-index: -1;
-}
-
-.pv-walk-planet-teal {
-  inset-block-start: -8%;
-  inset-inline-end: -6%;
   width: 46%;
   aspect-ratio: 1;
+  border-radius: 50%;
   background: var(--pv-turquoise);
-  box-shadow:
-    0 var(--space-2) 0 var(--pv-teal),
-    var(--pv-shadow-paper-2);
-}
-
-.pv-walk-planet-gold {
-  inset-block-end: -4%;
-  inset-inline-start: -5%;
-  width: 22%;
-  aspect-ratio: 1;
-  background: var(--pv-gold);
-  box-shadow:
-    0 var(--space-1) 0 var(--pv-paper-600),
-    var(--pv-shadow-paper-1);
 }
 
 @media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
@@ -134,7 +76,6 @@
       display: grid;
       align-items: center;
       aspect-ratio: 4 / 3.4;
-      isolation: isolate;
     }
 
     .pv-walk-steps {
@@ -164,16 +105,16 @@
     }
 
     .pv-walk-step:nth-child(1) {
-      view-timeline: --pv-walk-1 block;
+      view-timeline-name: --pv-walk-1;
     }
     .pv-walk-step:nth-child(2) {
-      view-timeline: --pv-walk-2 block;
+      view-timeline-name: --pv-walk-2;
     }
     .pv-walk-step:nth-child(3) {
-      view-timeline: --pv-walk-3 block;
+      view-timeline-name: --pv-walk-3;
     }
     .pv-walk-step:nth-child(4) {
-      view-timeline: --pv-walk-4 block;
+      view-timeline-name: --pv-walk-4;
     }
 
     .pv-walk-sheet:nth-of-type(1) {
