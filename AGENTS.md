@@ -52,7 +52,7 @@ Spanish. Read this file first, then the doc that matches your task.
   the one-line `next.config.mjs` re-export of `config/next.ts` (ADR-0007).
 - **The native assistant stays disabled.** `NEXT_PUBLIC_ASSISTANT_ENABLED` is unset/`false` in every
   publishable build; enabling it needs the owner's explicit authorization and a rebuild. Enabled
-  builds (`npm run test:browser:assistant`, `out-assistant-fixture/`) are verification artifacts only;
+  builds (`npm run test:browser:assistant`, `site-assistant-fixture/`) are verification artifacts only;
   `npm run check:assistant-disabled` must pass on anything that ships. The assistant is advisory:
   no checkout, payment, cart or tracking features (`docs/explanation/assistant.md`).
 - **Placeholders `[[LIKE_THIS]]` are allowed in legal copy until the owner supplies the details**;

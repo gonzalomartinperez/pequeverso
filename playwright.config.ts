@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E runs against the static export served by tools/serve-static.ts (same
+ * E2E runs against the assembled standalone site (`SITE_DIR`, default `site/`; build it with
+ * `npm run build:site`) served by tools/serve-site.ts, the real production server (same
  * trailing-slash and 404 semantics as production) unless E2E_BASE_URL points elsewhere.
  *
  * Project sets are selected with PW_SET:
@@ -138,7 +139,7 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: "node tools/serve-static.ts",
+          command: "node tools/serve-site.ts",
           url: `${baseURL}/`,
           reuseExistingServer: !process.env.CI,
           env: { PORT: String(port) },

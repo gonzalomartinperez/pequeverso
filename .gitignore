@@ -17,6 +17,9 @@ public/build-info.json
 playwright-report/
 test-results/
 # assistant verification build (assistant ENABLED: never publish) and its reports
+site-assistant-fixture/
+site-design-gallery/
+site-lhci/
 out-assistant-fixture/
 out-design-gallery/
 out-lhci/

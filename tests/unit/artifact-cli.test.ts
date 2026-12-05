@@ -94,26 +94,32 @@ test("artifact CLI binds a packed export to inputs, unpacks exact bytes and atte
     assert.equal(readFileSync(join(root, "out/index.html"), "utf8"), "<p>synthetic export</p>");
     assert.equal(readFileSync(join(root, "out/assets/app.js"), "utf8"), "// synthetic asset");
     assert.equal(readFileSync(join(root, "out/build-info.json"), "utf8"), info("disabled"));
-    mkdirSync(join(root, "out-assistant-fixture"));
-    writeFileSync(join(root, "out-assistant-fixture/build-info.json"), info("enabled"));
-    const attested = run(["attest-native", "out-assistant-fixture", "native.json"]);
+    mkdirSync(join(root, "site-assistant-fixture/public"), { recursive: true });
+    writeFileSync(
+      join(root, "site-assistant-fixture/public/build-info.json"),
+      siteInfo("standalone", "enabled"),
+    );
+    const attested = run(["attest-native", "site-assistant-fixture", "native.json"]);
     assert.equal(attested.status, 0, attested.stderr);
     const attestation = JSON.parse(readFileSync(join(root, "native.json"), "utf8"));
     assert.equal(attestation.variant, "native-fixture");
     assert.equal(attestation.uploaded_export, false);
-    assert.equal(attestation.build_id, digest(info("enabled")));
+    assert.equal(attestation.build_id, digest(siteInfo("standalone", "enabled")));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-const siteInfo = (output: "export" | "standalone" = "standalone") =>
+const siteInfo = (
+  output: "export" | "standalone" = "standalone",
+  assistant: "enabled" | "disabled" = "disabled",
+) =>
   JSON.stringify({
     sha: source,
     ref: "fixture",
     builtAt: "2026-11-01T00:00:00Z",
     output,
-    assistant: "disabled",
+    assistant,
     site_analytics: "disabled",
   });
 

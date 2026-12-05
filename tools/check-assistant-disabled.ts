@@ -53,9 +53,13 @@ function files(root: string): string[] {
 }
 
 const failures: string[] = [];
-const info = buildInfo(
-  standalone ? resolve("public/build-info.json") : join(dir, "build-info.json"),
-);
+// An explicit dir is an assembled site (public/build-info.json) or an export (build-info.json).
+const infoFile = standalone
+  ? resolve("public/build-info.json")
+  : existsSync(join(dir, "public/build-info.json"))
+    ? join(dir, "public/build-info.json")
+    : join(dir, "build-info.json");
+const info = buildInfo(infoFile);
 if (!info) failures.push("build-info.json is missing or unreadable");
 else if (info.assistant === "enabled" && allowEnabled) {
   console.warn(

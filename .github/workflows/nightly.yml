@@ -17,7 +17,7 @@ env:
   NEXT_TELEMETRY_DISABLED: "1"
   NEXT_PUBLIC_SITE_URL: https://pequeverso.com
   NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO: https://pay.hotmart.com/TEST0000000?checkoutMode=10
-  NEXT_OUTPUT: export
+  NEXT_OUTPUT: standalone
   NEXT_PUBLIC_ASSISTANT_ENABLED: "false"
   NEXT_PUBLIC_ASSISTANT_API_ORIGIN: ""
   NEXT_PUBLIC_DESIGN_GALLERY: ""
@@ -61,16 +61,20 @@ jobs:
         run: npm run knip
       - name: Property-based suites (1000 runs; a failure prints the seed for FC_SEED)
         run: npm run test:property:nightly
-      - name: Build the no-integration default-OFF export
+      - name: Build the no-integration default-OFF standalone site
         run: npm run build
+      - name: Assemble the deployable site
+        run: node tools/ci/assemble-site.ts site
       - name: Bundle budget
         run: npm run check:bundle
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
+        env:
+          SITE_DIR: site
       - name: Clean clone retains no banner or cookies
         run: npx playwright test --project=chromium-1440 tests/browser/consent.spec.ts tests/browser/commerce.spec.ts
-      - name: Bind and stage the no-integration OFF export
-        run: node tools/ci/artifacts.ts pack-off out .ci-off-artifact
+        env:
+          SITE_DIR: site
+      - name: Bind and stage the no-integration OFF site
+        run: node tools/ci/artifacts.ts pack-off site .ci-off-artifact
         id: package
         env:
           CI_CANDIDATE_SHA: ${{ needs.prepare.outputs.source_sha }}
@@ -133,13 +137,11 @@ jobs:
         with:
           name: off-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ci-off-artifact
-      - name: Validate complete OFF payload before creating out
-        run: node tools/ci/artifacts.ts unpack-off out .ci-off-artifact
+      - name: Validate complete OFF payload before creating site
+        run: node tools/ci/artifacts.ts unpack-off site .ci-off-artifact
         env:
           CI_CANDIDATE_SHA: ${{ needs.quality.outputs.source_sha }}
           CI_MANIFEST_SHA256: ${{ needs.quality.outputs.manifest_sha256 }}
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
       - name: Verify the full 16-project configuration has eight disjoint complete test shards
         env:
           PW_SET: nightly
@@ -155,6 +157,7 @@ jobs:
         env:
           PW_SET: nightly
           PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-evidence/results.json
+          SITE_DIR: site
         run: |-
           set -euo pipefail
           npx playwright test --shard="$SHARD/8" --reporter=github,html,json 2>&1 | tee nightly-evidence/run.log
@@ -196,19 +199,21 @@ jobs:
         with:
           name: off-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ci-off-artifact
-      - name: Validate complete OFF payload before creating out
-        run: node tools/ci/artifacts.ts unpack-off out .ci-off-artifact
+      - name: Validate complete OFF payload before creating site
+        run: node tools/ci/artifacts.ts unpack-off site .ci-off-artifact
         env:
           CI_CANDIDATE_SHA: ${{ needs.quality.outputs.source_sha }}
           CI_MANIFEST_SHA256: ${{ needs.quality.outputs.manifest_sha256 }}
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
       - name: Compare with baselines
         if: ${{ !inputs.update_snapshots }}
         run: npm run test:browser:visual
+        env:
+          SITE_DIR: site
       - name: Regenerate baselines
         if: ${{ inputs.update_snapshots }}
         run: npm run test:browser:visual -- --update-snapshots
+        env:
+          SITE_DIR: site
       - name: Upload snapshots and report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -249,15 +254,15 @@ jobs:
         with:
           name: off-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ci-off-artifact
-      - name: Validate complete OFF payload before creating out
-        run: node tools/ci/artifacts.ts unpack-off out .ci-off-artifact
+      - name: Validate complete OFF payload before creating site
+        run: node tools/ci/artifacts.ts unpack-off site .ci-off-artifact
         env:
           CI_CANDIDATE_SHA: ${{ needs.quality.outputs.source_sha }}
           CI_MANIFEST_SHA256: ${{ needs.quality.outputs.manifest_sha256 }}
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
       - name: Link check
         run: node tools/check-links.ts
+        env:
+          SITE_DIR: site
   bundle:
     name: Nightly bundle checks
     runs-on: ubuntu-24.04
@@ -278,15 +283,15 @@ jobs:
         with:
           name: off-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ci-off-artifact
-      - name: Validate complete OFF payload before creating out
-        run: node tools/ci/artifacts.ts unpack-off out .ci-off-artifact
+      - name: Validate complete OFF payload before creating site
+        run: node tools/ci/artifacts.ts unpack-off site .ci-off-artifact
         env:
           CI_CANDIDATE_SHA: ${{ needs.quality.outputs.source_sha }}
           CI_MANIFEST_SHA256: ${{ needs.quality.outputs.manifest_sha256 }}
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
       - name: Lighthouse (5 runs, mobile emulation)
         run: npx lhci autorun --collect.numberOfRuns=5
+        env:
+          SITE_DIR: site
       - name: Summary
         if: always()
         run: node tools/lhci-summary.ts >> "$GITHUB_STEP_SUMMARY"
@@ -296,8 +301,13 @@ jobs:
         run: npm run analyze
       - name: Verify analyzer output is still default-OFF
         run: npm run check:assistant-disabled
+      - name: Assemble the analyzer rebuild as a fresh site
+        run: |-
+          set -euo pipefail
+          rm -rf site
+          node tools/ci/assemble-site.ts site
       - name: Record the separate analyzer rebuild identity and file manifest
-        run: node tools/ci/artifacts.ts pack-off out .ci-analyzer-artifact
+        run: node tools/ci/artifacts.ts pack-off site .ci-analyzer-artifact
       - name: Upload Lighthouse and bundle reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -405,14 +415,19 @@ jobs:
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=scorecard-inputs/coverage/lcov.info \
             "tests/unit/**/*.test.ts"
-      - name: Build the export
+      - name: Build the standalone site
         id: build
         continue-on-error: true
-        run: npm run build
+        run: |-
+          set -euo pipefail
+          npm run build
+          node tools/ci/assemble-site.ts site
       - name: Measure the bundle (a budget breach still writes the measurements)
         id: bundle
         continue-on-error: true
         run: node tools/check-bundle-budget.ts --json scorecard-inputs/bundle.json
+        env:
+          SITE_DIR: site
       - name: Explain the expected regressions
         if: always()
         run: |-

@@ -85,8 +85,17 @@ const rules: readonly Rule[] = [
   anchorErrors,
 ];
 
+/**
+ * Next prerenders its own bare `<html id="__next_error__">` fallback for global-error: it has no
+ * language attribute and the app cannot change it (the real boundary is src/app/global-error.tsx,
+ * which sets lang="es"). Any other shell must still declare the language.
+ */
+const nextFallbackShell = /<html[^>]*\sid="__next_error__"/;
+const shellLanguageErrors: Rule = (html, name) =>
+  nextFallbackShell.test(html) ? [] : languageErrors(html, name);
+
 /** The bare global-error shell has no landmarks, h1 or canonical, but its text must stay clean. */
-const shellRules: readonly Rule[] = [languageErrors, textErrors, emailErrors, priceErrors];
+const shellRules: readonly Rule[] = [shellLanguageErrors, textErrors, emailErrors, priceErrors];
 
 function check({ file, name }: Page, applied: readonly Rule[] = rules): string[] {
   const html = readFileSync(file, "utf8");

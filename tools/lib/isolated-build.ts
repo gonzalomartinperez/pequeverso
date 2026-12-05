@@ -1,7 +1,8 @@
-// Builds the static export in a temporary copy of the tracked and new files (node_modules linked)
-// with an explicit, minimal environment, so the repository's out/ and .next/ are never touched and
-// no variable leaks in from the caller's shell or .env files. Returns the temporary out/ path via
-// the callback before cleanup.
+// Builds the standalone site in a temporary copy of the tracked and new files (node_modules
+// linked) with an explicit, minimal environment, so the repository's .next/ and site/ are never
+// touched and no variable leaks in from the caller's shell or .env files. The build is assembled
+// with tools/ci/assemble-site.ts; the callback receives the temporary assembled site directory
+// before cleanup (ADR-0010).
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -19,7 +20,7 @@ import { dirname, join } from "node:path";
 export function isolatedBuild(
   root: string,
   env: Record<string, string>,
-  use: (out: string) => void,
+  use: (site: string) => void,
 ): void {
   const listed = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { cwd: root })
     .toString("utf8")
@@ -46,10 +47,13 @@ export function isolatedBuild(
         NODE_ENV: "production",
         NEXT_TELEMETRY_DISABLED: "1",
         GITHUB_SHA: sha,
+        NEXT_OUTPUT: "standalone",
         ...env,
       },
     });
-    use(join(work, "out"));
+    const site = join(work, "site");
+    execFileSync("node", ["tools/ci/assemble-site.ts", site], { cwd: work, stdio: "inherit" });
+    use(site);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

@@ -211,6 +211,9 @@ test("check-rendered applies only the text rules to the site's _global-error she
     };
     const clean = failures('<html lang="es"><body>Algo salio mal</body></html>');
     assert.equal(clean.status, 0, clean.stderr);
+    // Next's own prerendered fallback has no lang and cannot be edited by the app.
+    const fallback = failures('<html id="__next_error__"><head></head><body>error</body></html>');
+    assert.equal(fallback.status, 0, fallback.stderr);
     for (const [label, html, message] of [
       [
         "placeholder",

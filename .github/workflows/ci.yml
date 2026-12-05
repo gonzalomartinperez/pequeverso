@@ -27,7 +27,7 @@ env:
   NEXT_PUBLIC_ASSISTANT_ENABLED: "false"
   NEXT_PUBLIC_ASSISTANT_API_ORIGIN: ""
   NEXT_PUBLIC_DESIGN_GALLERY: ""
-  NEXT_OUTPUT: export
+  NEXT_OUTPUT: standalone
 jobs:
   classify:
     uses: gonzalomartinperez/engineering-standards/.github/workflows/classify.yml@1f33be46bcb95f42f550f74608bc679cae5575ad # v1.0.0
@@ -230,26 +230,32 @@ jobs:
           path: .next/cache
           key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ github.run_id }}
           restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
-      - name: Build static export
+      - name: Build the standalone site
         run: npm run build
       - name: Build leaves the tree clean (generated files are committed)
         run: git diff --exit-code
+      - name: Assemble the deployable site (server, .next, media, static, public)
+        run: node tools/ci/assemble-site.ts site
       - name: Media budget
         run: npm run check:media
       - name: Placeholders (report)
         run: npm run check:placeholders
       - name: Bundle budget
         run: npm run check:bundle
+        env:
+          SITE_DIR: site
       - name: Deferred 3D scene budget
         run: npm run check:scene
       - name: Rendered HTML invariants
         run: npm run check:rendered
-      - name: Assistant absent from the export (no launcher, chunk or API origin)
+        env:
+          SITE_DIR: site
+      - name: Assistant absent from the build (no launcher, chunk or API origin)
         run: npm run check:assistant-disabled && npm run check:site-analytics-disabled
-      - name: State gallery absent from the export (no /_design route, chunk or marker)
+      - name: State gallery absent from the build (no /_design route, chunk or marker)
         run: npm run check:design-gallery-disabled
-      - name: Bind and stage the OFF-only export
-        run: node tools/ci/artifacts.ts pack-off out .ci-off-artifact
+      - name: Bind and stage the OFF-only site
+        run: node tools/ci/artifacts.ts pack-off site .ci-off-artifact
         id: package
       - name: Publish the fixed complete browser matrix
         run: |-
@@ -334,6 +340,7 @@ jobs:
     env:
       SUITE: ${{ matrix.suite }}
       SHARD: ${{ matrix.shard }}
+      SITE_DIR: site
       SHARDS: "4"
       AI_PROVIDER: fixture
       ALLOW_PAID_AI: "false"
@@ -356,14 +363,11 @@ jobs:
           name: off-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ci-off-artifact
         if: matrix.suite == 'functional'
-      - name: Validate complete OFF payload before creating out
-        run: node tools/ci/artifacts.ts unpack-off out .ci-off-artifact
+      - name: Validate complete OFF payload before creating site
+        run: node tools/ci/artifacts.ts unpack-off site .ci-off-artifact
         env:
           CI_CANDIDATE_SHA: ${{ needs.build.outputs.source_sha }}
           CI_MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
-        if: matrix.suite == 'functional'
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
         if: matrix.suite == 'functional'
       - name: Require the pinned native fixture contract
         run: |-
@@ -412,7 +416,7 @@ jobs:
         run: npm run build:assistant-fixture
         if: matrix.suite == 'native'
       - name: Record the native build identity without packaging its export
-        run: node tools/ci/artifacts.ts attest-native out-assistant-fixture .ci-evidence/native-build-identity.json
+        run: node tools/ci/artifacts.ts attest-native site-assistant-fixture .ci-evidence/native-build-identity.json
         if: matrix.suite == 'native'
         env:
           NEXT_PUBLIC_ASSISTANT_ENABLED: "true"
@@ -465,15 +469,15 @@ jobs:
         with:
           name: off-export-${{ github.run_id }}-${{ github.run_attempt }}
           path: .ci-off-artifact
-      - name: Validate complete OFF payload before creating out
-        run: node tools/ci/artifacts.ts unpack-off out .ci-off-artifact
+      - name: Validate complete OFF payload before creating site
+        run: node tools/ci/artifacts.ts unpack-off site .ci-off-artifact
         env:
           CI_CANDIDATE_SHA: ${{ needs.build.outputs.source_sha }}
           CI_MANIFEST_SHA256: ${{ needs.build.outputs.manifest_sha256 }}
-      - name: Verify exported edge rules
-        run: cmp out/.htaccess docs/generated/htaccess.txt
-      - name: Lighthouse (3 runs, mobile emulation, production-config export)
+      - name: Lighthouse (3 runs, mobile emulation, production-config standalone site)
         run: npx lhci autorun
+        env:
+          SITE_DIR: site
       - name: Lighthouse ratchet (median of 3 per route, error level)
         if: always()
         run: node tools/lhci-assert.ts ratchets/lighthouse-lab.json
