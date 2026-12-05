@@ -439,8 +439,8 @@ for (const [width, height] of [
     for (const door of await page.locator("a[data-door]").all()) {
       const box = await door.boundingBox();
       expect(box).not.toBeNull();
-      // The door's image and its origin chip ("Kit de Pequeverso", "Curso afiliado") are above the fold.
-      expect((box?.y ?? 0) + 56).toBeLessThanOrEqual(height);
+      // The door's image and the top of its origin chip are above the fold, not just a sliver.
+      expect((box?.y ?? 0) + 80).toBeLessThanOrEqual(height);
     }
   });
 }
