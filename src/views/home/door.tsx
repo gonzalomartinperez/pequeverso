@@ -39,7 +39,8 @@ type Props = {
 /**
  * A «puerta»: one need as a large card linking directly to the product destination.
  * It works before hydration and in in-app browsers. Real product photo,
- * stage chip, the task in display type, product and format, and a single visual action. Both doors
+ * product name and format first (the identity is read before the task, so it stays above the fold
+ * on short phones), stage chip, the task in display type and a single visual action. Both doors
  * share this component, size and treatment (navy action, never coral). Hover lifts the card,
  * zooms the photo and nudges the arrow; all transform-only and off under reduced motion.
  */
@@ -74,19 +75,6 @@ export function Door({ need, priority = false, order, describedBy }: Props) {
       </span>
       <span className="flex flex-col gap-3 p-3 cq-sm:p-5 cq-lg:p-6">
         <span className="grid gap-2">
-          <span
-            className={cn(
-              "inline-flex w-fit items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-tiny font-extrabold",
-              tone.chip,
-            )}
-          >
-            <Icon name={tone.icon} size={14} strokeWidth={2.6} />
-            {need.stage}
-          </span>
-          <span className="font-display text-[clamp(1.25rem,1rem+1.2vw,1.875rem)] leading-[1.08] font-bold text-heading text-balance">
-            {need.need}
-          </span>
-          <span className="hidden text-small text-pretty text-body cq-sm:block">{need.line}</span>
           <span className="text-tiny font-extrabold text-navy cq-xs:min-h-[3lh] cq-sm:min-h-0 cq-sm:text-small">
             {need.name}
           </span>
@@ -100,6 +88,19 @@ export function Door({ need, priority = false, order, describedBy }: Props) {
               />
             ) : null}
           </span>
+          <span
+            className={cn(
+              "inline-flex w-fit items-center gap-1.5 rounded-pill px-2.5 py-0.5 text-tiny font-extrabold",
+              tone.chip,
+            )}
+          >
+            <Icon name={tone.icon} size={14} strokeWidth={2.6} />
+            {need.stage}
+          </span>
+          <span className="font-display text-[clamp(1.25rem,1rem+1.2vw,1.875rem)] leading-[1.08] font-bold text-heading text-balance">
+            {need.need}
+          </span>
+          <span className="hidden text-small text-pretty text-body cq-sm:block">{need.line}</span>
         </span>
         <DoorAction external={need.recommended}>{need.go}</DoorAction>
       </span>

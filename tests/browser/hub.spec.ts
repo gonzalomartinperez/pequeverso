@@ -443,4 +443,49 @@ for (const [width, height] of [
       expect((box?.y ?? 0) + 80).toBeLessThanOrEqual(height);
     }
   });
+
+  test(`both product names are inside the viewport with the consent banner open at ${width} x ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByTestId("consent-banner")).toBeVisible({ timeout: 20_000 });
+    const names = [
+      page.locator('a[data-door="reading"]').getByText("Grafismo Fonético", { exact: true }),
+      page
+        .locator('a[data-door="feeding"]')
+        .getByText("Guía de Alimentación para Bebés", { exact: true }),
+    ];
+    for (const name of names) {
+      await expect(name).toBeVisible();
+      const box = await name.boundingBox();
+      expect(box).not.toBeNull();
+      expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height);
+    }
+    // The door actions fit in the first viewport wherever the layout is not the short-phone one.
+    if (height >= 700)
+      for (const action of await page.locator("[data-door-action]").all()) {
+        const box = await action.boundingBox();
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(height);
+      }
+  });
 }
+
+test("the footer support address breaks only at the @, never inside the domain, at 320 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const link = page.locator('footer a[href^="mailto:"]');
+  await link.scrollIntoViewIfNeeded();
+  const lines = await link.evaluate((el) => {
+    const text = el.textContent ?? "";
+    const domain = text.slice(text.indexOf("@") + 1);
+    const node = el.lastChild as Text;
+    const range = document.createRange();
+    range.setStart(node, 0);
+    range.setEnd(node, domain.length);
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size;
+  });
+  expect(lines, "the domain stays on one line").toBe(1);
+});
