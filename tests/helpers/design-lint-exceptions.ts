@@ -324,7 +324,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
         "transition-[scale]",
       ],
       "src/shared/ui/button-variants.ts": [
-        "transition-[background,border-color,color,translate,box-shadow]",
+        "transition-[background,border-color,color,translate,scale,box-shadow]",
       ],
       "src/shared/ui/card.tsx": ["transition-[translate,box-shadow]"],
       "src/shared/ui/radio-group.tsx": ["transition-[background-color,border-color,color]"],

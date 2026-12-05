@@ -11,18 +11,23 @@ import { cva, type VariantProps } from "class-variance-authority";
  * deeper stop on hover (background-position, so it transitions), sweeps a `.pv-shine` highlight
  * (motion.css) and lifts on a coral shadow; the trailing icon (`data-icon="inline-end"`, the
  * arrow of `CTAButton`, `CheckoutLink`, `ProductInterestLink`) slides 4 px on hover. All motion
- * is `motion-safe` and the reduced-motion kill switch stops it. `outline` and `ghost`
+ * is `motion-safe` and the reduced-motion kill switch stops it. `sticker` is the secondary action
+ * (cream face, 2 px navy border, hard navy slab that collapses on press). Every treatment shares
+ * the state matrix of docs/master-plan/design-playbook.md 3.1: pressed colour (`primary-press`)
+ * and `scale(0.97)`, `aria-disabled` (focusable, 55 % opacity, no shadow) and `aria-busy`. `outline` and `ghost`
  * paint with the surface roles (`--heading`, `--foreground`), so they turn white inside `on-navy`.
  */
 export const buttonVariants = cva(
-  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 border-2 text-center [overflow-wrap:break-word] font-sans font-extrabold leading-tight no-underline transition-[background,border-color,color,translate,box-shadow] duration-(--duration) ease-out disabled:pointer-events-none disabled:opacity-50 motion-safe:active:translate-y-px [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 *:data-[icon=inline-end]:transition-transform *:data-[icon=inline-end]:duration-(--duration) motion-safe:hover:*:data-[icon=inline-end]:translate-x-1 motion-safe:focus-visible:*:data-[icon=inline-end]:translate-x-1",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 border-2 text-center [overflow-wrap:break-word] font-sans font-extrabold leading-tight no-underline transition-[background,border-color,color,translate,scale,box-shadow] duration-(--duration) ease-out disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 aria-disabled:shadow-none aria-busy:pointer-events-none motion-safe:active:translate-y-px motion-safe:active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 *:data-[icon=inline-end]:transition-transform *:data-[icon=inline-end]:duration-(--duration) motion-safe:hover:*:data-[icon=inline-end]:translate-x-1 motion-safe:focus-visible:*:data-[icon=inline-end]:translate-x-1",
   {
     variants: {
       variant: {
         primary:
-          "pv-shine rounded-pill border-transparent bg-primary bg-linear-to-b from-primary via-primary-hover to-primary-hover bg-size-[100%_200%] bg-top bg-origin-border text-primary-foreground shadow-cta hover:bg-bottom hover:text-primary-foreground hover:shadow-cta-hover motion-safe:hover:-translate-y-0.5 active:shadow-cta",
+          "pv-shine rounded-pill border-transparent bg-primary bg-linear-to-b from-primary via-primary-hover to-primary-hover bg-size-[100%_200%] bg-top bg-origin-border text-primary-foreground shadow-cta hover:bg-bottom hover:text-primary-foreground hover:shadow-cta-hover motion-safe:hover:-translate-y-0.5 active:from-primary-press active:via-primary-press active:to-primary-press active:shadow-cta aria-disabled:translate-y-0 aria-disabled:from-primary aria-disabled:via-primary aria-disabled:to-primary",
         secondary:
           "rounded-pill border-white/15 bg-secondary bg-linear-to-b from-secondary via-secondary-hover to-secondary-hover bg-size-[100%_200%] bg-top bg-origin-border text-secondary-foreground shadow-md hover:bg-bottom hover:text-secondary-foreground hover:shadow-lg motion-safe:hover:-translate-y-0.5",
+        sticker:
+          "rounded-pill border-navy bg-cream text-navy shadow-sticker hover:bg-navy-50 hover:text-navy motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0.5 active:shadow-sticker-pressed aria-disabled:translate-y-0 aria-disabled:shadow-none",
         outline:
           "rounded-pill border-heading bg-transparent text-heading hover:bg-heading hover:text-background hover:shadow-md",
         inverse:

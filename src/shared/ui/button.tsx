@@ -1,23 +1,60 @@
+"use client";
+
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cn } from "@/shared/styles/cn.ts";
 import { type ButtonVariantProps, buttonVariants } from "@/shared/ui/button-variants.ts";
 
-/** Base UI button (client). For links styled as buttons use `buttonVariants()` on `<a>`/`<Link>`. */
+type ButtonProps = ButtonPrimitive.Props &
+  ButtonVariantProps & {
+    /**
+     * Hand-off in progress: the button shows a spinner (opacity-only under reduced motion), sets
+     * `aria-busy` and ignores activation. The caller swaps the label (e.g. "Abriendo Hotmart…").
+     */
+    loading?: boolean;
+  };
+
+const isTrue = (value: unknown): boolean => value === true || value === "true";
+
+/**
+ * Base UI button (client). For links styled as buttons use `buttonVariants()` on `<a>`/`<Link>`.
+ * `aria-disabled` and `loading` keep the control focusable and announced (unlike `disabled`) and
+ * block activation here, so a keyboard user cannot trigger a blocked action.
+ */
 function Button({
   className,
   variant = "primary",
   size = "default",
   block,
   type = "button",
+  loading = false,
+  children,
+  onClick,
+  "aria-disabled": ariaDisabled,
   ...props
-}: ButtonPrimitive.Props & ButtonVariantProps) {
+}: ButtonProps) {
+  const blocked = loading || isTrue(ariaDisabled);
   return (
     <ButtonPrimitive
       data-slot="button"
       type={type}
       className={cn(buttonVariants({ variant, size, block }), className)}
+      aria-disabled={blocked ? true : ariaDisabled}
+      aria-busy={loading ? true : undefined}
+      onClick={(event) => {
+        if (blocked) event.preventDefault();
+        else onClick?.(event);
+      }}
       {...props}
-    />
+    >
+      {loading ? (
+        <span
+          aria-hidden="true"
+          data-slot="button-spinner"
+          className="size-4 shrink-0 rounded-full border-2 border-current border-t-transparent motion-safe:animate-spin motion-reduce:animate-pulse"
+        />
+      ) : null}
+      {children}
+    </ButtonPrimitive>
   );
 }
 

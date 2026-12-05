@@ -7,10 +7,19 @@ import { CTAButton } from "@/shared/editorial/cta-button.tsx";
 import { Notice } from "@/shared/editorial/notice.tsx";
 import { Section } from "@/shared/editorial/section.tsx";
 import { badgeVariants } from "@/shared/ui/badge-variants.ts";
+import { Button } from "@/shared/ui/button.tsx";
 import { Skeleton } from "@/shared/ui/skeleton.tsx";
 import { WithdrawalStrip } from "@/shell/withdrawal-strip.tsx";
 
-const VARIANTS = ["primary", "secondary", "outline", "inverse", "ghost", "link"] as const;
+const VARIANTS = [
+  "primary",
+  "sticker",
+  "secondary",
+  "outline",
+  "inverse",
+  "ghost",
+  "link",
+] as const;
 const SIZES = ["sm", "default", "lg", "xl", "icon"] as const;
 const BADGES = [
   "chip",
@@ -57,8 +66,68 @@ function Buttons({ variants }: { variants: readonly (typeof VARIANTS)[number][] 
           <CTAButton variant={variant} disabled>
             Disabled
           </CTAButton>
+          <Button variant={variant} aria-disabled="true">
+            Aria-disabled
+          </Button>
+          <Button variant={variant} loading>
+            Cargando
+          </Button>
         </div>
       ))}
+    </div>
+  );
+}
+
+const SWATCHES = [
+  "navy-50",
+  "navy-100",
+  "navy-200",
+  "navy-400",
+  "navy-600",
+  "navy-700",
+  "navy",
+  "navy-deep",
+  "navy-950",
+  "coral-100",
+  "coral",
+  "coral-hover",
+  "coral-press",
+  "coral-700",
+  "paper-100",
+  "paper-600",
+  "sunrise-100",
+  "sunrise-200",
+  "sunrise-glow",
+  "sunrise-700",
+] as const;
+
+/** Colour ramps and paper shadows (tokens only; no coral outside the button and price owners). */
+function Ramps() {
+  return (
+    <div className="grid gap-6">
+      <ul data-gallery-row="ramps" className="flex flex-wrap gap-3">
+        {SWATCHES.map((name) => (
+          <li key={name} className="grid w-24 gap-1 text-tiny">
+            <span
+              data-swatch={name}
+              className="h-12 rounded-md shadow-paper-edge"
+              style={{ background: `var(--pv-${name})` }}
+            />
+            <code>{name}</code>
+          </li>
+        ))}
+      </ul>
+      <div data-gallery-row="shadows" className="flex flex-wrap gap-6">
+        <div className="grid h-20 w-40 place-items-center rounded-lg bg-white text-small shadow-paper-1">
+          paper-1
+        </div>
+        <div className="grid h-20 w-40 place-items-center rounded-lg bg-white text-small shadow-paper-2">
+          paper-2
+        </div>
+        <div className="grid h-20 w-40 place-items-center rounded-lg bg-white text-small shadow-paper-1 shadow-paper-edge">
+          paper-edge
+        </div>
+      </div>
     </div>
   );
 }
@@ -85,6 +154,10 @@ export function DesignGalleryView() {
                 </CTAButton>
               ))}
             </div>
+          </Block>
+
+          <Block id="ramps" title="Colour ramps and paper shadows">
+            <Ramps />
           </Block>
 
           <Block id="badges" title="Badges">
