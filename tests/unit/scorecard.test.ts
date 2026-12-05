@@ -13,6 +13,7 @@ import {
   parseLcov,
   regressions,
   repoSizeMeasurements,
+  unmetRequirements,
 } from "../../tools/scorecard/scorecard.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -102,7 +103,11 @@ const bundleAtCeiling = JSON.stringify([
 /** Writes an inputs directory (.lighthouseci/ is gitignored, so it is written here) and runs the CLI. */
 function cli(
   dir: string,
-  inputs: { lcov?: string; bundle?: string; lighthouse?: Record<string, unknown>[] },
+  inputs: {
+    lcov?: string;
+    bundle?: string;
+    lighthouse?: Record<string, unknown>[];
+  },
   extra: string[] = [],
 ) {
   mkdirSync(path.join(dir, "coverage"), { recursive: true });
@@ -270,4 +275,20 @@ test("the committed ratchets load and every one is compared", () => {
     "repo-size",
   ]);
   assert.equal(card.summary.fail, 0);
+});
+
+test("the nightly aggregate requires the scorecard job and the collected inputs", () => {
+  const nightly = readFileSync(path.join(root, ".github/workflows/nightly.yml"), "utf8");
+  const checks = nightly.slice(
+    nightly.indexOf("\n  checks:\n"),
+    nightly.indexOf("\n  scorecard:\n"),
+  );
+  assert.match(checks, /^ {6}- scorecard$/m);
+  assert.match(nightly, /--need coverage,bundle,repo-size/);
+  assert.doesNotMatch(nightly, /Expected on the first nightlies/);
+});
+
+test("a missing repo-size input is required too, not silently passed", () => {
+  const card = buildScorecard(loadRatchets(path.join(root, "ratchets")), {}, meta);
+  assert.deepEqual(unmetRequirements(card, ["repo-size"]), ["repo-size"]);
 });

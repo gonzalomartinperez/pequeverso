@@ -93,7 +93,8 @@ workflow; checks execute untrusted PR code without production secrets or writer 
 
 ## Nightly
 
-Seven roles: prepare → quality → browser/visual/links/bundle → Nightly required checks. Prepare
+Eight roles: prepare → quality → browser/visual/links/bundle/lighthouse-live/scorecard → Nightly required checks.
+The scorecard job requires coverage, bundle and repo-size inputs; a regression or a missing required input fails it, and so the aggregate. Prepare
 freezes the checkout identity. Quality retains full knip, the no-integration default-OFF build,
 bundle checks, golden edge comparison and actual clean-clone consent/commerce assertions with
 no pixel ID. The verified OFF export feeds the remaining jobs.

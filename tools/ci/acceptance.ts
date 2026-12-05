@@ -5,7 +5,16 @@
 import { pathToFileURL } from "node:url";
 
 export const prerequisites = {
-  nightly: ["prepare", "quality", "browser", "visual", "links", "bundle", "lighthouse-live"],
+  nightly: [
+    "prepare",
+    "quality",
+    "browser",
+    "visual",
+    "links",
+    "bundle",
+    "lighthouse-live",
+    "scorecard",
+  ],
 } as const;
 
 export function requireSuccessfulJobs(value: unknown, profile: keyof typeof prerequisites): void {
