@@ -1,30 +1,30 @@
 {
-  "$comment": "Mutation score of the scoped pure modules (stryker.config.json, ADR-0015). `score` is the global floor checked by the weekly run; `files` are per-file floors checked by the pull-request gate (tools/ci/mutation-gate.ts). Both may only rise. First full run, 1565 mutants (997 killed, 5 timed out, 362 survived, 97 no coverage, 104 runtime errors excluded). M4-1 (2026-11-15): tracking/adapters/consent.ts (70.12) split into consent/domain/policy.ts 89.2 and consent/adapters/browser-storage.ts 71.15 (228 mutants, 85.09 combined; both above the old 70.12; the moved site-analytics freshness rule and the relay cookie gate are now mutated too).",
+  "$comment": "Mutation score of the scoped pure modules (stryker.config.json, ADR-0015). `score` is the global floor checked by the weekly run; `files` are per-file floors checked by the pull-request gate (tools/ci/mutation-gate.ts). Both may only rise. First full run, 1565 mutants (997 killed, 5 timed out, 362 survived, 97 no coverage, 104 runtime errors excluded). M4-1 (2026-11-15): tracking/adapters/consent.ts (70.12) split into consent/domain/policy.ts 89.2 and consent/adapters/browser-storage.ts 71.15 (228 mutants, 85.09 combined; both above the old 70.12; the moved site-analytics freshness rule and the relay cookie gate are now mutated too). M6-2 (2026-12-05, on 28ccd59 plus the M6-2 tests): 1632 mutants (1342 killed, 13 timed out, 146 survived, 8 without coverage; 123 runtime errors excluded) scored 89.79, above the 75-80 target; floors are the measured per-file scores. 84 of the 123 runtime errors are config/products/schema.ts (Zod chains the tap-runner cannot instrument without the TypeScript checker, ADR-0015). Type-only code in ports.ts and models.ts is tiny (3 and 20 mutants: AssistantError, ERROR_CODES) and stays in scope: it is tested against the API contract.",
   "metric": "mutation",
-  "measuredAt": "2026-11-14",
-  "commit": "e8f58a3",
+  "measuredAt": "2026-12-05",
+  "commit": "28ccd59",
   "source": "npm run test:mutation (StrykerJS 10.1.1, tap-runner, FC_SEED=20261114 FC_NUM_RUNS=25), docs/decisions/ADR-0015-mutation-tooling.md",
   "values": [
     {
       "key": "score",
-      "value": 68.58,
+      "value": 89.79,
       "unit": "%",
       "direction": "min"
     }
   ],
   "files": {
-    "config/products/schema.ts": 29.76,
-    "src/features/assistant/application/assistant.ts": 60.27,
-    "src/features/assistant/application/ports.ts": 33.33,
-    "src/features/assistant/domain/conversation.ts": 76.69,
-    "src/features/assistant/domain/links.ts": 80,
-    "src/features/assistant/domain/models.ts": 0,
+    "config/products/schema.ts": 91.66,
+    "src/features/assistant/application/assistant.ts": 88.35,
+    "src/features/assistant/application/ports.ts": 100.0,
+    "src/features/assistant/domain/conversation.ts": 98.23,
+    "src/features/assistant/domain/links.ts": 80.0,
+    "src/features/assistant/domain/models.ts": 100.0,
     "src/features/assistant/domain/rich-text.ts": 70.96,
-    "src/features/assistant/domain/visitor-context.ts": 77.41,
+    "src/features/assistant/domain/visitor-context.ts": 90.32,
     "src/features/commerce/domain/checkout-url.ts": 98.38,
-    "src/features/consent/adapters/browser-storage.ts": 71.15,
+    "src/features/consent/adapters/browser-storage.ts": 73.07,
     "src/features/consent/domain/policy.ts": 89.2,
     "src/features/playground/domain/syllable-game.ts": 80.26,
-    "tools/lib/edge-rules.ts": 66.92
+    "tools/lib/edge-rules.ts": 98.67
   }
 }
