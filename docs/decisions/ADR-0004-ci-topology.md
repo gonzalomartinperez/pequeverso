@@ -55,7 +55,7 @@ Applied after auditing the five workflows with `actionlint` 1.7.12 (+ shellcheck
 the zizmor audit catalogue and the 2026 GitHub Actions changelog.
 
 - **Least privilege.** `permissions: {}` at the top of every workflow; each job declares what it
-  needs (`contents: read`, or nothing for `ci` and `branch-policy`). `deploy.yml` grants
+  needs (`contents: read`, or nothing for `ci`). `deploy.yml` grants
   `contents: write` only to the `release` job, with the reason next to it. Every `actions/checkout`
   that does not push sets `persist-credentials: false`; the one that pushes carries an explicit
   `zizmor: ignore[artipacked]` justification.
