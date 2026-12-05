@@ -87,16 +87,16 @@ Dependencies and risks: M4-1 needs M3-C2/C3; M4-2 needs M1-5; risk: `route.ts` r
 
 | # | Task | Acceptance | Effort | Status |
 |---|---|---|---|---|
-| M5-1 | Tokens: ramps, sunrise, paper, shadows; coral-press; sticker variant; `loading` and `aria-disabled`; all button states (playbook 3.1) | state gallery visual baselines; contrast test; axe per state | L (12 h) | todo |
-| M5-2 | Kit page rebuild to the 11-block order: hero and buy box facts, trust strip, guarantee block, walkthrough, promoted playground, FAQ six; legacy CSS Modules removed on the route | per-view acceptance of playbook 5; legacy modules gone except assistant | L (20 h) | todo |
-| M5-3 | Hub: concrete lead, doors in the first viewport at 320 x 568 and 390 x 844, banner placement, trust strip | C1 test passes; LCP at most 2.0 s | M (8 h) | todo |
-| M5-4 | Sunrise transition and signature shapes; paper-cut planets and sheet frames; reduced-motion and Save-Data variants | frame-time gates green; static fallback verified | M (8 h) | todo |
-| M5-5 | Micro-interactions: CTA loading and error states, sticky bar rules, route `<ViewTransition>`, prefetch on intent, age selector announcements | INP at most 150 ms on the five interactions; view transition at most 400 ms | M (8 h) | todo |
-| M5-6 | Sample sheet (PV-D6): `features/sample`, asset through `tools/media`, no-capture download | download works offline-safe; no data collected; axe clean | M (5 h) | todo |
-| M5-7 | Proof slot (only if PV-D11 produced assets) and "lanzamiento" line decision; thanks page and 404 | content invariants green | S (3 h) | todo |
-| M5-8 | Content cluster (4-6 pages) and sitemap growth, owner-approved copy | pages indexable, schema valid, no claims | L (12 h) | todo |
-| M5-9 | CSP hash spike (ADR-0014 outcome) | per-route hashes enforced, or compensating control recorded | M (6 h) | todo |
-| M5-10 | Instagram in-app and real-device Safari run (human step); designer evaluator pass in screenshots 320/390/768/1280/1440 | designer rubric at least 95 or documented gap list | M (6 h) | todo |
+| M5-1 | Tokens: ramps, sunrise, paper, shadows; coral-press; sticker variant; `loading` and `aria-disabled`; all button states (playbook 3.1) | state gallery visual baselines; contrast test; axe per state | L (12 h) | done (#245; sticker, loading, aria-disabled, ramps and paper shadows) |
+| M5-2 | Kit page rebuild to the 11-block order: hero and buy box facts, trust strip, guarantee block, walkthrough, promoted playground, FAQ six; legacy CSS Modules removed on the route | per-view acceptance of playbook 5; legacy modules gone except assistant | L (20 h) | partial (#247 guarantee block and section order; hero and buy box rebuild and legacy CSS Modules removal remain) |
+| M5-3 | Hub: concrete lead, doors in the first viewport at 320 x 568 and 390 x 844, banner placement, trust strip | C1 test passes; LCP at most 2.0 s | M (8 h) | done (#245, #248; gap: product names below the fold at 320 x 568) |
+| M5-4 | Sunrise transition and signature shapes; paper-cut planets and sheet frames; reduced-motion and Save-Data variants | frame-time gates green; static fallback verified | M (8 h) | partial (#249 sunrise; signature shapes remain) |
+| M5-5 | Micro-interactions: CTA loading and error states, sticky bar rules, route `<ViewTransition>`, prefetch on intent, age selector announcements | INP at most 150 ms on the five interactions; view transition at most 400 ms | M (8 h) | verified existing (age selector `aria-live`, `<ViewTransition>`, sticky bar rules; CTA loading is the Button state, no async hand-off exists because checkout opens in a new tab) |
+| M5-6 | Sample sheet (PV-D6): `features/sample`, asset through `tools/media`, no-capture download | download works offline-safe; no data collected; axe clean | M (5 h) | parked (needs the PV-D6 sample sheet asset from the owner) |
+| M5-7 | Proof slot (only if PV-D11 produced assets) and "lanzamiento" line decision; thanks page and 404 | content invariants green | S (3 h) | parked (needs PV-D11 consented proof and the owner's decision on the launch line) |
+| M5-8 | Content cluster (4-6 pages) and sitemap growth, owner-approved copy | pages indexable, schema valid, no claims | L (12 h) | parked (content production, ruled out by OD-81) |
+| M5-9 | CSP hash spike (ADR-0014 outcome) | per-route hashes enforced, or compensating control recorded | M (6 h) | done (#246; compensating control kept, per-route hashes revisited after M7) |
+| M5-10 | Instagram in-app and real-device Safari run (human step); designer evaluator pass in screenshots 320/390/768/1280/1440 | designer rubric at least 95 or documented gap list | M (6 h) | parked (human step: Instagram in-app and real-device Safari); evaluator pass done, scores below 95, gap list in `docs/verification/design/2026-12-05-m5-gap-list.md` |
 
 Dependencies and risks: M5 needs M2-6 and M2-5 (tokens and visual baselines) and M3-2/M3-3 (budgets); M5-7's proof slot is built only if PV-D11 produced real consented assets (never shipped empty). Exit: visual baselines approved; designer and CRO evaluators at least 95 or a gap list; fluidity and performance gates green; `checkpoint/M5`.
 
