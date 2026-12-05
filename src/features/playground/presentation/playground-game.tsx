@@ -4,7 +4,7 @@ import { Check, RotateCcw, Sparkles, Star } from "lucide-react";
 import { type CSSProperties, type ReactNode, useId, useRef, useState } from "react";
 import { cx } from "@/shared/styles/cx.ts";
 import { press, slotTexts, tileOrder } from "../domain/syllable-game";
-import styles from "./playground.module.css";
+import "./playground.css";
 
 export type GameWord = { syllables: readonly string[]; word: string };
 
@@ -57,7 +57,10 @@ const TILE_SIZE = {
 function Slot({ text, filled, height }: { text: string; filled: boolean; height: string }) {
   const width = text.length * GLYPH + 10;
   return (
-    <span className={cx(styles.slot, "relative grid px-1")} data-filled={filled ? "" : undefined}>
+    <span
+      className={cx("pv-play-slot", "relative grid px-1")}
+      data-filled={filled ? "" : undefined}
+    >
       <svg
         viewBox={`0 0 ${width} 112`}
         className={cx(height, "w-auto overflow-visible")}
@@ -69,7 +72,7 @@ function Slot({ text, filled, height }: { text: string; filled: boolean; height:
           y="84"
           textAnchor="middle"
           fontSize="88"
-          className={cx(styles.guide, "font-display")}
+          className={cx("pv-play-guide", "font-display")}
         >
           {text}
         </text>
@@ -78,12 +81,12 @@ function Slot({ text, filled, height }: { text: string; filled: boolean; height:
           y="84"
           textAnchor="middle"
           fontSize="88"
-          className={cx(styles.ink, "font-display")}
+          className={cx("pv-play-ink", "font-display")}
         >
           {text}
         </text>
       </svg>
-      <span className={cx(styles.baseline, "mx-1 h-[3px] rounded-full")} />
+      <span className={cx("pv-play-baseline", "mx-1 h-[3px] rounded-full")} />
     </span>
   );
 }
@@ -92,7 +95,7 @@ function Slot({ text, filled, height }: { text: string; filled: boolean; height:
 function Whole({ text, height }: { text: string; height: string }) {
   const width = text.length * GLYPH + 10;
   return (
-    <span className={cx(styles.whole, "grid px-1")}>
+    <span className={cx("pv-play-whole", "grid px-1")}>
       <svg
         viewBox={`0 0 ${width} 112`}
         className={cx(height, "w-auto overflow-visible")}
@@ -181,7 +184,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
 
         <div
           className={cx(
-            styles.board,
+            "pv-play-board",
             "relative isolate grid min-h-32 place-items-center rounded-xl border border-white bg-white/80 px-4 py-5 shadow-float cq-sm:min-h-40 cq-sm:px-8",
           )}
           data-done={done ? "" : undefined}
@@ -200,7 +203,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
             ))}
           </div>
           <div className="grid place-items-center *:[grid-area:1/1]" aria-hidden="true">
-            <div className={cx(styles.slots, "flex items-end justify-center gap-x-1")}>
+            <div className={cx("pv-play-slots", "flex items-end justify-center gap-x-1")}>
               {texts.map((text, index) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: syllables repeat ("pa", "pa") and never reorder #177
                 <span key={`${round}-${index}`} className="flex items-end">
@@ -219,7 +222,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
                 <Star
                   key={`${dx}:${dy}`}
                   className={cx(
-                    styles.star,
+                    "pv-play-star",
                     index % 3 === 0
                       ? "size-5 text-gold"
                       : index % 3 === 1
@@ -236,7 +239,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
         </div>
         <p
           className={cx(
-            styles.done,
+            "pv-play-done",
             "-mt-3 flex min-h-6 items-center justify-center gap-2 text-center font-extrabold text-teal-text",
           )}
           data-show={done ? "" : undefined}
@@ -269,7 +272,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
                 data-index={index}
                 aria-disabled={taken || done ? true : undefined}
                 className={cx(
-                  styles.tile,
+                  "pv-play-tile",
                   "relative grid cursor-pointer place-items-center rounded-[22px] font-display leading-none text-ink cq-sm:size-28 cq-sm:rounded-[26px] cq-sm:text-[3rem]",
                   tileSize.tile,
                 )}
@@ -331,7 +334,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
       </div>
 
       <div
-        className={cx(styles.page, "relative mx-auto w-full max-w-[26rem] py-3")}
+        className={cx("pv-play-page", "relative mx-auto w-full max-w-[26rem] py-3")}
         data-done={done ? "" : undefined}
       >
         <div
@@ -345,7 +348,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
         <div
           key={round}
           className={cx(
-            styles.card,
+            "pv-play-card",
             "relative overflow-hidden rounded-lg border-[6px] border-white bg-white shadow-float [&_img]:block [&_img]:h-auto [&_img]:w-full",
           )}
         >
@@ -355,11 +358,11 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
               {page}
             </div>
           ))}
-          <div className={cx(styles.veil, "absolute inset-0 bg-white/55")} aria-hidden="true" />
+          <div className={cx("pv-play-veil", "absolute inset-0 bg-white/55")} aria-hidden="true" />
         </div>
         <span
           className={cx(
-            styles.badge,
+            "pv-play-badge",
             "absolute -bottom-1 left-1/2 z-1 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-pill bg-navy px-4 py-2 text-small font-extrabold tracking-[0.08em] text-white uppercase shadow-lg",
           )}
           aria-hidden="true"

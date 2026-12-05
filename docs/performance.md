@@ -20,8 +20,9 @@ shadcn migration in ADR-0006 (main = the export before the migration, 2026-09-22
 | `/soporte/` | html / js / css | 9.9 / 141.4 / 13.2 KB | 11.3 / 142.5 / 12.1 KB | 12.5 / 152.5 / 13.5 KB |
 | deferred scene (`scene.js`) | js | — | 177.6 KB (5 chunks, never initial) | 250.0 KB |
 
-Product pages still load their legacy CSS Modules next to the global stylesheet; their `css`
-budgets drop to the default once the page redesigns delete those modules.
+The product pages no longer load legacy CSS Modules (M5-2): the page wall and the playground keep
+their custom geometry in plain `pv-*` stylesheets imported by their component. Their `css` budgets
+can drop to the default once the next measured run confirms the new sizes.
 
 `html` counts the exported document including the embedded RSC payload (roughly 60 % of the
 bytes on the product pages). `js` sums every `/_next/static/chunks/*.js` referenced by the page

@@ -57,7 +57,7 @@ self-hosted with metric-matched fallbacks (`docs/performance.md`). Fluid sizes: 
 `text-tiny` 13, `text-price` 38→44. Base styles set h1–h4, p, strong and links from the roles.
 
 **Spacing.** 4-pt: Tailwind's `--spacing` (0.25rem) gives `p-4 = 1rem`; the `--space-1…9`
-aliases remain for CSS Modules. `section-pad` 56→96 px, `page-container` 1200 px with a
+aliases remain for the plain `pv-*` stylesheets. `section-pad` 56→96 px, `page-container` 1200 px with a
 20–24 px fluid gutter. **Radius:** `rounded-sm` 4, `rounded-chip` 6, `rounded-md` 12 (small
 tiles, list strips), `rounded-lg` 20 (cards, FAQ, media), `rounded-xl` 28 (redesign cards: glass,
 elevated, gradient, emphasis, price, resource tiles), `rounded-2xl` 36 (hero/bento), `rounded-pill`

@@ -39,7 +39,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
         "size-[44px]",
       ],
       "src/features/gallery/presentation/gallery-carousel.tsx": ["max-w-[52rem]", "min-h-[1.5em]"],
-      "src/features/gallery/presentation/page-wall.module.css": ["padding-block: 18px 30px"],
+      "src/features/gallery/presentation/page-wall.css": ["padding-block: 18px 30px"],
       "src/features/gallery/presentation/page-wall.tsx": [
         "[&_img]:rounded-[12px]",
         "rounded-[18px]",
@@ -252,7 +252,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       "src/features/assistant/presentation/composer.tsx": ["transition-[border-color,box-shadow]"],
       "src/features/assistant/presentation/parts.tsx": ["transition-colors"],
       "src/features/gallery/presentation/gallery-carousel.tsx": ["transition", "transition"],
-      "src/features/gallery/presentation/page-wall.module.css": [
+      "src/features/gallery/presentation/page-wall.css": [
         "transition: translate var(--duration) var(--pv-ease-out), rotate var(--duration) var(--pv-ease-out), box-shadow var(--duration) var(--pv-ease-out)",
         "transition: translate var(--duration) var(--pv-ease-out), rotate var(--duration) var(--pv-ease-out), box-shadow var(--duration) var(--pv-ease-out)",
         "transition: translate var(--duration) var(--pv-ease-out), rotate var(--duration) var(--pv-ease-out), box-shadow var(--duration) var(--pv-ease-out)",
@@ -277,7 +277,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
         "transition-[width,background-color]",
       ],
       "src/features/playground/presentation/playground-game.tsx": ["transition"],
-      "src/features/playground/presentation/playground.module.css": [
+      "src/features/playground/presentation/playground.css": [
         "transition: opacity 280ms var(--pv-ease-out) 760ms, scale 560ms cubic-bezier(0.3, 1.5, 0.5, 1) 760ms",
         "transition: opacity var(--duration) var(--pv-ease-out) 700ms, scale 420ms cubic-bezier(0.3, 1.6, 0.5, 1) 700ms",
         "transition: opacity var(--duration-reveal) var(--pv-ease-out) 600ms, translate var(--duration-reveal) var(--pv-ease-out) 600ms",
@@ -358,7 +358,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
         "oklch(0.985 0.012 230)",
         "oklch(0.985_0.012_85)",
       ],
-      "src/features/gallery/presentation/page-wall.module.css": [
+      "src/features/gallery/presentation/page-wall.css": [
         "mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent)",
       ],
       "src/features/gallery/presentation/video-player.tsx": ["oklch(0.2_0.08_256/45%)"],
@@ -366,7 +366,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       "src/features/landing/presentation/hero-stack.tsx": [
         "color-mix(in_oklch,var(--pv-gold)_30%,transparent)",
       ],
-      "src/features/playground/presentation/playground.module.css": [
+      "src/features/playground/presentation/playground.css": [
         "--tile-edge: oklch(0.72 0.1 187)",
         "--tile-edge: oklch(0.78 0.15 88)",
         "--tile-edge: oklch(0.84 0.06 50)",

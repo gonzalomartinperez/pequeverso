@@ -113,8 +113,9 @@ in `globals.css` and tighten the CSS budget again.
 
 - One file changes the brand; semantic roles make blocks adapt to their band without tone props.
 - Accessible dialog, sheet, accordion, tabs, radio group and tooltip come from Base UI.
-- Product pages keep CSS Modules until their redesign PRs; modules may not use `@apply`
-  (unit-tested) and must reference tokens through `var()`.
+- Product pages kept CSS Modules until M5-2 replaced them with plain `pv-*` stylesheets (page wall,
+  playground); the assistant keeps the only CSS Module. Neither may use `@apply` (unit-tested) and both
+  reference tokens through `var()`.
 - `src/lib/cn-tables.js` is generated before every dev/build/typegen and is gitignored.
 - Visual baselines must be regenerated on Linux after merge.
 
