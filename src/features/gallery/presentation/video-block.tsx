@@ -72,7 +72,7 @@ export function VideoBlock({
                   {illustrativeLabel ? (
                     <span
                       aria-hidden="true"
-                      className="glass pointer-events-none absolute top-2 left-2 hidden rounded-pill px-2.5 py-1 text-[0.6875rem] font-extrabold tracking-[0.04em] text-navy uppercase shadow-sm cq-sm:inline-flex"
+                      className="glass pointer-events-none absolute top-2 left-2 hidden rounded-pill px-2.5 py-1 text-tiny font-extrabold tracking-[0.04em] text-navy uppercase shadow-sm cq-sm:inline-flex"
                     >
                       {illustrativeLabel}
                     </span>
