@@ -1,0 +1,175 @@
+/*
+ * "See inside" walkthrough (global `pv-walk-*` classes, imported by the component).
+ * Static first: four real pages in paper sheet frames, 2 x 2. From lg, when the browser supports
+ * scroll-driven animation and motion is allowed, the frames in the list hide and a sticky stage
+ * crossfades the same pages as each step crosses the viewport (opacity and a small rise only).
+ * The planets are cut paper: a flat shape, never a gradient or glow.
+ */
+.pv-walk {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.pv-walk-stage {
+  display: none;
+}
+
+.pv-walk-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+/* A sheet of paper: hairline edge, one layer behind it, navy-tinted shadow. */
+.pv-walk-frame,
+.pv-walk-sheet {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--pv-radius-md);
+  background: var(--pv-white);
+  padding: var(--space-2);
+  box-shadow: var(--pv-shadow-paper-2), var(--pv-paper-edge);
+}
+
+.pv-walk-frame::before,
+.pv-walk-sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--pv-paper-100);
+}
+
+.pv-walk-frame::before,
+.pv-walk-sheet::before {
+  rotate: -2.5deg;
+}
+
+.pv-walk-frame img,
+.pv-walk-sheet img {
+  width: 100%;
+}
+
+.pv-walk-planet {
+  position: absolute;
+  inset: -8% -6% auto auto;
+  z-index: -1;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pv-turquoise);
+}
+
+@media (min-width: 64rem) and (min-height: 40rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: --pv-walk) {
+    .pv-walk {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: start;
+      gap: var(--space-7);
+      timeline-scope: --pv-walk-1, --pv-walk-2, --pv-walk-3, --pv-walk-4;
+    }
+
+    .pv-walk-stage {
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-6));
+      display: grid;
+      align-items: center;
+      aspect-ratio: 4 / 3.4;
+    }
+
+    .pv-walk-steps {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .pv-walk-step {
+      display: grid;
+      align-content: center;
+      min-height: 62vh;
+    }
+
+    .pv-walk-frame {
+      display: none;
+    }
+
+    .pv-walk-caption {
+      font-size: var(--pv-text-lead);
+    }
+
+    .pv-walk-sheet {
+      grid-area: 1 / 1;
+      opacity: 0;
+      animation: pv-walk-swap linear both;
+      animation-range: cover 10% cover 90%;
+    }
+
+    .pv-walk-step:nth-child(1) {
+      view-timeline-name: --pv-walk-1;
+    }
+    .pv-walk-step:nth-child(2) {
+      view-timeline-name: --pv-walk-2;
+    }
+    .pv-walk-step:nth-child(3) {
+      view-timeline-name: --pv-walk-3;
+    }
+    .pv-walk-step:nth-child(4) {
+      view-timeline-name: --pv-walk-4;
+    }
+
+    .pv-walk-sheet:nth-of-type(1) {
+      animation-name: pv-walk-first;
+      animation-timeline: --pv-walk-1;
+    }
+    .pv-walk-sheet:nth-of-type(2) {
+      animation-timeline: --pv-walk-2;
+    }
+    .pv-walk-sheet:nth-of-type(3) {
+      animation-timeline: --pv-walk-3;
+    }
+    .pv-walk-sheet:nth-of-type(4) {
+      animation-name: pv-walk-last;
+      animation-timeline: --pv-walk-4;
+    }
+  }
+}
+
+@keyframes pv-walk-swap {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pv-walk-first {
+  0%,
+  70% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pv-walk-last {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  30%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
