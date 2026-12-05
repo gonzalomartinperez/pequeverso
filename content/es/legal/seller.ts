@@ -31,7 +31,7 @@ export const seller = {
   legalEmail: "gonzalomartinperez2002@gmail.com",
   legalEmailLabel: "Correo del titular (cuenta de Hotmart)",
   responseTime: supportResponseTime,
-  updatedAt: "14 de noviembre de 2026",
+  updatedAt: "12 de octubre de 2026",
 } as const;
 
 /** Routes allowed to render `seller.legalEmail` (checked by tests/unit and tools/check-rendered.ts). @internal */
