@@ -38,6 +38,7 @@ import { AudienceCards } from "@/views/product/core/audience-cards.tsx";
 import { BuyBox } from "@/views/product/core/buy-box.tsx";
 import { CreatorNote } from "@/views/product/core/creator-note.tsx";
 import { FinalOffer } from "@/views/product/core/final-offer.tsx";
+import { GuaranteeBlock } from "@/views/product/core/guarantee-block.tsx";
 import { HeroComposition } from "@/views/product/core/hero-composition.tsx";
 import { Includes } from "@/views/product/core/includes.tsx";
 import { MethodSteps } from "@/views/product/core/method-steps.tsx";
@@ -678,6 +679,57 @@ export function CoreLanding({ product }: Props) {
         </div>
       </Section>
 
+      {copy.audience ? (
+        <Section tone="aurora-sky" id="para-quien" labelledBy="audience-title" className="cq">
+          <SectionHeading
+            id="audience-title"
+            kicker={copy.audience.kicker}
+            title={<Accent text={copy.audience.title} accent={copy.audience.titleAccent} />}
+            align="center"
+          />
+          <AudienceCards
+            yes={copy.audience.yes}
+            no={copy.audience.no}
+            photo={
+              <Photo
+                id={VISUAL.life.family}
+                sizes="(min-width: 1024px) 520px, 50vw"
+                caption={caption}
+                className="h-full min-h-80"
+                imgClassName="[&_img]:object-[70%_50%]"
+              />
+            }
+          />
+        </Section>
+      ) : null}
+
+      {copy.creator?.enabled ? (
+        <Section tone="lemon" labelledBy="creator-title">
+          <CreatorNote
+            titleId="creator-title"
+            kicker={copy.creator.kicker}
+            title={copy.creator.title}
+            paragraphs={copy.creator.paragraphs}
+            signature={copy.creator.signature}
+          />
+        </Section>
+      ) : null}
+
+      {copy.guaranteeBlock ? (
+        <Section tone="aurora-cream" id="garantia" labelledBy="garantia-title" className="cq">
+          <GuaranteeBlock
+            titleId="garantia-title"
+            kicker={copy.guaranteeBlock.kicker}
+            title={copy.guaranteeBlock.title}
+            text={copy.guaranteeBlock.text}
+            emailLead={copy.guaranteeBlock.emailLead}
+            supportEmail={site.supportEmail}
+            linkLabel={copy.guaranteeBlock.linkLabel}
+            href="/compras-y-reembolsos/"
+          />
+        </Section>
+      ) : null}
+
       <Section
         tone="aurora-blue"
         id="oferta"
@@ -718,42 +770,6 @@ export function CoreLanding({ product }: Props) {
           }
         />
       </Section>
-
-      {copy.audience ? (
-        <Section tone="aurora-cream" id="para-quien" labelledBy="audience-title" className="cq">
-          <SectionHeading
-            id="audience-title"
-            kicker={copy.audience.kicker}
-            title={<Accent text={copy.audience.title} accent={copy.audience.titleAccent} />}
-            align="center"
-          />
-          <AudienceCards
-            yes={copy.audience.yes}
-            no={copy.audience.no}
-            photo={
-              <Photo
-                id={VISUAL.life.family}
-                sizes="(min-width: 1024px) 520px, 50vw"
-                caption={caption}
-                className="h-full min-h-80"
-                imgClassName="[&_img]:object-[70%_50%]"
-              />
-            }
-          />
-        </Section>
-      ) : null}
-
-      {copy.creator?.enabled ? (
-        <Section tone="lemon" labelledBy="creator-title">
-          <CreatorNote
-            titleId="creator-title"
-            kicker={copy.creator.kicker}
-            title={copy.creator.title}
-            paragraphs={copy.creator.paragraphs}
-            signature={copy.creator.signature}
-          />
-        </Section>
-      ) : null}
 
       <Section tone="aurora-sky" id="preguntas" labelledBy="faq-title" className="cq">
         <div className="grid grid-cols-1 gap-10 cq-lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] cq-lg:gap-16">

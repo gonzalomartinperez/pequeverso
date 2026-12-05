@@ -147,6 +147,15 @@ export type CoreLandingCopy = {
     paragraphs: readonly string[];
     signature: string;
   };
+  /** Risk-reversal block right before the offer (days come from `guaranteeDays`). */
+  guaranteeBlock?: {
+    kicker: string;
+    title: string;
+    text: string;
+    /** Lead-in of the support mailbox sentence; the address renders as a mailto link. */
+    emailLead: string;
+    linkLabel: string;
+  };
   videos: Section & { illustrative?: string };
   credibility: { kicker: string; title: string; text: string; points: readonly string[] };
   benefits: Section & { items: readonly IconStep[]; callout: string };
