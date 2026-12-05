@@ -78,7 +78,7 @@ export function HeroStack({ pages, featured, layout = "fan", labels, className }
               <div className={cx(ORBIT_PAGE, ORBIT_SLOT[slot])} data-slot={slot}>
                 {page.node}
                 {slot === "front" && label ? (
-                  <span className="absolute -bottom-3 left-1/2 max-w-[92%] -translate-x-1/2 truncate rounded-pill bg-navy px-3 py-1 text-[clamp(0.6875rem,2.2cqw,0.8125rem)] font-extrabold text-white shadow-md">
+                  <span className="absolute -bottom-3 left-1/2 w-max max-w-[92%] -translate-x-1/2 rounded-xl bg-navy px-3 py-1 text-center text-tiny leading-tight font-extrabold text-balance text-white shadow-md">
                     {label}
                   </span>
                 ) : null}
