@@ -355,3 +355,87 @@ test("the sunrise glow is static under reduced motion and scroll-driven otherwis
   await sunrise.evaluate((el) => el.scrollIntoView({ block: "center" }));
   await expect.poll(opacity).toBeGreaterThan(0.5);
 });
+
+test.describe("see-inside walkthrough", () => {
+  test("four real pages with captions; the sticky stage exists only where it can animate", async ({
+    page,
+  }) => {
+    await page.goto("/grafismo-fonetico/");
+    const walk = page.locator("[data-slot=walkthrough]");
+    await expect(walk.locator("[data-slot=walkthrough-step]")).toHaveCount(4);
+    await expect(walk.locator("figcaption")).toHaveCount(4);
+    const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+    const state = await page.evaluate(() => ({
+      reduced: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      scrollDriven:
+        CSS.supports("animation-timeline: view()") && CSS.supports("timeline-scope: --a"),
+      tall: innerHeight >= 640,
+    }));
+    const staged = wide && state.tall && !state.reduced && state.scrollDriven;
+    const stage = walk.locator("[data-slot=walkthrough-stage]");
+    expect(await stage.evaluate((el) => getComputedStyle(el).display !== "none")).toBe(staged);
+    // The stage is decorative: nothing in it is exposed to assistive technology.
+    await expect(stage).toHaveAttribute("aria-hidden", "true");
+  });
+
+  test("scrolling a step crossfades the sticky sheet with opacity and transform only", async ({
+    page,
+  }) => {
+    await page.goto("/grafismo-fonetico/");
+    const ready = await page.evaluate(
+      () =>
+        innerWidth >= 1024 &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+        innerHeight >= 640 &&
+        CSS.supports("animation-timeline: view()") &&
+        CSS.supports("timeline-scope: --a"),
+    );
+    test.skip(!ready, "needs a wide viewport, motion allowed and scroll-driven animation");
+    const sheets = page.locator("[data-slot=walkthrough-sheet]");
+    const opacities = () =>
+      sheets.evaluateAll((all) => all.map((el) => Number(getComputedStyle(el).opacity)));
+    await expect(page.locator(".pv-walk-frame").first()).toBeHidden();
+    expect((await opacities())[0]).toBeGreaterThan(0.9);
+    const stageTop = () =>
+      page
+        .locator("[data-slot=walkthrough-stage]")
+        .evaluate((el) => el.getBoundingClientRect().top);
+    for (const index of [0, 1, 2, 3]) {
+      await page
+        .locator("[data-slot=walkthrough-step]")
+        .nth(index)
+        .evaluate((el) => {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
+        });
+      // The sheet of the step in the middle of the viewport is the dominant one.
+      await expect
+        .poll(async () => {
+          const now = await opacities();
+          return now.indexOf(Math.max(...now));
+        })
+        .toBe(index);
+      expect(Math.max(...(await opacities()))).toBeGreaterThan(0.9);
+      // From the second step on, the stage is pinned just below the header.
+      if (index > 0) {
+        expect(await stageTop()).toBeGreaterThan(0);
+        expect(await stageTop()).toBeLessThan(200);
+      }
+    }
+    const properties: string[] = [];
+    for (const sheet of await sheets.all()) {
+      properties.push(
+        ...(await sheet.evaluate((el) =>
+          el
+            .getAnimations()
+            .flatMap((animation) =>
+              (animation.effect as KeyframeEffect)
+                .getKeyframes()
+                .flatMap((frame) => Object.keys(frame)),
+            )
+            .filter((key) => !["offset", "easing", "composite", "computedOffset"].includes(key)),
+        )),
+      );
+    }
+    expect([...new Set(properties)].sort()).toEqual(["opacity", "transform"]);
+  });
+});

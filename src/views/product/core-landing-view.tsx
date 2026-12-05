@@ -48,6 +48,7 @@ import { Accent, Arc, Blend, Photo, SyllableTile } from "@/views/product/core/pa
 import { PlaygroundCard } from "@/views/product/core/playground-card.tsx";
 import { ProductDetails } from "@/views/product/core/product-details.tsx";
 import { ProductHero } from "@/views/product/core/product-hero.tsx";
+import { Walkthrough } from "@/views/product/core/walkthrough.tsx";
 import { breadcrumbJsonLd, productJsonLd } from "@/views/product-jsonld.ts";
 
 type Props = { product: CoreProduct };
@@ -120,6 +121,9 @@ function ctaLabel(full: string, short: string, fit: keyof typeof LABEL = "card")
 function captionFor(id: string): string {
   return getImage(id).alt.replace(/^Página real \d+: /i, "");
 }
+
+/** Positions in `media.pageIds` of the pages the "see inside" walkthrough walks through (a short word, a longer one, two more). */
+const WALKTHROUGH_PAGES = [0, 7, 13, 19] as const;
 
 const pageId = (pageIds: readonly string[], page: number): string =>
   pageIds[page - 1] ?? pageIds[0] ?? "";
@@ -646,6 +650,23 @@ export function CoreLanding({ product }: Props) {
             title={<Accent text={copy.pages.title} accent={copy.pages.titleAccent} />}
             lead={copy.pages.lead}
             align="center"
+          />
+        </div>
+        <div className="page-container mt-10">
+          <Walkthrough
+            listLabel={copy.pages.title}
+            steps={WALKTHROUGH_PAGES.flatMap((position) => {
+              const id = media.pageIds[position];
+              return id
+                ? [
+                    {
+                      id,
+                      label: `${copy.pages.itemLabel} ${position + 1}`,
+                      caption: captionFor(id),
+                    },
+                  ]
+                : [];
+            })}
           />
         </div>
         <PageWall
