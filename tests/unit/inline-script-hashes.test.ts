@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { hashSource, inlineScripts, summarise } from "../../tools/lib/inline-script-hashes.ts";
 
@@ -41,4 +44,32 @@ test("the summary separates hashes shared by every page from route-specific ones
     shared: 1,
     perRoute: { "index.html": 2, "x/index.html": 2 },
   });
+});
+
+test("an end tag with trailing whitespace still closes the script", () => {
+  const found = inlineScripts("<script>window.a=1</script ><script>window.b=2</script\n>");
+  assert.equal(found.length, 2);
+});
+
+test("the spike reports a site's routes, and refuses a missing site", async () => {
+  const { run } = await import("../../tools/csp-hash-spike.ts");
+  const root = mkdtempSync(join(tmpdir(), "pv-csp-spike-"));
+  try {
+    const app = join(root, ".next/server/app");
+    mkdirSync(join(app, "x"), { recursive: true });
+    writeFileSync(
+      join(app, "index.html"),
+      "<html><script>self.__next_f.push([1,1])</script></html>",
+    );
+    writeFileSync(join(app, "x.html"), "<html><script>self.__next_f.push([1,2])</script></html>");
+    const result = run(root, { SITE_DIR: root });
+    assert.ok("report" in result);
+    assert.equal(result.report.pages, 2);
+    assert.equal(result.report.distinct, 2);
+    assert.deepEqual(result.report.byKind, { flight: 2 });
+    const missing = run(root, { SITE_DIR: join(root, "nope") });
+    assert.ok("error" in missing);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
