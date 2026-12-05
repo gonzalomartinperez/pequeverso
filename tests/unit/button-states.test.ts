@@ -40,7 +40,7 @@ test("primary presses to coral-press and sticker collapses its slab", () => {
   assert.ok(sticker.includes("border-navy"));
 });
 
-test("only transform and opacity animate, plus colour on the small control layers", () => {
+test("transform, opacity, colour and the legacy shadow layer are the only transitions", () => {
   const base = buttonVariants().match(/transition-\[([^\]]+)\]/)?.[1] ?? "";
   const props = base.split(",");
   for (const prop of props)
@@ -49,4 +49,21 @@ test("only transform and opacity animate, plus colour on the small control layer
       `unexpected transition property ${prop}`,
     );
   assert.ok(!props.includes("width") && !props.includes("height"));
+});
+
+test("only the transform-based press moves a control: one px for fills, two for the sticker", () => {
+  assert.ok(!classes("sticker").includes("motion-safe:active:translate-y-px"));
+  assert.ok(classes("sticker").includes("motion-safe:active:translate-y-0.5"));
+  for (const variant of ["primary", "secondary", "inverse"] as const)
+    assert.ok(classes(variant).includes("motion-safe:active:translate-y-px"), variant);
+});
+
+test("a blocked control has no press or shadow (aria-disabled, disabled)", () => {
+  const base = classes("primary");
+  for (const rule of [
+    "aria-disabled:active:scale-100",
+    "aria-disabled:active:translate-y-0",
+    "disabled:shadow-none",
+  ])
+    assert.ok(base.includes(rule), rule);
 });

@@ -15,6 +15,16 @@ type ButtonProps = ButtonPrimitive.Props &
 
 const isTrue = (value: unknown): boolean => value === true || value === "true";
 
+const POINTER_KEY_HANDLERS = ["onPointerDown", "onMouseDown", "onKeyDown", "onKeyUp"] as const;
+
+/** Drops the caller's pointer and key handlers while the button is blocked (like `disabled`). */
+function guard<T extends Record<string, unknown>>(props: T, blocked: boolean): T {
+  if (!blocked) return props;
+  const rest: Record<string, unknown> = { ...props };
+  for (const name of POINTER_KEY_HANDLERS) delete rest[name];
+  return rest as T;
+}
+
 /**
  * Base UI button (client). For links styled as buttons use `buttonVariants()` on `<a>`/`<Link>`.
  * `aria-disabled` and `loading` keep the control focusable and announced (unlike `disabled`) and
@@ -44,7 +54,7 @@ function Button({
         if (blocked) event.preventDefault();
         else onClick?.(event);
       }}
-      {...props}
+      {...guard(props, blocked)}
     >
       {loading ? (
         <span
@@ -58,4 +68,6 @@ function Button({
   );
 }
 
+// `buttonVariants` is re-exported for client islands only; server components import it from
+// `button-variants.ts` (a client module's exports are references on the server).
 export { Button, buttonVariants };

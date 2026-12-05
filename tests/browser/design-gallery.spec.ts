@@ -63,7 +63,7 @@ test("button states: aria-disabled and loading stay focusable and block activati
   await expect(loading.locator("[data-slot=button-spinner]")).toHaveCount(1);
 });
 
-test("button states: sticker presses onto its slab and primary presses to coral-press", async ({
+test("button states: sticker presses onto its slab and primary scales on press", async ({
   page,
 }) => {
   await page.goto("/_design/");
@@ -77,6 +77,7 @@ test("button states: sticker presses onto its slab and primary presses to coral-
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await expect.poll(() => sticker.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(rest);
+  await expect(sticker).toHaveCSS("translate", /2px/);
   await page.mouse.up();
   const primary = page
     .locator("[data-gallery-row=button-primary] button[data-slot=cta-button]")

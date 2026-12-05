@@ -425,3 +425,22 @@ test("enlarged text keeps both product menus free of clipped selections", async 
     }
   }
 });
+
+for (const [width, height] of [
+  [320, 568],
+  [390, 844],
+] as const) {
+  test(`the hub leads with the two doors in the first viewport at ${width} x ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator("#hero-title")).toBeVisible();
+    for (const door of await page.locator("a[data-door]").all()) {
+      const box = await door.boundingBox();
+      expect(box).not.toBeNull();
+      // The door's name and the "Ver" action sit above the fold, not only its top edge.
+      expect((box?.y ?? 0) + Math.min(box?.height ?? 0, 120)).toBeLessThanOrEqual(height);
+    }
+  });
+}

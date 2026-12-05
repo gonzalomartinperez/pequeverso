@@ -124,7 +124,7 @@ function Ramps() {
         <div className="grid h-20 w-40 place-items-center rounded-lg bg-white text-small shadow-paper-2">
           paper-2
         </div>
-        <div className="grid h-20 w-40 place-items-center rounded-lg bg-white text-small shadow-paper-1 shadow-paper-edge">
+        <div className="grid h-20 w-40 place-items-center rounded-lg bg-white text-small shadow-paper-edge">
           paper-edge
         </div>
       </div>

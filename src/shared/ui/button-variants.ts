@@ -18,20 +18,20 @@ import { cva, type VariantProps } from "class-variance-authority";
  * paint with the surface roles (`--heading`, `--foreground`), so they turn white inside `on-navy`.
  */
 export const buttonVariants = cva(
-  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 border-2 text-center [overflow-wrap:break-word] font-sans font-extrabold leading-tight no-underline transition-[background,border-color,color,translate,scale,box-shadow] duration-(--duration) ease-out disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 aria-disabled:shadow-none aria-busy:pointer-events-none motion-safe:active:translate-y-px motion-safe:active:scale-[0.97] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 *:data-[icon=inline-end]:transition-transform *:data-[icon=inline-end]:duration-(--duration) motion-safe:hover:*:data-[icon=inline-end]:translate-x-1 motion-safe:focus-visible:*:data-[icon=inline-end]:translate-x-1",
+  "inline-flex max-w-full shrink-0 items-center justify-center gap-2 border-2 text-center [overflow-wrap:break-word] font-sans font-extrabold leading-tight no-underline transition-[background,border-color,color,translate,scale,box-shadow] duration-(--duration) ease-out disabled:pointer-events-none disabled:opacity-55 disabled:shadow-none aria-disabled:pointer-events-none aria-disabled:opacity-55 aria-disabled:shadow-none aria-busy:pointer-events-none motion-safe:active:scale-[0.97] aria-disabled:active:scale-100 aria-disabled:active:translate-y-0 aria-busy:opacity-100 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5 *:data-[icon=inline-end]:transition-transform *:data-[icon=inline-end]:duration-(--duration) motion-safe:hover:*:data-[icon=inline-end]:translate-x-1 motion-safe:focus-visible:*:data-[icon=inline-end]:translate-x-1",
   {
     variants: {
       variant: {
         primary:
-          "pv-shine rounded-pill border-transparent bg-primary bg-linear-to-b from-primary via-primary-hover to-primary-hover bg-size-[100%_200%] bg-top bg-origin-border text-primary-foreground shadow-cta hover:bg-bottom hover:text-primary-foreground hover:shadow-cta-hover motion-safe:hover:-translate-y-0.5 active:from-primary-press active:via-primary-press active:to-primary-press active:shadow-cta aria-disabled:translate-y-0 aria-disabled:from-primary aria-disabled:via-primary aria-disabled:to-primary",
+          "pv-shine rounded-pill border-transparent bg-primary bg-linear-to-b from-primary via-primary-hover to-primary-hover bg-size-[100%_200%] bg-top bg-origin-border text-primary-foreground shadow-cta hover:bg-bottom hover:text-primary-foreground hover:shadow-cta-hover motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-px active:from-primary-press active:via-primary-press active:to-primary-press active:shadow-cta aria-disabled:translate-y-0 aria-disabled:from-primary aria-disabled:via-primary aria-disabled:to-primary",
         secondary:
-          "rounded-pill border-white/15 bg-secondary bg-linear-to-b from-secondary via-secondary-hover to-secondary-hover bg-size-[100%_200%] bg-top bg-origin-border text-secondary-foreground shadow-md hover:bg-bottom hover:text-secondary-foreground hover:shadow-lg motion-safe:hover:-translate-y-0.5",
+          "rounded-pill border-white/15 bg-secondary bg-linear-to-b from-secondary via-secondary-hover to-secondary-hover bg-size-[100%_200%] bg-top bg-origin-border text-secondary-foreground shadow-md hover:bg-bottom hover:text-secondary-foreground hover:shadow-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-px",
         sticker:
-          "rounded-pill border-navy bg-cream text-navy shadow-sticker hover:bg-navy-50 hover:text-navy motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0.5 active:shadow-sticker-pressed aria-disabled:translate-y-0 aria-disabled:shadow-none",
+          "rounded-pill border-navy bg-cream text-navy shadow-sticker hover:bg-navy-50 hover:text-navy motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0.5 active:shadow-sticker-pressed aria-disabled:translate-y-0 aria-disabled:shadow-none aria-disabled:active:shadow-none",
         outline:
           "rounded-pill border-heading bg-transparent text-heading hover:bg-heading hover:text-background hover:shadow-md",
         inverse:
-          "rounded-pill border-white bg-white text-navy shadow-md hover:border-gold hover:bg-gold hover:text-ink hover:shadow-lg motion-safe:hover:-translate-y-0.5",
+          "rounded-pill border-white bg-white text-navy shadow-md hover:border-gold hover:bg-gold hover:text-ink hover:shadow-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-px",
         ghost:
           "rounded-pill border-foreground/25 bg-foreground/4 text-heading hover:border-foreground/60 hover:bg-foreground/8 hover:text-heading",
         link: "min-h-0 rounded-sm border-transparent px-0 text-link underline underline-offset-4 hover:text-link-hover",
