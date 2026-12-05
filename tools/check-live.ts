@@ -7,7 +7,7 @@
 import { appendFileSync } from "node:fs";
 import { connect } from "node:tls";
 import { affiliateSources } from "./lib/edge-rules.ts";
-import { judgeHealth } from "./lib/health-check.ts";
+import { probeHealth } from "./lib/health-check.ts";
 import { checkInternalLink } from "./lib/live-links.ts";
 
 const base = (process.argv[2] || "https://pequeverso.com").replace(/\/$/, "");
@@ -151,10 +151,7 @@ async function relayProbe(): Promise<void> {
 }
 
 async function health(): Promise<void> {
-  const res = await get("/api/health/");
-  const body: unknown = await res.json().catch(() => null);
-  const cacheControl = res.headers.get("cache-control") || "";
-  const verdict = judgeHealth({ status: res.status, cacheControl, body });
+  const verdict = await probeHealth(base, fetch);
   record("Health /api/health/", verdict.status, verdict.detail);
 }
 

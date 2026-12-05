@@ -25,3 +25,18 @@ export function judgeHealth(probe: HealthProbe, expectedSha?: string): HealthVer
     return { status: "pass", detail: `ready, revision ${revision.slice(0, 12)}` };
   return { status: probe.status === 404 ? "warn" : "fail", detail: problems.join(", ") };
 }
+
+/** Fetches `<base>/api/health/` (redirects not followed) and judges it; a non-JSON body is "not ready". */
+export async function probeHealth(
+  base: string,
+  fetchImpl: typeof fetch,
+  expectedSha?: string,
+): Promise<HealthVerdict> {
+  const res = await fetchImpl(new URL("/api/health/", `${base}/`), {
+    cache: "no-store",
+    redirect: "manual",
+  });
+  const body: unknown = await res.json().catch(() => null);
+  const cacheControl = res.headers.get("cache-control") || "";
+  return judgeHealth({ status: res.status, cacheControl, body }, expectedSha);
+}

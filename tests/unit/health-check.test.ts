@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { judgeHealth } from "../../tools/lib/health-check.ts";
+import { judgeHealth, probeHealth } from "../../tools/lib/health-check.ts";
 
 const sha = "0123456789abcdef0123456789abcdef01234567";
 const good = {
@@ -49,4 +49,30 @@ for (const [name, probe, detail] of [
 test("a 404 is only a warning (production predates the endpoint)", () => {
   const verdict = judgeHealth({ status: 404, cacheControl: "", body: null });
   assert.equal(verdict.status, "warn");
+});
+
+test("probeHealth requests the canonical path without following redirects and judges the answer", async () => {
+  const calls: Array<[string, RequestInit | undefined]> = [];
+  const answer =
+    (init: ResponseInit, body: string) =>
+    async (url: string | URL | Request, options?: RequestInit) => {
+      calls.push([String(url), options]);
+      return new Response(body, init);
+    };
+  const ok = await probeHealth(
+    "https://example.invalid",
+    answer(
+      { headers: { "cache-control": "no-store" } },
+      JSON.stringify({ ready: true, revision: sha }),
+    ),
+    sha,
+  );
+  assert.equal(ok.status, "pass");
+  assert.equal(calls[0]?.[0], "https://example.invalid/api/health/");
+  assert.equal(calls[0]?.[1]?.redirect, "manual");
+  const html = await probeHealth(
+    "https://example.invalid",
+    answer({ status: 308, headers: { location: "/api/health/" } }, "<html>"),
+  );
+  assert.equal(html.status, "fail");
 });

@@ -1,6 +1,6 @@
 // Read-only smoke test against a running origin (staging or production). Exit 1 on
 // any mismatch. Usage: node tools/smoke.ts https://pequeverso.com [expected-sha]
-import { judgeHealth } from "./lib/health-check.ts";
+import { probeHealth } from "./lib/health-check.ts";
 
 const base = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
 const expectedSha = process.argv[3];
@@ -52,16 +52,8 @@ if (info.ok) {
   if (expectedSha)
     expect(json.sha === expectedSha, `deployed sha ${json.sha} != expected ${expectedSha}`);
 }
-const health = await fetch(`${base}/api/health/`, { cache: "no-store" });
-const verdict = judgeHealth(
-  {
-    status: health.status,
-    cacheControl: health.headers.get("cache-control") || "",
-    body: await health.json().catch(() => null),
-  },
-  expectedSha,
-);
-expect(verdict.status === "pass", `/api/health/: ${verdict.detail}`);
+const health = await probeHealth(base, fetch, expectedSha);
+expect(health.status === "pass", `/api/health/: ${health.detail}`);
 const upsell = await fetch(`${base}/imprime-y-juega/`);
 const html = await upsell.text();
 expect(
