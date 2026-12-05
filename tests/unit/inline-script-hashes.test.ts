@@ -47,7 +47,7 @@ test("the summary separates hashes shared by every page from route-specific ones
 });
 
 test("an end tag with trailing whitespace still closes the script", () => {
-  const found = inlineScripts("<script>window.a=1</script ><script>window.b=2</script\n>");
+  const found = inlineScripts("<script>window.a=1</script ><script>window.b=2</script\t\n bar>");
   assert.equal(found.length, 2);
 });
 

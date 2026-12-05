@@ -8,7 +8,7 @@ import { createHash } from "node:crypto";
 
 export type InlineScript = { hash: string; length: number; kind: "flight" | "bootstrap" | "other" };
 
-const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 const DATA_TYPE = /\btype\s*=\s*["'](?!module|text\/javascript|application\/javascript)[^"']*["']/i;
 
 export const hashSource = (content: string): string =>
