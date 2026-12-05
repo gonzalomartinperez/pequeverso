@@ -106,13 +106,13 @@ Dependencies: needs M5 exit. Risk: a lens below 95 after M5 (then M6-1 grows; th
 
 | # | Task | Acceptance criteria | Effort | Status |
 |---|---|---|---|---|
-| M6-1 | Close the remaining gaps from the M5 gap lists and the independent re-score | each gap closed with evidence or recorded as a blocker in `progress.md` | M (5 h) | todo |
+| M6-1 | Close the remaining gaps from the M5 gap lists and the independent re-score | each gap closed with evidence or recorded as a blocker in `progress.md` | M (5 h) | partly done (repo-size ratchet fixed in #262; bundle ceilings blocked on an owner decision, see `progress.md`) |
 | M6-2 | Mutation thresholds at target (weekly 75-80, break 60) on the scoped modules | weekly full run meets target; break threshold enforced in CI | M (5 h) | todo |
 | M6-3 | Skills finalized and eval-gated | `npm run check:skills` green with all evals | S (3 h) | done (check:skills and the standards `check_skills.py` green, 12 skills with both eval files; see progress.md) |
 | M6-4 | Docs finalized (README to template, Diátaxis index, ADR index) | docs checks green; no stale path | S (2 h) | done (`docs/README.md` index, ADR-0013 explained, `docs-paths.test.ts` stale-path guard; standards copy drift parked, see progress.md) |
 | M6-5 | Independent three-lens re-score | every axis at least 95 (or floor 90 with blocker); two consecutive nightly scorecards | S (3 h) | todo |
-| M6-6 | Rehearse the rollback (revert PR) once on `develop` | revert PR merged green and re-applied; steps recorded in `docs/how-to/` | S (1 h) | todo |
-| M6-C | OD-09 copy refresh before release: store, legal and support pages, README and repo description refreshed to the final state (verified facts from config only; no testimonials or invented numbers; no old-domain reference; Spanish es-419, tú, signed "Equipo de Pequeverso") | content invariants green; owner sees a summary, not a review | M (6 h) | todo |
+| M6-6 | Rehearse the rollback (revert PR) once on `develop` | revert PR merged green and re-applied; steps recorded in `docs/how-to/` | S (1 h) | done (#259 reverted by #261, re-applied by #263; `docs/how-to/roll-back-a-pull-request.md`) |
+| M6-C | OD-09 copy refresh before release: store, legal and support pages, README and repo description refreshed to the final state (verified facts from config only; no testimonials or invented numbers; no old-domain reference; Spanish es-419, tú, signed "Equipo de Pequeverso") | content invariants green; owner sees a summary, not a review | M (6 h) | done in repo (#259); description and topics drafts await the owner (`docs/verification/copy/2026-12-05-m6-copy-refresh.md`) |
 
 ## M7 - Release to `main` (M, 4 h plus verification)
 
