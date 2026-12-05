@@ -7,6 +7,7 @@
 import { appendFileSync } from "node:fs";
 import { connect } from "node:tls";
 import { affiliateSources } from "./lib/edge-rules.ts";
+import { judgeHealth } from "./lib/health-check.ts";
 import { checkInternalLink } from "./lib/live-links.ts";
 
 const base = (process.argv[2] || "https://pequeverso.com").replace(/\/$/, "");
@@ -151,28 +152,10 @@ async function relayProbe(): Promise<void> {
 
 async function health(): Promise<void> {
   const res = await get("/api/health/");
-  let body: { ready?: unknown; revision?: unknown } = {};
-  try {
-    body = (await res.json()) as typeof body;
-  } catch {
-    // Reported below as a failure: a health endpoint must answer JSON.
-  }
-  const cache = res.headers.get("cache-control") || "";
-  const ok =
-    res.status === 200 &&
-    body.ready === true &&
-    typeof body.revision === "string" &&
-    body.revision !== "unknown" &&
-    /no-store/.test(cache);
-  // 404 means the revision serving production predates the endpoint (it ships with the next
-  // release to main): a warning, so production-daily stays green until then.
-  record(
-    "Health /api/health/",
-    ok ? "pass" : res.status === 404 ? "warn" : "fail",
-    ok
-      ? `ready, revision ${String(body.revision).slice(0, 12)}`
-      : `${res.status}, ready=${String(body.ready)}, cache-control=${cache || "none"}`,
-  );
+  const body: unknown = await res.json().catch(() => null);
+  const cacheControl = res.headers.get("cache-control") || "";
+  const verdict = judgeHealth({ status: res.status, cacheControl, body });
+  record("Health /api/health/", verdict.status, verdict.detail);
 }
 
 async function crawl(pages: string[]): Promise<void> {

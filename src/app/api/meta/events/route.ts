@@ -4,7 +4,7 @@ import {
   type MetaCapiRelay,
   metaCapiOptionsFromEnv,
   pickClientIp,
-} from "@server/meta-capi.ts";
+} from "../../../../features/tracking/adapters/server/meta-capi.ts";
 
 /**
  * Meta Conversions API relay (`POST /api/meta/events/`). The
