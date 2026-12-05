@@ -31,8 +31,15 @@ async function errorFrom(response: Response): Promise<AssistantError> {
   return new AssistantError("invalid_request");
 }
 
-function toRunEvent(event: WireEvent): RunEvent {
+/**
+ * The storefront never sends `X-Assistant-Progress`, so an API should not emit `run.progress`; one
+ * that does is still a valid event (ordering and run id are checked by the reader) and is dropped
+ * here until the panel renders progress.
+ */
+function toRunEvent(event: WireEvent): RunEvent | null {
   switch (event.type) {
+    case "run.progress":
+      return null;
     case "run.started":
       return { type: "started", runId: event.runId, userMessage: event.userMessage };
     case "message.delta":
@@ -147,7 +154,10 @@ export function createHttpTransport(
       try {
         const terminal = await readSse(
           response.body,
-          (event) => onEvent(toRunEvent(event)),
+          (event) => {
+            const runEvent = toRunEvent(event);
+            if (runEvent) onEvent(runEvent);
+          },
           signal,
         );
         return terminal ? "terminal" : "eof";
