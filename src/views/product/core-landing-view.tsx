@@ -46,6 +46,7 @@ import { MethodSteps } from "@/views/product/core/method-steps.tsx";
 import { OfferCard } from "@/views/product/core/offer-card.tsx";
 import { Accent, Arc, Blend, Photo, SyllableTile } from "@/views/product/core/parts.tsx";
 import { PlaygroundCard } from "@/views/product/core/playground-card.tsx";
+import { ProductDetails } from "@/views/product/core/product-details.tsx";
 import { ProductHero } from "@/views/product/core/product-hero.tsx";
 import { breadcrumbJsonLd, productJsonLd } from "@/views/product-jsonld.ts";
 
@@ -378,9 +379,9 @@ export function CoreLanding({ product }: Props) {
               }
               trust={trust}
               secondary={copy.hero.secondary}
-              details={details}
             />
           }
+          details={details.length > 0 ? <ProductDetails details={details} /> : null}
         />
       </AgeProvider>
 
@@ -831,6 +832,7 @@ export function CoreLanding({ product }: Props) {
         hideWhenVisible={[
           'a[data-position="hero"]',
           "#comprar",
+          '[data-slot="product-details"]',
           "#oferta",
           "#oferta-final",
           "footer",

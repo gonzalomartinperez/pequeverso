@@ -189,7 +189,6 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
       ],
       "src/views/product/core/product-hero.tsx": [
         "[&_[data-slot=scene-toggle]]:top-[calc(var(--header-height)+0.5rem)]",
-        "cq-lg:top-[calc(var(--header-height)+1rem)]",
         "h-[calc(var(--header-height)+clamp(15rem,34cqw,27rem))]",
         "pb-[clamp(2.5rem,6cqw,4.5rem)]",
         "pt-[calc(var(--header-height)+0.75rem)]",
