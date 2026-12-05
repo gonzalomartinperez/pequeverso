@@ -1,25 +1,25 @@
 {
   "$comment": "Unit-test coverage of `npm test` with --experimental-test-coverage. Floors: may only rise.",
   "metric": "coverage",
-  "measuredAt": "2026-11-09",
-  "commit": "cbf519c",
-  "source": "docs/master-plan/audit/repo-checks/coverage.log",
+  "measuredAt": "2026-12-05",
+  "commit": "0f800ab",
+  "source": "Nightly run 47524423426 (scorecard artifact, lcov of `npm run test:coverage`, same command as ci.yml): lines 97.848, branches 90.359, functions 96.038, floored to 2 decimals",
   "values": [
     {
       "key": "lines",
-      "value": 96.19,
+      "value": 97.84,
       "unit": "%",
       "direction": "min"
     },
     {
       "key": "branches",
-      "value": 88.11,
+      "value": 90.35,
       "unit": "%",
       "direction": "min"
     },
     {
       "key": "functions",
-      "value": 92.78,
+      "value": 96.03,
       "unit": "%",
       "direction": "min"
     }
