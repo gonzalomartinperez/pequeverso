@@ -5,6 +5,7 @@
 // legal routes. A site's bare `_global-error` shell gets only the text rules (not landmarks/h1).
 import { readFileSync } from "node:fs";
 import { legalRoutes, seller } from "../content/es/legal/seller.ts";
+import { heroRenderBlockErrors } from "./lib/hero-render-block.ts";
 import {
   layoutFor,
   listErrorShells,
@@ -76,6 +77,7 @@ const anchorErrors: Rule = (html) => {
 };
 const rules: readonly Rule[] = [
   headingErrors,
+  heroRenderBlockErrors,
   languageErrors,
   canonicalErrors,
   landmarkErrors,
