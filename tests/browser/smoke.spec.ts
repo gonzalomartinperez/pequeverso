@@ -72,6 +72,20 @@ test("the Meta CAPI relay is mounted: 204 without a token, 400 on an empty batch
   expect([204, 400]).toContain(response.status());
   if (response.status() === 400) expect(await response.json()).toEqual({ error: "events" });
   expect(response.headers()["cache-control"]).toBe("no-store");
+  expect(response.headers()["x-request-id"]).toMatch(/^[0-9a-f-]{36}$/);
   const get = await request.get("/api/meta/events/");
   expect(get.status()).toBe(405);
+});
+
+test("the health endpoint reports the built revision, ready, uncached and without secrets", async ({
+  request,
+}) => {
+  const response = await request.get("/api/health/");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  const body = await response.json();
+  expect(body).toMatchObject({ status: "ok", ready: true });
+  expect(Object.keys(body).sort()).toEqual(["builtAt", "ready", "revision", "status"]);
+  expect(body.revision).toMatch(/^[0-9a-f]{7,40}$/);
+  expect((await request.post("/api/health/")).status()).toBe(405);
 });

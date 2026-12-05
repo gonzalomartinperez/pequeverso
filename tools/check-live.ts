@@ -7,6 +7,7 @@
 import { appendFileSync } from "node:fs";
 import { connect } from "node:tls";
 import { affiliateSources } from "./lib/edge-rules.ts";
+import { probeHealth } from "./lib/health-check.ts";
 import { checkInternalLink } from "./lib/live-links.ts";
 
 const base = (process.argv[2] || "https://pequeverso.com").replace(/\/$/, "");
@@ -149,6 +150,11 @@ async function relayProbe(): Promise<void> {
   record("Conversions API relay", state ? "pass" : "fail", detail);
 }
 
+async function health(): Promise<void> {
+  const verdict = await probeHealth(base, fetch);
+  record("Health /api/health/", verdict.status, verdict.detail);
+}
+
 async function crawl(pages: string[]): Promise<void> {
   const targets = new Set<string>();
   for (const page of pages) {
@@ -179,7 +185,7 @@ async function crawl(pages: string[]): Promise<void> {
   );
 }
 
-for (const check of [tlsDays, headers, checkoutLink, relayProbe]) {
+for (const check of [tlsDays, headers, checkoutLink, relayProbe, health]) {
   await check().catch((error: unknown) =>
     record(check.name, "fail", error instanceof Error ? error.message : String(error)),
   );

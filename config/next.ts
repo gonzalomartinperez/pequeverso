@@ -76,6 +76,10 @@ const nextConfig: NextConfig = {
   },
   // `page.design.tsx` routes only when `design.tsx` is a page extension (state gallery above).
   pageExtensions: [...(designGallery ? ["design.tsx"] : []), "tsx", "ts"],
+  // /api/health reads public/build-info.json at request time from the server's working directory;
+  // without this the file tracer copies `public/` into `.next/standalone`, which assemble-site
+  // rejects (the assembled site and tools/start.ts supply `public/` themselves).
+  outputFileTracingExcludes: { "/api/health": ["public/**"] },
   trailingSlash: true,
   poweredByHeader: false,
   reactStrictMode: true,
