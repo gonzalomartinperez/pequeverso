@@ -16,7 +16,7 @@ const DISCLOSURE_ID = "hero-afiliado";
  * dashed orbit with the gold star joins the two doors (the small universe, scroll-driven, still
  * under reduced motion). The reading door holds the one priority image; the h1 is the LCP
  * candidate at every width. On short phones (height up to 36rem, e.g. 320 x 568) the kicker chip
- * is dropped so the doors start higher and show their image and origin chip above the fold. The course door is described by the affiliate disclosure printed
+ * and the lead are dropped so the doors start higher and show their image, origin chip and product name above the fold. The course door is described by the affiliate disclosure printed
  * under the doors. The header floats over the band (`PageShell overlay`), so it reserves
  * `--header-height` itself.
  */
@@ -45,7 +45,11 @@ export function HomeHero() {
           </span>
           {copy.hero.title.after}
         </h1>
-        <p className="lead max-w-[40ch] text-pretty" data-hero-enter="" style={enter(2)}>
+        <p
+          className="lead max-w-[40ch] text-pretty [@media(max-height:36rem)]:hidden"
+          data-hero-enter=""
+          style={enter(2)}
+        >
           {copy.hero.lead}
         </p>
       </div>
