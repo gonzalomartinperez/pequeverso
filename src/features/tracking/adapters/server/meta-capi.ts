@@ -376,6 +376,36 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
   return { enabled, process, pending };
 }
 
+/**
+ * Reads a Fetch `Request` body while counting bytes: past `limit` the stream is cancelled and the
+ * result is `size`, so a chunked body without `Content-Length` cannot buffer more than `limit`
+ * (plus the chunk that crossed it). A stream error is `body`.
+ */
+export async function readBodyCapped(
+  body: ReadableStream<Uint8Array> | null,
+  limit: number,
+): Promise<{ ok: true; text: string } | { ok: false; reason: "size" | "body" }> {
+  if (body === null) return { ok: true, text: "" };
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, reason: "size" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, reason: "body" };
+  }
+  return { ok: true, text: Buffer.concat(chunks).toString("utf8") };
+}
+
 function readBody(req: IncomingMessage, limit: number): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
