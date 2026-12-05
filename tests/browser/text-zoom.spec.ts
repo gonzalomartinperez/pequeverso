@@ -203,6 +203,37 @@ for (const width of widths) {
   });
 }
 
+/** Every visible price numeral ("US$14,99") with its line count and whether it stays in bounds. */
+async function priceNumerals(page: Page) {
+  return page.evaluate(() => {
+    const isPrice = (node: Node) => /^US\$\d+,\d{2}$/.test((node.textContent ?? "").trim());
+    // An offer variant that is not on screen (`hidden`, `display: none`) has no lines to measure.
+    const shown = (element: Element | null): element is Element =>
+      !!element &&
+      !element.closest(".sr-only, [aria-hidden='true'], script, style, template") &&
+      element.checkVisibility();
+    const measure = (node: Node, element: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const rects = [...range.getClientRects()];
+      const container = element.closest(".cq") ?? document.body;
+      const limit = Math.min(container.getBoundingClientRect().right, innerWidth);
+      return {
+        text: (node.textContent ?? "").trim(),
+        lines: new Set(rects.map((rect) => Math.round(rect.top))).size,
+        inside: rects.every((rect) => rect.right <= limit + 1 && rect.left >= -1),
+      };
+    };
+    const found: ReturnType<typeof measure>[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const element = node.parentElement;
+      if (isPrice(node) && shown(element)) found.push(measure(node, element));
+    }
+    return found;
+  });
+}
+
 // A price numeral never breaks across lines ("US$14," over "99") and stays inside its container and
 // the viewport at 320 and 390 px, with and without 200 % text.
 const priceRoutes = [
@@ -223,31 +254,7 @@ for (const [route, minimum] of priceRoutes) {
           content: zoomed ? TEXT_ZOOM_CSS : "* { content-visibility: visible !important; }",
         });
         await page.evaluate(() => document.fonts.ready);
-        const prices = await page.evaluate(() => {
-          const found: { text: string; lines: number; inside: boolean }[] = [];
-          const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-            const text = (node.textContent ?? "").trim();
-            const element = node.parentElement;
-            if (!element || !/^US\$\d+,\d{2}$/.test(text)) continue;
-            if (element.closest(".sr-only, [aria-hidden='true'], script, style, template"))
-              continue;
-            // An offer variant that is not on screen (`hidden`, `display: none`) has no lines to measure.
-            if (!element.checkVisibility()) continue;
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            const rects = [...range.getClientRects()];
-            const lines = new Set(rects.map((rect) => Math.round(rect.top))).size;
-            const container = element.closest(".cq") ?? document.body;
-            const limit = Math.min(container.getBoundingClientRect().right, innerWidth);
-            found.push({
-              text,
-              lines,
-              inside: rects.every((rect) => rect.right <= limit + 1 && rect.left >= -1),
-            });
-          }
-          return found;
-        });
+        const prices = await priceNumerals(page);
         expect(prices.length).toBeGreaterThanOrEqual(minimum);
         for (const price of prices) expect(price).toMatchObject({ lines: 1, inside: true });
       });
