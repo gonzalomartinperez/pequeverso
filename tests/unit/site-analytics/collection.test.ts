@@ -12,7 +12,7 @@ import {
   routeOf,
   viewportOf,
 } from "../../../src/features/site-analytics/domain/profile.ts";
-import { loadEdgeRules, toHtaccess, toNextHeaders } from "../../../tools/lib/edge-rules.ts";
+import { loadEdgeRules, toNextHeaders } from "../../../tools/lib/edge-rules.ts";
 
 test("OFF ignores an unrelated origin; enabled input rejects unsafe origins without echoing them", () => {
   assert.deepEqual(parseAnalyticsEnv({ apiOrigin: "secret" }), { enabled: false });
@@ -210,9 +210,8 @@ test("both deployment headers add exactly the enabled origin; OFF is unchanged",
   });
   assert.equal(on.redirects.length, base.redirects.length);
   // The collector origin appears as a CSP source token (`origin;`), not as a URL to trust.
-  assert.match(toHtaccess(on), /\shttps:\/\/analytics\.example\.com;/);
   assert.match(JSON.stringify(toNextHeaders(on)), /\shttps:\/\/analytics\.example\.com;/);
-  assert.doesNotMatch(toHtaccess(base), /analytics\.example\.com/);
+  assert.doesNotMatch(JSON.stringify(toNextHeaders(base)), /analytics\.example\.com/);
 });
 
 test("site analytics preserves layer direction and closed composition ownership", async () => {

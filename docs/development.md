@@ -12,25 +12,24 @@
 | Command | What it does |
 |---|---|
 | `npm run dev` | Next dev server (Turbopack) |
-| `npm run build` | `build-info.json` → `next build` (static export to `out/`, the parity target) → `out/.htaccess`; `npm run build:standalone` builds the production target (ADR-0010) |
-| `npm start` | Serves `out/` with production-like semantics (`tools/serve-static.ts`), or the standalone server when `.next/standalone` exists; both serve `/api/meta/events/` (`META_CAPI_ACCESS_TOKEN=… npm start` to enable the relay locally) |
+| `npm run build` | `build-info.json` → `next build --webpack` (the standalone production server, ADR-0010) → the disabled-by-default checks; `npm run build:site` also assembles the deployable `site/` (`tools/ci/assemble-site.ts`, fails if `site/` exists) |
+| `npm start` | Runs the standalone server (`.next/standalone`, or `SITE_DIR=site` for an assembled site); it serves `/api/meta/events/` (`META_CAPI_ACCESS_TOKEN=… npm start` to enable the relay locally) |
 | `npm run lint` / `lint:fix` / `format` | Biome |
 | `npm run typecheck` | `next typegen` + `tsc --noEmit` (TypeScript 7) + `tsc -p tsconfig.node.json` (Node-run files under `nodenext`) |
 | `npm run typecheck:media` | `tools/media` project (after `npm ci --prefix tools/media --ignore-scripts`) |
 | `npm test` | Unit tests (`node --test`, TypeScript via Node type stripping) |
 | `npm run test:mutation` / `test:mutation:incremental` | StrykerJS (`tap-runner` on `node:test`) over the scoped pure modules in `stryker.config.json`: full run (weekly) or incremental (PR); reports in `reports/mutation/` (gitignored); `-- --mutate <files>` narrows it, `node tools/ci/mutation-scope.ts origin/develop` lists the changed scoped files (ADR-0015) |
 | `npm run test:property:nightly` | fast-check suites in `tests/unit/property/` at 1000 runs (PR runs 100 inside `npm test`); a failure prints its seed: reproduce with `FC_SEED=<seed> FC_NUM_RUNS=<n>` |
-| `npm run test:browser` | Playwright against `out/` (build first) |
-| `npm run check` | Lint, types, unit tests, production knip, export and media/render/bundle gates; CI also runs skills, media types, production audit, workflow/security scans, parity, browser and fixture-assistant jobs |
+| `npm run test:browser` | Playwright against the assembled `site/` served by `tools/serve-site.ts` (`npm run build:site` first; `SITE_DIR=<dir>` picks another) |
+| `npm run check` | Lint, types, unit tests, production knip, site build and media/render/bundle gates; CI also runs skills, media types, production audit, workflow/security scans, parity, browser and fixture-assistant jobs |
 | `npm run check:media` | Media budget and manifest provenance |
 | `npm run check:placeholders[:strict]` | Report / fail on `[[PLACEHOLDER]]` tokens |
 | `npm run check:skills` | Skill catalog: frontmatter and `metadata`, body at most 120 lines, `evals/triggers.json` and `evals/evals.json` structure, symlinks, review age (warns after 180 days) |
-| `npm run lhci` | Lighthouse CI on `out/` (3 runs, mobile) then the strict ratchet assertion `node tools/lhci-assert.ts ratchets/lighthouse-lab.json`; `npm run lhci:production-config` builds the fake-pixel `out-lhci/` first (see Lighthouse lanes) |
+| `npm run lhci` | Lighthouse CI on the assembled `site/` (`SITE_DIR`; 3 runs, mobile) then the strict ratchet assertion `node tools/lhci-assert.ts ratchets/lighthouse-lab.json`; `npm run lhci:production-config` builds the fake-pixel `site-lhci/` first (see Lighthouse lanes) |
 | `node tools/ci/diff-coverage.ts [--lcov coverage/lcov.info] [--base origin/develop] [--min 85]` | Diff coverage (M2-5): share of changed code lines that the unit tests run, from `git diff --unified=0 <base>...HEAD` and node's lcov (`DA` records; node reports every line, so blank and comment-only lines are dropped by a source-text check). Counted: files in the lcov report, plus every added line of a `tools/`, `src/` or `config/` `.ts` file that no test loaded (listed as "not measured", counts as uncovered). `.tsx` files count only when the lcov lists them (components most tests never load are not penalized; Playwright covers them), and tests, `.d.ts`, generated files, docs and JSON are out of scope. Floor 85 % from `ratchets/diff-coverage.json`; exit 1 below it or when the lcov has no records; 100 % with a "nothing measured" notice when no counted line changed. `npm run test:coverage` writes `coverage/lcov.info` (the `quality` job runs it, then this tool on pull requests) |
 | `npm run scorecard -- --inputs <dir> --out scorecard.json` | Compares measurements (`<dir>/coverage/lcov.info`, `<dir>/bundle.json` from `node tools/check-bundle-budget.ts --json`, `<dir>/.lighthouseci`, repo size from `git ls-files`) with `ratchets/*.json`; missing inputs are `missing`, a regression exits 1; `--need coverage,bundle` also fails on incomplete inputs. Runs nightly (`scorecard` job, artifact `scorecard`, 30 days) |
-| `npm run build:standalone` | Node target build (fallback), for parity checks |
-| `npm run build:design-gallery` / `test:browser:design-gallery` | Verification export WITH the `/_design` state gallery in `out-design-gallery/` (unpublishable), and its light Playwright spec; see `docs/design-system.md` |
-| `npm run check:design-gallery-disabled` | Fails when `out/` (or the standalone `.next` output) contains the gallery route, directory, chunk or marker; `npm run build` runs it with `--allow-enabled` |
+| `npm run build:design-gallery` / `test:browser:design-gallery` | Verification site WITH the `/_design` state gallery in `site-design-gallery/` (unpublishable), and its light Playwright spec; see `docs/design-system.md` |
+| `npm run check:design-gallery-disabled` | Fails when the standalone `.next` output (or a directory you pass) contains the gallery route, directory, chunk or marker; `npm run build` runs it with `--allow-enabled` |
 
 ## Skill activation evals (local)
 
@@ -76,10 +75,10 @@ With the optional variables empty no pixel is injected and the Conversions API r
   PageView to Meta (consequence: Meta's script cost is not in the live numbers; the PR lane measures
   it). Run it only in CI. Reports go to the `lighthouse-live` artifact.
 - **Local run** (one command; the measurement lane for M3 before/after numbers):
-  `npm run lhci:production-config` builds the fake-pixel export into the gitignored, unpublishable
-  `out-lhci/` (`tools/build-lhci.ts`; `out/` and `.next/` are untouched), serves it and runs
+  `npm run lhci:production-config` builds the fake-pixel site into the gitignored, unpublishable
+  `site-lhci/` (`tools/build-lhci.ts`; `site/` and `.next/` are untouched), serves it and runs
   `npm run lhci`. It needs a Chrome (`CHROME_PATH`, for example the Playwright Chromium). Use
-  `npm run build:lhci` then `SERVE_DIR=out-lhci npx lhci autorun --collect.numberOfRuns=1` for a quick
+  `npm run build:lhci` then `SITE_DIR=site-lhci npx lhci autorun --collect.numberOfRuns=1` for a quick
   pass.
 - **Tightening**: after the first CI runs on develop, download the `.lighthouseci` artifact and run
   `node tools/lhci-assert.ts ratchets/lighthouse-lab.json --suggest > /tmp/lab.json`; it prints the
@@ -158,10 +157,10 @@ otherwise. A starved sample (fewer than 10 frames) always fails. The spec writes
 `maxDiffPixelRatio` 0.01, animations disabled and fonts ready. Baselines are only valid when made in
 the pinned image, whose tag equals the installed Playwright version (the nightly `visual` job runs in
 it too; `tests/unit/visual-image.test.ts` keeps the two in step). Regenerate after a deliberate
-visual change, from the repository root with a fresh export in `out/`:
+visual change, from the repository root with a fresh assembled site in `site/` (remove the old `site/` first):
 
 ```bash
-NEXT_OUTPUT=export npm run build
+npm run build:site
 docker run --rm --ipc=host --user "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD" -e HOME=/tmp -e PW_SET=visual \
   mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f \
   npx playwright test --update-snapshots

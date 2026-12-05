@@ -1,7 +1,10 @@
 # ADR-0010: Production target is the Hostinger Node.js Web App (standalone)
 
-Date: 2026-11-14 · Status: accepted (M1-5); finalised at M4-2 when the static export is retired ·
+Date: 2026-11-14 · Status: accepted (M1-5); finalised 2026-12-05 (M4-2, static export retired) ·
 Supersedes: [ADR-0001](ADR-0001-hosting-target.md)
+
+> Path note: the Context and Decision sections name the export tooling and `route.standalone.ts` as they were
+> on 2026-11-14; those files were removed or renamed at M4-2 (see the addendum). The decision is unchanged.
 
 ## Context
 
@@ -10,7 +13,7 @@ standalone server as a fallback. The same day the owner connected the repository
 Node.js Web App instead (ADR-0001 addendum), and since 2026-10-13 that app builds and publishes
 every merge to `main` (`docs/deployment.md`). Production has run on the standalone server ever
 since: `config/next.ts` detects Hostinger's `/hbuilds/` builder, and the Meta Conversions API
-relay exists only as the standalone route handler (`src/app/api/meta/events/route.standalone.ts`).
+relay exists only as the standalone route handler (`src/app/api/meta/events/route.standalone.ts`, renamed `route.ts` at M4-2).
 The repository docs still called the static export the default target, which misleads agents and
 reviewers about what users are served.
 
@@ -56,3 +59,16 @@ export is retired at M4 (DR-08, PV-D3 in `docs/master-plan/owner-decisions.md` a
   Web App, the CAPI relay needs a server, and two production paths double the verification cost.
 - **Self-host on the VPS.** Out of scope: the store is Hostinger-hosted and not VPS-bound
   (`docs/master-plan/roadmap.md`, M7 note).
+
+## Addendum 2026-12-05: static export retired (M4-2)
+
+Delivered in two PRs. First, CI, the browser suites, Lighthouse and the nightly workflow moved to
+the standalone server: the build is assembled by `tools/ci/assemble-site.ts`, verified and
+transferred as `site/`, and served by `tools/serve-site.ts` (the real production server behind a
+test-only compressing front). Then the export path was deleted: `tools/serve-static.ts`,
+`tools/gen-htaccess.ts` and the `.htaccess` golden, the Apache renderer in `tools/lib/edge-rules.ts`,
+the `pageExtensions` trick, the `deploy`-branch publishing step of `deploy.yml` and
+`NEXT_OUTPUT`. `route.standalone.ts` is now `src/app/api/meta/events/route.ts`. The Hosting
+contract job and the headers snapshot cover redirects and headers on the real server.
+`output` in `build-info.json` is always `standalone`. The "both build targets" rule in `AGENTS.md`
+is gone.

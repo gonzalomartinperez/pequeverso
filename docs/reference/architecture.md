@@ -6,8 +6,8 @@ pequeverso.com is a small commercial site: a homepage (hub), the principal produ
 optional post-purchase offer page with a query-driven downsell mode, a thank-you page, legal and
 support pages, and a real 404. There is no database, CMS or authentication: payments, delivery
 and refunds run on Hotmart. The only server endpoint is the Meta Conversions API relay
-(`POST /api/meta/events/`): core in `src/features/tracking/adapters/server/meta-capi.ts`, served by `tools/serve-static.ts`
-(export) and by a standalone-only route handler (Node target).
+(`POST /api/meta/events/`): core in `src/features/tracking/adapters/server/meta-capi.ts`, served by the route handler
+`src/app/api/meta/events/route.ts`.
 
 ```mermaid
 flowchart LR
@@ -22,21 +22,26 @@ flowchart LR
 ```
 
 
-## Build targets
+## Build target
 
-| | Static export (parity build until M4; not served) | Node standalone (production, ADR-0010) |
-|---|---|---|
-| Config | `NEXT_OUTPUT=export` (the build script default) | `NEXT_OUTPUT=standalone` (forced on Hostinger by `/hbuilds/`) |
-| Serving | Hostinger website (LiteSpeed) serving `public_html`, pulled from the `deploy` branch by Hostinger Git | Hostinger Node.js Web App building `release`/`main` (forces `standalone`; auto-detected by `/hbuilds/`) |
-| Redirects/headers | `out/.htaccess` generated from `config/edge-rules.json` | `redirects()`/`headers()` from the same file |
-| Meta CAPI relay | `tools/serve-static.ts` mounts `src/features/tracking/adapters/server/meta-capi.ts` (Node.js Web App only; the LiteSpeed mode has no relay) | `src/app/api/meta/events/route.standalone.ts`, compiled only when `output === "standalone"` (`pageExtensions` adds `standalone.ts`) |
-| Images | Build-time WebP derivatives (`tools/media`), `images.unoptimized` | same |
-| Status | Parity build; the Deploy workflow can still publish `deploy`, but the production host does not serve it (retired at M4-2) | **Connected to `main` since 2026-10-13** (owner confirmed); Hostinger automatically builds and publishes merges. Post-deploy verification is enabled. On 2026-10-17 the owner confirmed the product page works in a browser; an earlier HEAD probe returned HTTP 403 and remains a probe-specific observation, not a diagnosed hosting outage. Each release still requires its own post-deploy verification |
+One target: the Node standalone server (production, ADR-0010). The static export, its
+`.htaccess` and the `deploy` branch were retired at M4-2.
 
-Rules that keep both targets valid: no `proxy.ts`/middleware, no `cookies()`/`headers()`/request-time
-APIs, no route handlers beyond `sitemap.ts`/`robots.ts`/metadata images (plus `*.standalone.ts`
-handlers, invisible to the export), no runtime image optimizer. Server logic lives in `src/features/tracking/adapters/server/`
-(transport-agnostic cores with a Node adapter); standalone route handlers are thin wrappers. ADRs: `docs/decisions/ADR-0010-standalone-production-target.md` (supersedes ADR-0001), `ADR-0005-conversions-api-relay.md`.
+| | Node standalone (production, ADR-0010) |
+|---|---|
+| Config | `output: "standalone"` in `config/next.ts`; `npm run build` uses `--webpack` (WASM SWC on Hostinger's GLIBC 2.28 builder) |
+| Serving | Hostinger Node.js Web App building `release`/`main` (auto-detected by `/hbuilds/`); CI and the browser suites serve the assembled `site/` with `tools/serve-site.ts` |
+| Redirects/headers | `redirects()`/`headers()` from `config/edge-rules.json` |
+| Meta CAPI relay | `src/app/api/meta/events/route.ts` (route handler; environment read at request time) |
+| Images | Build-time WebP derivatives (`tools/media`), `images.unoptimized` |
+| Status | **Connected to `main` since 2026-10-13** (owner confirmed); Hostinger automatically builds and publishes merges. Post-deploy verification is enabled. On 2026-10-17 the owner confirmed the product page works in a browser; an earlier HEAD probe returned HTTP 403 and remains a probe-specific observation, not a diagnosed hosting outage. Each release still requires its own post-deploy verification |
+
+Rules that keep every page statically prerendered: no `proxy.ts`/middleware, no
+`cookies()`/`headers()`/request-time APIs, no route handlers beyond the Meta relay and
+`sitemap.ts`/`robots.ts`/metadata images, no runtime image optimizer. Server logic lives in
+`src/features/tracking/adapters/server/` (a transport-agnostic core); the route handler is a thin
+wrapper. ADRs: `docs/decisions/ADR-0010-standalone-production-target.md` (supersedes ADR-0001),
+`ADR-0005-conversions-api-relay.md`.
 
 ## Source tree
 
@@ -135,10 +140,10 @@ footer/404 links and terms paragraph without touching the app tree.
 | `/aviso-legal/`, `/privacidad/`, `/cookies/`, `/terminos/`, `/compras-y-reembolsos/` | Legal | noindex,follow | self |
 | `/soporte/` | Support and contact | index | self |
 | `/accesibilidad/` | Accessibility statement (WCAG 2.2 AA target) | index | self |
-| anything else | Real 404 (`out/404.html`, `ErrorDocument 404`) | — | — |
+| anything else | Real 404 (`not-found.tsx`) | — | — |
 
 All routes are trailing-slash canonical (`trailingSlash: true`; the server redirects the non-slash
-form). `www` → apex and `http` → `https` are handled in `.htaccess` in one hop.
+form). `www` → apex is a Next redirect from `config/edge-rules.json`; `http` → `https` is handled at the Hostinger/Cloudflare edge.
 
 ## Offer mode (`?downsell=1`)
 

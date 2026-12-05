@@ -5,8 +5,7 @@ import { sourceModule, sourceTarget } from "./source-architecture.ts";
 
 // Temporary exact-file exceptions: preserve the current compile-time feature gates and relay.
 export const ENV_EXCEPTIONS: Record<string, string> = {
-  "src/app/api/meta/events/route.standalone.ts":
-    "Request-time CAPI options; extraction belongs to M4.",
+  "src/app/api/meta/events/route.ts": "Request-time CAPI options; extraction belongs to M4.",
   "src/views/legal/cookies-view.tsx": "Disclosure follows the analytics build flag.",
   "src/features/site-analytics/slot.tsx": "Compile-time removal and local fixture configuration.",
   "src/features/assistant/slot.tsx": "Compile-time removal and local fixture configuration.",
@@ -17,8 +16,7 @@ export const ENV_EXCEPTIONS: Record<string, string> = {
 };
 // The only composition file allowed to reach an adapter: the server-only Meta CAPI relay route.
 export const ADAPTER_IMPORT_EXCEPTIONS: Record<string, string> = {
-  "src/app/api/meta/events/route.standalone.ts":
-    "src/features/tracking/adapters/server/meta-capi.ts",
+  "src/app/api/meta/events/route.ts": "src/features/tracking/adapters/server/meta-capi.ts",
 };
 export const SCRIPT_EXCEPTIONS: Record<string, string> = {
   "src/features/commerce/presentation/hotmart-widget-slot.tsx":

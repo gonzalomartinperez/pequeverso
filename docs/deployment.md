@@ -12,22 +12,23 @@ Hostinger build fails, the site keeps serving the previous build; read the build
 This variable controls verification only: it never deploys or enables the assistant. Keep
 `NEXT_PUBLIC_ASSISTANT_ENABLED=false` and verify the actual publishable build.
 
-## Hostinger modes (same repository, no SSH, no secrets)
+## Hostinger (Node.js Web App, no SSH, no secrets)
 
-Production is the Node.js Web App (ADR-0010). The Website + Git column documents the static export,
-which is a parity build only until M4-2 retires it; the production host does not serve it.
+Production is the Hostinger Node.js Web App (ADR-0010). There is no other target: the static export
+and its `deploy` branch were retired at M4-2.
 
-| | **Node.js Web App** (production, connected to main) | **Website + Git deployment** (static export, parity only until M4) |
-|---|---|---|
-| What Hostinger does | Clones the connected branch, runs `npm install` + `npm run build` on its builder (Node 24, GLIBC 2.28), forces `output: 'standalone'`, starts the app | Pulls the connected branch into `public_html` as plain files; no build |
-| What the repo does | `config/next.ts` (re-exported by `next.config.mjs`) detects the `/hbuilds/` builder and attaches redirects/headers from `config/edge-rules.json`; `npm run build` uses `--webpack` (native SWC/Turbopack bindings cannot load on GLIBC 2.28, the WASM fallback can); Hostinger's Next.js preset starts Next's standalone server directly; the Meta CAPI relay is the route handler `src/app/api/meta/events/route.standalone.ts`, compiled only in standalone builds (`pageExtensions`) | The Deploy workflow builds `out/` and publishes it to the orphan **`deploy`** branch with `.htaccess` (generated from the same edge rules) |
-| Branch to connect in hPanel | **`main`** (connected); every merge deploys. `release` remains an optional manual-publication alternative requiring a separate hosting choice | **`deploy`** |
-| Revision check | `https://pequeverso.com/build-info.json` (`Cache-Control: no-store`) | same |
-| Trade-offs | Idle process stop (cold start on first visit), no rollback UI in hPanel (roll back with a revert PR on `main`; Hostinger rebuilds it), Hostinger build time ~2–4 min | No cold starts, `.htaccess` fully ours; no Node, so no Conversions API relay (`/api/meta/events/` is a 404 the browser ignores) |
+| | **Node.js Web App** (production, connected to main) |
+|---|---|
+| What Hostinger does | Clones the connected branch, runs `npm install` + `npm run build` on its builder (Node 24, GLIBC 2.28), forces `output: 'standalone'`, starts the app |
+| What the repo does | `config/next.ts` (re-exported by `next.config.mjs`) detects the `/hbuilds/` builder and attaches redirects/headers from `config/edge-rules.json`; `npm run build` uses `--webpack` (native SWC/Turbopack bindings cannot load on GLIBC 2.28, the WASM fallback can); Hostinger's Next.js preset starts Next's standalone server directly; the Meta CAPI relay is the route handler `src/app/api/meta/events/route.ts` |
+| Branch to connect in hPanel | **`main`** (connected); every merge deploys. `release` remains an optional manual-publication alternative requiring a separate hosting choice |
+| Revision check | `https://pequeverso.com/build-info.json` (`Cache-Control: no-store`) |
+| Trade-offs | Idle process stop (cold start on first visit), no rollback UI in hPanel (roll back with a revert PR on `main`; Hostinger rebuilds it), Hostinger build time ~2–4 min |
 
-Both targets are built in CI on every PR today: the `build` job builds the static export and the
-`hosting` job builds and serves the standalone target. The M1-1 CI profiles make standalone the
-primary PR build and move the export to the nightly parity job (ADR-0010).
+CI builds the standalone server on every code change: the `build` job assembles it into `site/`
+(`tools/ci/assemble-site.ts`), runs the budget and structure checks on it and hands the verified
+tree to the browser and Lighthouse jobs, which serve it with `tools/serve-site.ts`; the `hosting`
+job builds and smoke-tests it on the host's baseline image.
 
 ## Workflow map (`.github/workflows`)
 
@@ -55,8 +56,8 @@ Build-time business values (required by `tools/check-env.ts`, no inline defaults
 | `post-deploy-verify.yml`, `production-daily.yml` | do not build | — | — |
 
 The `hosting` job is the CI stand-in for the host's builder (`rockylinux:8`, glibc 2.28, Node from
-`.nvmrc`, `next build --webpack` with the WASM SWC bindings, `NEXT_OUTPUT=standalone`, `npm start`
-smoke-tested). A green `ci` therefore means both targets build and the Node one serves.
+`.nvmrc`, `next build --webpack` with the WASM SWC bindings, `npm start` smoke-tested). A green `ci`
+therefore means the production build works on the host baseline and serves.
 
 Repository settings, not workflows: CodeQL default setup (JavaScript/TypeScript and Actions,
 enabled 2026-11-14), secret scanning with push protection, private vulnerability reporting,
@@ -94,8 +95,8 @@ Manual (`workflow_dispatch`), `production` environment with required approval:
 1. Builds the requested tag/commit with the environment's `NEXT_PUBLIC_*` variables.
 2. Launch gates: `check:placeholders:strict` (no `[[PLACEHOLDER]]` in customer-facing content) and
    `check:media -- --strict` (every media item `public-repo-approved`).
-3. Publishes `out/` to `deploy` (static mode) **and** fast-forwards `release` to the source commit
-   (Node app mode). Hostinger picks up whichever branch is connected.
+3. Fast-forwards `release` to the source commit (Node app mode). Hostinger picks it up when the
+   hPanel app is connected to `release`.
 4. Polls `build-info.json` until `sha` equals the built commit, then runs `tools/smoke.ts`.
    An HTTP 200 alone never counts as a verified deployment.
 
@@ -171,7 +172,6 @@ boot line: `meta-capi: enabled|disabled`.
 | `NEXT_PUBLIC_META_PIXEL_ID` | optional | 15–16 digits | no pixel; the first-visit banner is not shown and "Configurar cookies" opens a necessary-cookies notice. When set, the pixel runs by default and the banner withdraws it (`docs/tracking.md`) |
 | `META_CAPI_ACCESS_TOKEN` | optional, **server-only** (never `NEXT_PUBLIC_`, never in the repo or CI) | ≥ 32 characters, no whitespace | the `/api/meta/events/` relay answers `204` and Meta is never called from the server. With the pixel id set too, browser events are mirrored to the Conversions API and deduplicated by event id |
 | `NEXT_PUBLIC_CHECKOUT_URL_ALIMENTACION_BEBE` (one `NEXT_PUBLIC_CHECKOUT_URL_<PRODUCT>` per affiliate redirect in `config/edge-rules.json`) | optional; follows the `NEXT_PUBLIC_CHECKOUT_URL_<PRODUCT>` naming standard, but only the redirect reads it at build time (never inlined in pages) | plain `https://` affiliate link (Hotmart hotlink or the producer's page with the affiliate code) | `/alimentacion-bebe/` answers 404. Set: `302` to the link, visitor query appended. Build log line: `affiliate redirects: N` |
-| `NEXT_OUTPUT` | never in hPanel | `export` (build script default, parity only) or `standalone` (production) | auto-detected: Hostinger's Node builder gets `standalone` |
 
 Those (plus the affiliate links) are the whole surface: no analytics, consent-mode, test-event or debug variables
 exist; debug logging follows `NODE_ENV=development`.
@@ -194,7 +194,7 @@ curl -sI "$H/shop-2/anything/" | head -1                      # 410 (static) / 4
 
 ## Rollback
 
-Re-run **Deploy** with the previous tag (moves `release`/`deploy` back; Hostinger redeploys). The
+Re-run **Deploy** with the previous tag (moves `release` back; Hostinger redeploys). The
 workflow file comes from `main`, the built tree from the tag, so any tag since v0.1.0 can be
 re-deployed. The verify job then proves the previous `sha` is live; if Hostinger is connected to
 `main` instead of `release`, a rollback is a revert PR on `main`.

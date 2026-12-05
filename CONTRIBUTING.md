@@ -10,9 +10,8 @@ Participation follows the [Code of Conduct](CODE_OF_CONDUCT.md); questions go th
 ```sh
 nvm use && npm ci
 cp .env.example .env.local        # fake checkout URL; the assistant stays disabled
-npm run check                     # lint, types, unit, knip, export build + budgets, rendered HTML
-npm run test:browser                  # Playwright PR set (installs: npx playwright install --with-deps)
-npm run build:standalone          # Node target parity
+npm run check                     # lint, types, unit, knip, site build + budgets, rendered HTML
+npm run test:browser              # Playwright PR set against site/ (npm run build:site first; install: npx playwright install --with-deps)
 ```
 
 The assistant suite (`npm run test:browser:assistant`) needs a local checkout of

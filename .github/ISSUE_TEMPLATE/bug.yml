@@ -29,11 +29,10 @@ body:
   - type: dropdown
     id: target
     attributes:
-      label: Build target
+      label: Where did you see it
       options:
-        - Static export
-        - Node standalone
-        - Both
+        - Live site
+        - Local build or test
         - Not sure
     validations:
       required: true
