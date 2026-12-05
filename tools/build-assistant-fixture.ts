@@ -1,6 +1,6 @@
-// Builds the static export WITH the native assistant enabled, for local/CI verification against a
+// Builds the standalone site WITH the native assistant enabled, for local/CI verification against a
 // fixture-mode API only. The build runs in a temporary copy of the tracked and new files (with
-// node_modules linked), so ./out and ./.next are never touched; the result lands in
+// node_modules linked), so ./site and ./.next are never touched; the result lands in
 // ./out-assistant-fixture/ with an UNPUBLISHABLE.txt marker. This artifact must never be deployed
 // (tools/check-assistant-disabled.ts rejects it). It also creates a one-day self-signed loopback
 // certificate in the OS temp dir (`pv-assistant-tls/`) so the suite runs over HTTPS like production
@@ -43,13 +43,15 @@ execFileSync(
 isolatedBuild(
   root,
   {
-    NEXT_OUTPUT: "export",
     NEXT_PUBLIC_SITE_URL: "https://pequeverso.com",
     NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO:
       "https://pay.hotmart.com/TEST0000000?checkoutMode=10",
     NEXT_PUBLIC_ASSISTANT_ENABLED: "true",
     NEXT_PUBLIC_ASSISTANT_API_ORIGIN: apiOrigin,
     ASSISTANT_LOCAL_TEST_BUILD: "true",
+    // The storefront and the fixture API are different loopback origins; the production policy
+    // (connect-src without the API) is reported, not enforced, in this verification build only.
+    CSP_MODE: "report-only",
     // The same fake pixel id as CI: the consent banner exists, so stacking with it is tested.
     // Tests abort every Meta host; nothing is sent.
     NEXT_PUBLIC_META_PIXEL_ID: "1234567890123456",

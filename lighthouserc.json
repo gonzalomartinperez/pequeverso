@@ -1,8 +1,8 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "node tools/serve-static.ts",
-      "startServerReadyPattern": "serve-static: http",
+      "startServerCommand": "SERVE_OMIT_HEADERS=content-security-policy node tools/serve-site.ts",
+      "startServerReadyPattern": "serve-site: http",
       "startServerReadyTimeout": 30000,
       "url": [
         "http://localhost:3000/",

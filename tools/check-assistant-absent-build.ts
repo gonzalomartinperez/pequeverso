@@ -1,4 +1,4 @@
-// Regression guard: builds the export with NEXT_PUBLIC_ASSISTANT_ENABLED ABSENT from a minimal
+// Regression guard: builds the standalone site with NEXT_PUBLIC_ASSISTANT_ENABLED ABSENT from a minimal
 // environment (no shell variables, no .env files) and requires an output without any assistant code.
 // The build's own last step (check-assistant-disabled) must pass; this re-runs it strictly.
 import { execFileSync } from "node:child_process";
@@ -10,7 +10,6 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 isolatedBuild(
   root,
   {
-    NEXT_OUTPUT: "export",
     NEXT_PUBLIC_SITE_URL: "https://pequeverso.com",
     NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO:
       "https://pay.hotmart.com/TEST0000000?checkoutMode=10",

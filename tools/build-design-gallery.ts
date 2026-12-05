@@ -1,7 +1,7 @@
-// Builds the static export WITH the state gallery (`/_design`) for local/CI verification. Like
+// Builds the standalone site WITH the state gallery (`/_design`) for local/CI verification. Like
 // tools/build-assistant-fixture.ts it builds in a temporary copy (./out and ./.next stay
 // untouched) and writes ./out-design-gallery/ with an UNPUBLISHABLE.txt marker. Serve it with
-// `SERVE_DIR=out-design-gallery node tools/serve-static.ts`. Never deploy this directory
+// `SITE_DIR=out-design-gallery node tools/serve-site.ts`. Never deploy this directory
 // (tools/check-design-gallery-disabled.ts rejects it).
 import { cpSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -14,7 +14,6 @@ const target = join(root, "out-design-gallery");
 isolatedBuild(
   root,
   {
-    NEXT_OUTPUT: "export",
     NEXT_PUBLIC_SITE_URL: "https://pequeverso.com",
     NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO:
       "https://pay.hotmart.com/TEST0000000?checkoutMode=10",

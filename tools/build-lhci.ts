@@ -1,7 +1,7 @@
-// Builds the production-config export for the Lighthouse lane (M2-1): the fake CI pixel id is
+// Builds the production-config standalone site for the Lighthouse lane (M2-1): the fake CI pixel id is
 // compiled in so Meta's script loads as in production. Like tools/build-design-gallery.ts it builds
-// in a temporary copy (./out and ./.next stay untouched) and writes ./out-lhci/ (gitignored) with
-// an UNPUBLISHABLE.txt marker. Serve it with `SERVE_DIR=out-lhci node tools/serve-static.ts`.
+// in a temporary copy (./site and ./.next stay untouched) and writes ./out-lhci/ (gitignored) with
+// an UNPUBLISHABLE.txt marker. Serve it with `SITE_DIR=out-lhci node tools/serve-site.ts`.
 // Never deploy this directory.
 import { cpSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -14,7 +14,6 @@ const target = join(root, "out-lhci");
 isolatedBuild(
   root,
   {
-    NEXT_OUTPUT: "export",
     NEXT_PUBLIC_SITE_URL: "https://pequeverso.com",
     NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO:
       "https://pay.hotmart.com/TEST0000000?checkoutMode=10",

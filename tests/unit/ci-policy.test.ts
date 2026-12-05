@@ -297,8 +297,8 @@ test("workflow transfer and aggregate wiring never uploads enabled exports or we
   const ci = readFileSync(".github/workflows/ci.yml", "utf8");
   const nightly = readFileSync(".github/workflows/nightly.yml", "utf8");
   for (const source of [ci, nightly]) {
-    assert.match(source, /pack-off out \.ci-off-artifact/);
-    assert.match(source, /unpack-off out \.ci-off-artifact/);
+    assert.match(source, /pack-off site \.ci-off-artifact/);
+    assert.match(source, /unpack-off site \.ci-off-artifact/);
     assert.match(source, /CI_MANIFEST_SHA256:/);
     assert.match(source, /persist-credentials: false/);
     assert.doesNotMatch(source, /contents: write|pull-requests: write|tar -xf/);
@@ -411,7 +411,7 @@ test("analyzer rebuild has fresh metadata, its own OFF verification and manifest
     "node tools/build-info.ts",
     "npm run analyze",
     "npm run check:assistant-disabled",
-    "node tools/ci/artifacts.ts pack-off out .ci-analyzer-artifact",
+    "node tools/ci/artifacts.ts pack-off site .ci-analyzer-artifact",
   ];
   let previous = -1;
   for (const command of commands) {
@@ -426,7 +426,7 @@ test("analyzer rebuild has fresh metadata, its own OFF verification and manifest
   assert.match(upload, /^\s+\.ci-analyzer-artifact\/manifest\.json$/m);
   assert.doesNotMatch(
     upload,
-    /^\s+(?:out\/?|\.ci-analyzer-artifact\/?|\.ci-analyzer-artifact\/payload\/?)$/m,
+    /^\s+(?:site\/?|\.ci-analyzer-artifact\/?|\.ci-analyzer-artifact\/payload\/?)$/m,
   );
 });
 
