@@ -318,7 +318,11 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
         } | null;
         const code = json?.error?.code;
         const trace = json?.error?.fbtrace_id;
-        detail = `${code !== undefined ? ` code=${code}` : ""}${trace ? ` fbtrace=${trace}` : ""}`;
+        // Upstream text is untrusted: log a code only if it is an integer and a trace id only if
+        // it looks like one, so nothing free-form (or personal) can reach the log.
+        const safeCode = typeof code === "number" && Number.isInteger(code) ? code : undefined;
+        const safeTrace = typeof trace === "string" && /^[\w-]{1,40}$/.test(trace) ? trace : "";
+        detail = `${safeCode !== undefined ? ` code=${safeCode}` : ""}${safeTrace ? ` fbtrace=${safeTrace}` : ""}`;
       } catch {
         detail = "";
       }
@@ -374,6 +378,37 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
   }
 
   return { enabled, process, pending };
+}
+
+/**
+ * Reads a Fetch `Request` body while counting bytes: past `limit` the stream is cancelled and the
+ * result is `size`, so a chunked body without `Content-Length` cannot buffer more than `limit`
+ * (plus the chunk that crossed it). A stream error is `body`.
+ */
+export async function readBodyCapped(
+  body: ReadableStream<Uint8Array> | null,
+  limit: number,
+): Promise<{ ok: true; text: string } | { ok: false; reason: "size" | "body" }> {
+  if (body === null) return { ok: true, text: "" };
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, reason: "size" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, reason: "body" };
+  }
+  // TextDecoder strips a leading BOM, as `request.text()` did.
+  return { ok: true, text: new TextDecoder().decode(Buffer.concat(chunks)) };
 }
 
 function readBody(req: IncomingMessage, limit: number): Promise<string> {

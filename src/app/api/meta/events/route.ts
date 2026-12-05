@@ -4,6 +4,7 @@ import {
   type MetaCapiRelay,
   metaCapiOptionsFromEnv,
   pickClientIp,
+  readBodyCapped,
 } from "../../../../features/tracking/adapters/server/meta-capi.ts";
 
 /**
@@ -62,15 +63,18 @@ export async function POST(request: Request): Promise<Response> {
       { status: 413, headers: { ...NO_STORE, [REQUEST_ID_HEADER]: requestId } },
     );
   }
-  let bodyText: string;
-  try {
-    bodyText = await request.text();
-  } catch {
+  // The declared length is only a hint (chunked bodies have none): the bytes are counted as read.
+  const body = await readBodyCapped(request.body, MAX_BODY_BYTES);
+  if (!body.ok) {
     return Response.json(
-      { error: "body" },
-      { status: 400, headers: { ...NO_STORE, [REQUEST_ID_HEADER]: requestId } },
+      { error: body.reason },
+      {
+        status: body.reason === "size" ? 413 : 400,
+        headers: { ...NO_STORE, [REQUEST_ID_HEADER]: requestId },
+      },
     );
   }
+  const bodyText = body.text;
   return toResponse(active.process({ ...base, bodyText }), requestId);
 }
 

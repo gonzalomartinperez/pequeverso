@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   createMetaCapiRelay,
+  MAX_BODY_BYTES,
+  readBodyCapped,
   type UpstreamResult,
 } from "../../src/features/tracking/adapters/server/meta-capi.ts";
 
@@ -152,4 +154,105 @@ test("the failure log carries the opaque request id and no personal data or cred
       `log leaked ${forbidden}`,
     );
   }
+});
+
+/** A chunked body: a stream of `chunks` with no declared length, recording pulls and cancellation. */
+function chunkedBody(chunks: Uint8Array[]) {
+  const state = { pulled: 0, cancelled: false };
+  const stream = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      const chunk = chunks[state.pulled];
+      state.pulled += 1;
+      if (chunk) controller.enqueue(chunk);
+      else controller.close();
+    },
+    cancel() {
+      state.cancelled = true;
+    },
+  });
+  return { stream, state };
+}
+
+test("a chunked body over the cap is refused while reading and the stream is cancelled", async () => {
+  const chunk = new Uint8Array(4 * 1024).fill(97);
+  // Unbounded source: 100 chunks of 4 KiB with no Content-Length anywhere.
+  const { stream, state } = chunkedBody(Array.from({ length: 100 }, () => chunk));
+  const outcome = await readBodyCapped(stream, MAX_BODY_BYTES);
+  assert.deepEqual(outcome, { ok: false, reason: "size" });
+  assert.equal(state.cancelled, true);
+  assert.ok(state.pulled <= 6, `read ${state.pulled} chunks past a 16 KiB cap`);
+});
+
+test("a chunked body at exactly the cap is accepted and one byte more is not", async () => {
+  const at = chunkedBody([new Uint8Array(MAX_BODY_BYTES - 1).fill(97), new Uint8Array(1).fill(98)]);
+  const accepted = await readBodyCapped(at.stream, MAX_BODY_BYTES);
+  assert.equal(accepted.ok && accepted.text.length, MAX_BODY_BYTES);
+  const over = chunkedBody([new Uint8Array(MAX_BODY_BYTES).fill(97), new Uint8Array(1).fill(98)]);
+  assert.deepEqual(await readBodyCapped(over.stream, MAX_BODY_BYTES), {
+    ok: false,
+    reason: "size",
+  });
+});
+
+test("the cap counts bytes, not characters, and multi-byte text split across chunks decodes", async () => {
+  const bytes = new TextEncoder().encode(JSON.stringify({ n: "ñandú" }));
+  const split = chunkedBody([bytes.slice(0, 9), bytes.slice(9)]);
+  const outcome = await readBodyCapped(split.stream, MAX_BODY_BYTES);
+  assert.deepEqual(outcome, { ok: true, text: '{"n":"ñandú"}' });
+  const wide = chunkedBody([new TextEncoder().encode("ñ".repeat(MAX_BODY_BYTES / 2 + 1))]);
+  assert.deepEqual(await readBodyCapped(wide.stream, MAX_BODY_BYTES), {
+    ok: false,
+    reason: "size",
+  });
+});
+
+test("a missing body is empty and a failing stream is a body error", async () => {
+  assert.deepEqual(await readBodyCapped(null, MAX_BODY_BYTES), { ok: true, text: "" });
+  const broken = new ReadableStream<Uint8Array>({
+    pull(controller) {
+      controller.error(new Error("boom"));
+    },
+  });
+  assert.deepEqual(await readBodyCapped(broken, MAX_BODY_BYTES), { ok: false, reason: "body" });
+});
+
+test("a Request without Content-Length is bounded through the same reader", async () => {
+  const request = new Request("https://example.invalid/api/meta/events/", {
+    method: "POST",
+    body: new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(8 * 1024).fill(97));
+      },
+    }),
+    duplex: "half",
+  } as RequestInit);
+  assert.equal(request.headers.get("content-length"), null);
+  assert.deepEqual(await readBodyCapped(request.body, MAX_BODY_BYTES), {
+    ok: false,
+    reason: "size",
+  });
+});
+
+test("free-form upstream error fields never reach the log", async () => {
+  const logs: string[] = [];
+  const relay = createMetaCapiRelay({
+    pixelId: "1234567890123456",
+    accessToken: "synthetic-unit-test-token",
+    siteUrl: "https://example.invalid/",
+    now: () => now,
+    fetchImpl: async () =>
+      new Response(
+        JSON.stringify({ error: { code: "parent@example.invalid", fbtrace_id: "a b\nc@d" } }),
+        { status: 400 },
+      ),
+    log: (line) => logs.push(line),
+  });
+  relay.process({
+    method: "POST",
+    bodyText,
+    contentType: "application/json",
+    cookie: "pv_consent=a1m1.v3",
+  });
+  await Promise.all(relay.pending);
+  assert.deepEqual(logs, ["meta-capi: upstream 4xx 400"]);
 });
