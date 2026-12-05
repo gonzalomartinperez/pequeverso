@@ -27,6 +27,7 @@ const git = (...args: string[]): string =>
 const required = [
   "a11y",
   "bundle",
+  "ci-duration",
   "complexity",
   "coverage",
   "design-lint",
@@ -42,7 +43,7 @@ test("every committed ratchet file is valid and the M1-9 baselines exist", () =>
   for (const metric of required)
     assert.ok(metrics.includes(metric), `missing ratchets/${metric}.json`);
   const coverage = loadRatchets(ratchetsDir).find((ratchet) => ratchet.metric === "coverage");
-  assert.equal(coverage?.values.find((item) => item.key === "branches")?.value, 88.11);
+  assert.equal(coverage?.values.find((item) => item.key === "branches")?.value, 90.35);
 });
 
 /** The develop tip to compare with; CI checkouts are shallow, so fetch it there (public repo). */
