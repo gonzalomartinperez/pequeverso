@@ -17,7 +17,25 @@ export type WireEvent =
   | { type: "message.completed"; runId: string; sequence: number; message: Message }
   | { type: "run.completed"; runId: string; sequence: number }
   | { type: "run.failed"; runId: string; sequence: number; code: ErrorCode; retryable: boolean }
-  | { type: "run.cancelled"; runId: string; sequence: number };
+  | { type: "run.cancelled"; runId: string; sequence: number }
+  | {
+      type: "run.progress";
+      runId: string;
+      sequence: number;
+      phase: ProgressPhase;
+      sourcesFound?: number;
+    };
+
+/** Phases of the opt-in `run.progress` event (contract 1.7, `contracts/run-progress.schema.json`). */
+export const PROGRESS_PHASES = [
+  "understanding",
+  "retrieving",
+  "checking_web",
+  "reading",
+  "writing",
+  "verifying",
+] as const;
+export type ProgressPhase = (typeof PROGRESS_PHASES)[number];
 
 const TERMINAL = new Set<WireEvent["type"]>(["run.completed", "run.failed", "run.cancelled"]);
 const MAX_FRAME = 64_000;
@@ -85,6 +103,17 @@ export function validateEvent(value: unknown, frameType: string): WireEvent {
     case "message.completed":
       if (!hasKeys(value, [...BASE, "message"])) return fail("invalid message.completed");
       return { type, ...base, message: parseMessage(value.message) };
+    case "run.progress": {
+      const phase = PROGRESS_PHASES.find((known) => known === value.phase);
+      const found = value.sources_found;
+      if (
+        !phase ||
+        (found !== undefined &&
+          !(typeof found === "number" && Number.isSafeInteger(found) && found >= 0))
+      )
+        return fail("invalid run.progress");
+      return { type, ...base, phase, ...(found === undefined ? {} : { sourcesFound: found }) };
+    }
     case "run.completed":
     case "run.cancelled":
       if (!hasKeys(value, BASE)) return fail(`invalid ${type}`);
