@@ -23,7 +23,7 @@ may only fall. `measuredAt`, `commit` and `source` say where the baseline comes 
 
 ## Scorecard run (M2-9)
 
-`npm run scorecard -- --inputs <dir> --out scorecard.json [--need coverage,bundle]`
+`npm run scorecard -- --inputs <dir> --out scorecard.json [--need coverage,bundle,repo-size]`
 (`tools/scorecard/run.ts`) measures what the inputs contain, maps each measurement onto the ratchet
 `key`, and exits 1 when a floor is undercut or a ceiling exceeded. Measurements are compared raw (not
 rounded; the baselines are rounded values, so a run within rounding of a baseline can read as a
@@ -36,15 +36,15 @@ metrics fail the run. `scorecard.json` lists per metric the baseline, the measur
 and per axis (D*, P*, C*) which metrics feed it (an axis with an absent or empty input group is
 `missing`); judgement axes are `evaluator` and are not computed.
 
-The nightly `scorecard` job produces coverage, bundle and repo size itself and requires coverage and
-bundle. It leaves Lighthouse `missing` on purpose: the `lighthouse` baselines are the live site,
-while the nightly lab run is the local export, so they are not comparable (the M2-1 production-config
-lane adds its own keys). Regressions are reported, not hidden, and the baselines are not loosened. State when this was
-written (2026-12-05): `repo-size` was exceeded on the nightly and was brought back under its
-ceiling in M6-1 (#262, ceiling 45125000 bytes). `coverage` still holds the 2026-11-09 floors
-(lines 96.19, branches 88.11, functions 92.78, `measuredAt` 2026-11-09); they are tightened by
-raising the values to a fresh measurement. The `bundle` ceilings are blocked on an
-owner decision recorded in `docs/master-plan/progress.md`.
+The nightly `scorecard` job produces coverage, bundle and repo size itself and requires all three; it is a
+prerequisite of `Nightly required checks` (`tools/ci/acceptance.ts`), so a regression or an incomplete
+required input turns the nightly red. It binds only what the nightly collects: `lighthouse` (live-site
+baselines against the local lab export, not comparable), `a11y`, `complexity`, `design-lint`,
+`interaction`, `lighthouse-lab`, `mutation` and `diff-coverage` stay `missing` by design because the
+nightly has no receipt for them (they run in PR CI or the weekly run, each with its own gate).
+Regressions are reported, not hidden, and the baselines are not loosened. State when this was written
+(2026-12-05): `repo-size` was brought back under its ceiling in M6-1 (#262, ceiling 45125000 bytes);
+the `bundle` ceilings are blocked on an owner decision recorded in `docs/master-plan/progress.md`.
 
 `lighthouse-lab` starts from the medians of CI run 43592256267 (first-party `js-kb` gated, `third-party-js-kb`
 reported at WARN only, revisit in M3-3). To tighten it later, download the `lighthouse` artifact and run

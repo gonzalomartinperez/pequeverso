@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -13,6 +19,7 @@ import {
   parseLcov,
   regressions,
   repoSizeMeasurements,
+  unmetRequirements,
 } from "../../tools/scorecard/scorecard.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -37,7 +44,9 @@ const ratchets = [
     { key: "/ js", value: 160, unit: "KB gzip", direction: "max" },
     { key: "/ html", value: 50, unit: "KB gzip", direction: "max" },
   ]),
-  ratchet("lighthouse", [{ key: "/ performance", value: 55, unit: "score", direction: "min" }]),
+  ratchet("lighthouse", [
+    { key: "/ performance", value: 55, unit: "score", direction: "min" },
+  ]),
 ];
 const measure = (name: string) => ({
   coverage: parseLcov(fixture(name, "coverage/lcov.info")),
@@ -93,7 +102,8 @@ test("axes list their inputs; judgement axes are marked evaluator and not comput
   assert.equal(card.axes.D1?.status, "unmeasured");
 });
 
-const lcovAtFloor = "SF:a.ts\nFNF:1\nFNH:1\nLF:100\nLH:95\nBRF:100\nBRH:88\nend_of_record\n";
+const lcovAtFloor =
+  "SF:a.ts\nFNF:1\nFNH:1\nLF:100\nLH:95\nBRF:100\nBRH:88\nend_of_record\n";
 const bundleAtCeiling = JSON.stringify([
   { route: "/", metric: "js", kb: 160 },
   { route: "/", metric: "html", kb: 50 },
@@ -102,13 +112,18 @@ const bundleAtCeiling = JSON.stringify([
 /** Writes an inputs directory (.lighthouseci/ is gitignored, so it is written here) and runs the CLI. */
 function cli(
   dir: string,
-  inputs: { lcov?: string; bundle?: string; lighthouse?: Record<string, unknown>[] },
+  inputs: {
+    lcov?: string;
+    bundle?: string;
+    lighthouse?: Record<string, unknown>[];
+  },
   extra: string[] = [],
 ) {
   mkdirSync(path.join(dir, "coverage"), { recursive: true });
   if (inputs.lcov !== undefined)
     writeFileSync(path.join(dir, "coverage", "lcov.info"), inputs.lcov);
-  if (inputs.bundle !== undefined) writeFileSync(path.join(dir, "bundle.json"), inputs.bundle);
+  if (inputs.bundle !== undefined)
+    writeFileSync(path.join(dir, "bundle.json"), inputs.bundle);
   if (inputs.lighthouse) {
     const lighthouse = path.join(dir, ".lighthouseci");
     mkdirSync(lighthouse);
@@ -119,7 +134,10 @@ function cli(
     }));
     writeFileSync(path.join(lighthouse, "manifest.json"), JSON.stringify(runs));
     for (const [index, lhr] of inputs.lighthouse.entries())
-      writeFileSync(path.join(lighthouse, `lhr-${index}.json`), JSON.stringify(lhr));
+      writeFileSync(
+        path.join(lighthouse, `lhr-${index}.json`),
+        JSON.stringify(lhr),
+      );
   }
   const out = path.join(dir, "scorecard.json");
   const result = spawnSync(
@@ -198,7 +216,11 @@ test("measurements equal to the floor and the ceiling pass, raw and unrounded", 
       lcov: lcovAtFloor,
       bundle: JSON.stringify([{ route: "/", metric: "js", kb: 160.04 }]),
     });
-    assert.equal(raw.status, 1, "160.04 must not be rounded down to the 160 ceiling");
+    assert.equal(
+      raw.status,
+      1,
+      "160.04 must not be rounded down to the 160 ceiling",
+    );
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -208,7 +230,11 @@ test("--need fails on empty, absent and malformed collector output, with a reaso
   const dir = mkdtempSync(path.join(tmpdir(), "scorecard-"));
   const need = ["--need", "coverage,bundle"];
   try {
-    const empty = cli(path.join(dir, "empty"), { lcov: "", bundle: "[]" }, need);
+    const empty = cli(
+      path.join(dir, "empty"),
+      { lcov: "", bundle: "[]" },
+      need,
+    );
     assert.equal(empty.status, 1);
     assert.match(empty.stdout, /REQUIRED input incomplete: coverage/);
     const absent = cli(path.join(dir, "absent"), {}, need);
@@ -216,11 +242,19 @@ test("--need fails on empty, absent and malformed collector output, with a reaso
     assert.equal(absent.card.inputProblems.bundle, "input not found");
     const bad = path.join(dir, "bad");
     const optional = cli(bad, { lcov: lcovAtFloor, bundle: "{not json" });
-    assert.equal(optional.status, 0, "a malformed input is missing, not a crash, unless required");
+    assert.equal(
+      optional.status,
+      0,
+      "a malformed input is missing, not a crash, unless required",
+    );
     assert.match(optional.card.inputProblems.bundle, /^malformed input/);
     assert.equal(optional.card.metrics.bundle[0].status, "missing");
     assert.equal(
-      cli(path.join(dir, "bad2"), { lcov: lcovAtFloor, bundle: "{not json" }, need).status,
+      cli(
+        path.join(dir, "bad2"),
+        { lcov: lcovAtFloor, bundle: "{not json" },
+        need,
+      ).status,
       1,
     );
   } finally {
@@ -239,8 +273,14 @@ test("an axis whose input group is absent or empty is missing, never pass", () =
   } as const;
   const axes = axisReports({ bundle: [passing] });
   assert.equal(axes.D6?.status, "missing");
-  assert.equal(axisReports({ bundle: [passing], lighthouse: [] }).D6?.status, "missing");
-  assert.equal(axisReports({ bundle: [passing], lighthouse: [passing] }).D6?.status, "pass");
+  assert.equal(
+    axisReports({ bundle: [passing], lighthouse: [] }).D6?.status,
+    "missing",
+  );
+  assert.equal(
+    axisReports({ bundle: [passing], lighthouse: [passing] }).D6?.status,
+    "pass",
+  );
 });
 
 test("lighthouse takes the median per URL and metric and ignores non-numbers", () => {
@@ -255,7 +295,11 @@ test("lighthouse takes the median per URL and metric and ignores non-numbers", (
 });
 
 test("the committed ratchets load and every one is compared", () => {
-  const card = buildScorecard(loadRatchets(path.join(root, "ratchets")), {}, meta);
+  const card = buildScorecard(
+    loadRatchets(path.join(root, "ratchets")),
+    {},
+    meta,
+  );
   assert.deepEqual(Object.keys(card.metrics).sort(), [
     "a11y",
     "bundle",
@@ -270,4 +314,27 @@ test("the committed ratchets load and every one is compared", () => {
     "repo-size",
   ]);
   assert.equal(card.summary.fail, 0);
+});
+
+test("the nightly aggregate requires the scorecard job and the collected inputs", () => {
+  const nightly = readFileSync(
+    path.join(root, ".github/workflows/nightly.yml"),
+    "utf8",
+  );
+  const checks = nightly.slice(
+    nightly.indexOf("\n  checks:\n"),
+    nightly.indexOf("\n  scorecard:\n"),
+  );
+  assert.match(checks, /^ {6}- scorecard$/m);
+  assert.match(nightly, /--need coverage,bundle,repo-size/);
+  assert.doesNotMatch(nightly, /Expected on the first nightlies/);
+});
+
+test("a missing repo-size input is required too, not silently passed", () => {
+  const card = buildScorecard(
+    loadRatchets(path.join(root, "ratchets")),
+    {},
+    meta,
+  );
+  assert.deepEqual(unmetRequirements(card, ["repo-size"]), ["repo-size"]);
 });

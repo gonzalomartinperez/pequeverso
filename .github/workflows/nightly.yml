@@ -366,6 +366,7 @@ jobs:
       - links
       - bundle
       - lighthouse-live
+      - scorecard
     if: always()
     steps:
       - name: Checkout
@@ -427,20 +428,19 @@ jobs:
         run: node tools/check-bundle-budget.ts --json scorecard-inputs/bundle.json
         env:
           SITE_DIR: site
-      - name: Explain the expected regressions
+      - name: Explain the scorecard inputs
         if: always()
         run: |-
           {
-            echo "Expected on the first nightlies, until fixed (the ratchets are not loosened):"
-            echo "- repo-size: ratchets/repo-size.json is exceeded; M2-5 shrinks the visual baselines."
-            echo "- coverage: develop is below ratchets/coverage.json (lines about 96.05 vs 96.19, branches about 87.46 vs 88.11); M2-5 owns the coverage gate."
-            echo "Lighthouse, a11y and complexity are reported as missing: their baselines are live-site or other lanes (ratchets/README.md)."
+            echo "Collected here: coverage (lcov), bundle (production build) and repo-size (git ls-files); all three are required."
+            echo "Not collected here, reported as missing by design (ratchets/README.md): lighthouse (live-site baselines), a11y, complexity, design-lint, interaction, lighthouse-lab, mutation and diff-coverage."
+            echo "A bundle or repo-size regression keeps this job red until it is fixed or the owner re-baselines it; the ratchets are never loosened here."
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Scorecard (fails on a regression against ratchets/*.json)
         run: |-
           set -euo pipefail
           node tools/scorecard/run.ts --inputs scorecard-inputs --out scorecard.json \
-            --need coverage,bundle | tee -a "$GITHUB_STEP_SUMMARY"
+            --need coverage,bundle,repo-size | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload scorecard
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
