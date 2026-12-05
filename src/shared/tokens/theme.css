@@ -166,6 +166,7 @@
   --section-overlap: var(--space-8);
   --section-intrinsic: 640px; /* contain-intrinsic-size for deferred sections */
   --wave-height: clamp(2rem, 6vw, 4.5rem);
+  --sunrise-height: clamp(9rem, 26vw, 18rem); /* height of the sunrise glow at the foot of the how-it-works band */
   --badge-sm: 3rem;
   --badge-md: 3.5rem;
   --badge-lg: 4.5rem;

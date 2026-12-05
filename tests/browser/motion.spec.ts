@@ -333,3 +333,25 @@ test("videos are labelled illustrative; the carousel is labelled as the kit's re
   await expect(gallery).toHaveCount(1);
   await expect(gallery.getByText("Página real 1 de 20")).toBeVisible();
 });
+
+test("the sunrise glow is static under reduced motion and scroll-driven otherwise", async ({
+  page,
+}) => {
+  await page.goto("/grafismo-fonetico/");
+  const sunrise = page.locator("#metodo [data-slot=sunrise]");
+  await expect(sunrise).toHaveCount(1);
+  await expect(sunrise).toHaveAttribute("aria-hidden", "true");
+  const reduced = await page.evaluate(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const opacity = () => sunrise.evaluate((el) => Number(getComputedStyle(el).opacity));
+  if (reduced) {
+    expect(await opacity()).toBe(1);
+    return;
+  }
+  const driven = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
+  test.skip(!driven, "view timelines are not supported by this engine");
+  expect(await opacity()).toBeLessThan(1);
+  await sunrise.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await expect.poll(opacity).toBeGreaterThan(0.5);
+});
