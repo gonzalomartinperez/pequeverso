@@ -269,12 +269,6 @@ export function GalleryCarousel({
               </li>
             ))}
           </ul>
-          <p
-            className="pointer-events-none absolute top-5 left-5 rounded-pill bg-navy/88 px-3 py-1.5 text-tiny font-extrabold text-white tabular-nums shadow-md sm:top-6 sm:left-6 sm:text-small"
-            aria-live="polite"
-          >
-            {position(selected)}
-          </p>
           <div className="pointer-events-none absolute inset-x-4 top-1/2 flex -translate-y-1/2 justify-between sm:inset-x-6">
             <button
               type="button"
@@ -296,6 +290,13 @@ export function GalleryCarousel({
             </button>
           </div>
         </div>
+
+        <p
+          className="w-fit justify-self-center rounded-pill bg-navy px-3 py-1 text-tiny font-extrabold text-white tabular-nums"
+          aria-live="polite"
+        >
+          {position(selected)}
+        </p>
 
         {thumbs ? (
           <p className="min-h-[1.5em] text-center text-small font-bold text-ink text-balance">
