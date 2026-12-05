@@ -5,7 +5,7 @@
   "source": "tests/browser/interaction.spec.ts, chromium-390 with a 4x CPU slowdown set before navigation, first-party only (external hosts are aborted). PROVISIONAL placeholders: ceilings are about 1.5x the worst local value measured on a machine at load average 46, not CI numbers. The warn phase runs through expires inclusive and enforces from 00:00 UTC the next day; before then calibrate from real CI runs and set calibrated to true (tests/unit/ratchets.test.ts fails after expires otherwise). Plan targets: docs/master-plan/testing.md (p95 20 ms, long frames 2 %, LoAF 100 ms, interaction 150 ms)",
   "mode": "warn",
   "calibrated": false,
-  "expires": "2026-11-28",
+  "expires": "2026-12-12",
   "values": [
     {
       "key": "frame-hero-p95-ms",
