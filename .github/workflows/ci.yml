@@ -416,7 +416,7 @@ jobs:
         run: npm run build:assistant-fixture
         if: matrix.suite == 'native'
       - name: Record the native build identity without packaging its export
-        run: node tools/ci/artifacts.ts attest-native site-assistant-fixture .ci-evidence/native-build-identity.json
+        run: node tools/ci/artifacts.ts attest-native out-assistant-fixture .ci-evidence/native-build-identity.json
         if: matrix.suite == 'native'
         env:
           NEXT_PUBLIC_ASSISTANT_ENABLED: "true"

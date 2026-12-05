@@ -302,7 +302,7 @@ test("workflow transfer and aggregate wiring never uploads enabled exports or we
     assert.match(source, /CI_MANIFEST_SHA256:/);
     assert.match(source, /persist-credentials: false/);
     assert.doesNotMatch(source, /contents: write|pull-requests: write|tar -xf/);
-    assert.doesNotMatch(source, /path: site-assistant-fixture/);
+    assert.doesNotMatch(source, /path: out-assistant-fixture/);
   }
   // PR and push CI: one fail-closed gate fed by every job, and the temporary `ci` alias needs it.
   const gate = ci.slice(ci.indexOf("\n  ci-gate:"), ci.indexOf("\n  ci:\n"));
@@ -323,7 +323,7 @@ test("workflow transfer and aggregate wiring never uploads enabled exports or we
   assert.match(gate, /engineering-standards\/actions\/ci-gate@[0-9a-f]{40}/);
   assert.match(gate, /expected: \$\{\{ needs\.classify\.outputs\.jobs/);
   assert.match(ci, /\n {2}ci:\n[\s\S]*needs:\n {6}- ci-gate\n[\s\S]*test "\$GATE" = success/);
-  assert.match(ci, /attest-native site-assistant-fixture/);
+  assert.match(ci, /attest-native out-assistant-fixture/);
   assert.match(ci, /rockylinux:8@sha256:/);
   assert.match(ci, /wasm bindings loaded/);
   assert.match(nightly, /update_snapshots:[\s\S]*default: false/);
@@ -452,7 +452,7 @@ function requireDiscoveryStdoutAndHiddenEvidence(workflow: string): void {
   assert.match(upload, /^\s+\.ci-evidence\/$/m);
   assert.doesNotMatch(
     upload,
-    /^\s+(?:\.|\.assistant-api\/?|site-assistant-fixture\/?|\.env[^\s]*)$/m,
+    /^\s+(?:\.|\.assistant-api\/?|out-assistant-fixture\/?|\.env[^\s]*)$/m,
   );
 }
 
@@ -492,6 +492,6 @@ test("Nightly uploads hidden evidence only within the existing bounded report pa
   assert.match(upload, /^\s+nightly-evidence$/m);
   assert.doesNotMatch(
     upload,
-    /^\s+(?:\.|\.assistant-api\/?|site-assistant-fixture\/?|\.env[^\s]*)$/m,
+    /^\s+(?:\.|\.assistant-api\/?|out-assistant-fixture\/?|\.env[^\s]*)$/m,
   );
 });

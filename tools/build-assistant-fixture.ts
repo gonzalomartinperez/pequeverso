@@ -1,7 +1,7 @@
 // Builds the standalone site WITH the native assistant enabled, for local/CI verification against a
 // fixture-mode API only. The build runs in a temporary copy of the tracked and new files (with
 // node_modules linked), so ./site and ./.next are never touched; the result lands in
-// ./site-assistant-fixture/ with an UNPUBLISHABLE.txt marker. This artifact must never be deployed
+// ./out-assistant-fixture/ with an UNPUBLISHABLE.txt marker. This artifact must never be deployed
 // (tools/check-assistant-disabled.ts rejects it). It also creates a one-day self-signed loopback
 // certificate in the OS temp dir (`pv-assistant-tls/`) so the suite runs over HTTPS like production
 // (Secure __Host- cookie, credentialed CORS); only Playwright and the test servers use it.
@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { isolatedBuild } from "./lib/isolated-build.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const target = join(root, "site-assistant-fixture");
+const target = join(root, "out-assistant-fixture");
 const apiOrigin = process.env.ASSISTANT_TEST_API_ORIGIN || "https://127.0.0.1:8217";
 const tls = join(tmpdir(), "pv-assistant-tls");
 
@@ -53,9 +53,9 @@ isolatedBuild(
     // Tests abort every Meta host; nothing is sent.
     NEXT_PUBLIC_META_PIXEL_ID: "1234567890123456",
   },
-  (site) => {
+  (out) => {
     rmSync(target, { recursive: true, force: true });
-    cpSync(site, target, { recursive: true });
+    cpSync(out, target, { recursive: true });
     writeFileSync(
       join(target, "UNPUBLISHABLE.txt"),
       "Verification build with the shopping assistant ENABLED against a local fixture API.\n" +

@@ -94,12 +94,12 @@ test("artifact CLI binds a packed export to inputs, unpacks exact bytes and atte
     assert.equal(readFileSync(join(root, "out/index.html"), "utf8"), "<p>synthetic export</p>");
     assert.equal(readFileSync(join(root, "out/assets/app.js"), "utf8"), "// synthetic asset");
     assert.equal(readFileSync(join(root, "out/build-info.json"), "utf8"), info("disabled"));
-    mkdirSync(join(root, "site-assistant-fixture/public"), { recursive: true });
+    mkdirSync(join(root, "out-assistant-fixture/public"), { recursive: true });
     writeFileSync(
-      join(root, "site-assistant-fixture/public/build-info.json"),
+      join(root, "out-assistant-fixture/public/build-info.json"),
       siteInfo("standalone", "enabled"),
     );
-    const attested = run(["attest-native", "site-assistant-fixture", "native.json"]);
+    const attested = run(["attest-native", "out-assistant-fixture", "native.json"]);
     assert.equal(attested.status, 0, attested.stderr);
     const attestation = JSON.parse(readFileSync(join(root, "native.json"), "utf8"));
     assert.equal(attestation.variant, "native-fixture");

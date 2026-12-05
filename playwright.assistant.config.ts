@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
  * sides run over HTTPS loopback with a throwaway self-signed certificate (accepted only here), so
  * the API issues its production-shaped Secure, HttpOnly `__Host-` cookie and the browser exercises
  * credentialed CORS, CSRF and SSE across two origins exactly as in production. The storefront is
- * the unpublishable verification site in site-assistant-fixture/ (tools/build-assistant-fixture.ts).
+ * the unpublishable verification site in out-assistant-fixture/ (tools/build-assistant-fixture.ts).
  * ASSISTANT_API_DIR must be a checkout of the API at tests/assistant/api-revision (`uv sync --frozen`).
  */
 const apiDir = process.env.ASSISTANT_API_DIR ?? "";
@@ -91,7 +91,7 @@ export default defineConfig({
       ignoreHTTPSErrors: true,
       reuseExistingServer: false,
       env: {
-        SITE_DIR: "site-assistant-fixture",
+        SITE_DIR: "out-assistant-fixture",
         PORT: String(storePort),
         SERVE_TLS_CERT: `${tls}/cert.pem`,
         SERVE_TLS_KEY: `${tls}/key.pem`,

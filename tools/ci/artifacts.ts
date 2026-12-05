@@ -426,7 +426,7 @@ function unpackOff(directory: string, artifact: string, binding: Binding): void 
   }
 }
 function attestNative(directory: string, artifact: string, binding: Binding): void {
-  if (directory !== "site-assistant-fixture") throw new Error("Unexpected native fixture root");
+  if (directory !== "out-assistant-fixture") throw new Error("Unexpected native fixture root");
   const build_id = buildIdentity(
     readRegular(join(directory, "public/build-info.json"), 8192),
     binding,

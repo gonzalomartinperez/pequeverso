@@ -14,8 +14,8 @@ isolatedBuild(
     NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO:
       "https://pay.hotmart.com/TEST0000000?checkoutMode=10",
   },
-  (site) => {
-    execFileSync("node", [resolve(root, "tools/check-assistant-disabled.ts"), site], {
+  (out) => {
+    execFileSync("node", [resolve(root, "tools/check-assistant-disabled.ts"), out], {
       stdio: "inherit",
     });
   },
