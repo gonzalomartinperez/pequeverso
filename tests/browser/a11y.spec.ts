@@ -15,9 +15,11 @@ async function stubHotmart(page: Page) {
 }
 
 /**
- * Third-party exclusion (issue #183, expires 2026-12-31): links INSIDE Hotmart's iframe
- * document (`a` below the iframe) are not ours to name. The iframe itself is analysed, so its
- * title (set by HotmartWidgetSlot) is still enforced. Remove when Hotmart names its links.
+ * Third-party exclusion (issue #183, expires 2027-03-31): links INSIDE Hotmart's iframe
+ * document (`a` below the iframe) are not ours to name. Renewed on 2026-12-05 from 2026-12-31:
+ * the vendor has not changed its markup, #183 stays open and the owner has not yet contacted
+ * Hotmart. The iframe itself is analysed, so its title (set by HotmartWidgetSlot) is still
+ * enforced. Remove when Hotmart names its links.
  */
 const HOTMART_FRAME_LINKS = ["#hotmart-sales-funnel iframe", "a"];
 
@@ -92,8 +94,8 @@ test("the failed widget state passes axe and links to support", async ({ page })
 
 test("the Hotmart link exclusion is current and the stub still exercises it", async ({ page }) => {
   expect(
-    new Date() <= new Date("2026-12-31T23:59:59Z"),
-    "The Hotmart iframe-link axe exclusion expired on 2026-12-31: remove it or renew it (#183).",
+    new Date() <= new Date("2027-03-31T23:59:59Z"),
+    "The Hotmart iframe-link axe exclusion expired on 2027-03-31: remove it or renew it (#183).",
   ).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await stubHotmart(page);
