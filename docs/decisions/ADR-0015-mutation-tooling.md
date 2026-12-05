@@ -26,7 +26,7 @@ tests to Vitest.
    Tests are the unit suites that cover them, with fast-check at `FC_NUM_RUNS=25`, seed 20261114.
    The consent domain and SEO view modules named in the plan do not exist yet and join when they land.
 5. Thresholds: high 80, low 65, break 60 for the weekly full run, which targets 75-80. Baselines are
-   in `ratchets/mutation.json`: the global `score` (68.58) and a per-file floor in `files`; both may
+   in `ratchets/mutation.json`: the global `score` (68.58 at the spike, 89.79 after M6-2) and a per-file floor in `files`; both may
    only rise.
 6. CI. PR: job `mutation` in `ci.yml`, selected by the `mutation` profile of `.github/ci-profile.json`
    (scoped modules or the mutation tooling changed), 5 minute job timeout and 4 minute Stryker step.
@@ -62,3 +62,16 @@ constants only). The first jobs to raise the score are the product schema and as
   them; mutation runs are the slowest unit-level job and use two workers.
 - Risk: the 5 minute PR and 30 minute weekly budgets are unverified on CI hardware. If exceeded,
   lower `concurrency`-bound work by narrowing `mutate`, or move the scoped tests to Vitest.
+
+M6-2 (2026-12-05): tests only, no scope change. Full run 89.79 (1342 killed, 13 timed out, 146 survived,
+8 without coverage; 123 runtime errors excluded), up from 73.76 on the current develop. New suites:
+`products-schema` (field-level and registry rules of `config/products/schema.ts`, 27.4 to 91.7),
+`assistant/assistant-controller` (`assistant.ts` 60.3 to 88.4), `assistant/conversation-reducer`
+(`conversation.ts` 76.7 to 98.2), `edge-rules-logic` (66.9 to 98.7 with the survivors of the prior run)
+and `assistant/models-and-ports` (`ERROR_CODES` against the contract examples, `AssistantError`; both
+files 100). `ports.ts` and `models.ts` stay in `mutate`: they hold real runtime code (a class and the
+error-code table), so they are not type-only. No Stryker disable comment was added. Remaining
+survivors are mainly `rich-text.ts`, `links.ts`, `browser-storage.ts` and `policy.ts`, each at or above
+70 and ratcheted at their measured floors. Break 60 is enforced: `stryker.config.json` `thresholds.break`
+for the weekly `npm run test:mutation` (plus `mutation-gate.ts --global`), and the PR gate fails a
+changed scoped file below its floor, or below 60 when it has none.
