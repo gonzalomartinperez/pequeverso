@@ -87,6 +87,15 @@
       }
     }
 
+    /* The sunrise glow fades in as the band's foot enters the viewport (static final state otherwise). */
+    @supports (animation-timeline: view()) {
+      .pv-sunrise {
+        animation: pv-sunrise linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 60%;
+      }
+    }
+
     /* Sticky stack: each card sticks under the header and recedes on the next card's timeline. */
     @supports (animation-timeline: view()) and (timeline-scope: --a) {
       .pv-stack {
@@ -436,6 +445,16 @@
     opacity: 1;
     filter: none;
     transform: none;
+  }
+}
+
+@keyframes pv-sunrise {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }
 

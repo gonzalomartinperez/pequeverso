@@ -27,6 +27,7 @@ import { Icon, type IconName } from "@/shared/editorial/icon.tsx";
 import { Section } from "@/shared/editorial/section.tsx";
 import { SectionHeading } from "@/shared/editorial/section-heading.tsx";
 import { Topbar } from "@/shared/editorial/topbar.tsx";
+import { Sunrise } from "@/shared/identity/sunrise.tsx";
 import { Universe } from "@/shared/identity/universe.tsx";
 import { getImage, getVideo } from "@/shared/media/media.ts";
 import { MediaImage } from "@/shared/media/media-image.tsx";
@@ -568,6 +569,7 @@ export function CoreLanding({ product }: Props) {
         container={false}
         className="cq pb-[calc(var(--section-pad)+clamp(2.5rem,7vw,6.5rem))]"
       >
+        <Sunrise />
         <div className="page-container relative grid gap-12">
           <SectionHeading
             id="metodo-title"

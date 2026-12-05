@@ -618,6 +618,10 @@
     "wave-height": {
       "$value": "clamp(2rem, 6vw, 4.5rem)"
     },
+    "sunrise-height": {
+      "$value": "clamp(9rem, 26vw, 18rem)",
+      "$description": "height of the sunrise glow at the foot of the how-it-works band"
+    },
     "badge-sm": {
       "$value": "3rem"
     },
