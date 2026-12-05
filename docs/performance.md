@@ -79,7 +79,7 @@ default instances (Fraunces wght 900, Nunito Sans wght 200), not at the weights 
 The fonts therefore moved to `public/fonts/` (content-hashed names, immutable cache rule
 `immutable-fonts`) and are declared by hand:
 
-- `@font-face` in `src/styles/tokens.css` with `font-display: swap` and the latin `unicode-range`;
+- `@font-face` in `src/app/globals.css` with `font-display: swap` and the latin `unicode-range`;
   `--font-fraunces` / `--font-nunito` are set on `:root` so `--font-display` / `--font-body` work
   unchanged.
 - `ReactDOM.preload(url, { as: "font", type: "font/woff2", crossOrigin: "anonymous" })` in
