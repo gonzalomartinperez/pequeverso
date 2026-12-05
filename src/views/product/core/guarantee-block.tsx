@@ -30,7 +30,10 @@ export function GuaranteeBlock({
   href,
 }: Props) {
   return (
-    <Card pad="lg" className="mx-auto max-w-[70ch] justify-items-start border-l-4 border-l-teal">
+    <Card
+      pad="lg"
+      className="mx-auto max-w-[70ch] justify-items-start border-2 border-teal/30 border-l-8 border-l-teal"
+    >
       <Eyebrow>{kicker}</Eyebrow>
       <div className="flex items-start gap-4">
         <span
@@ -40,7 +43,7 @@ export function GuaranteeBlock({
           <Icon name="refresh" size={24} strokeWidth={2.2} />
         </span>
         <div className="grid gap-3">
-          <h2 id={titleId} className="text-h3">
+          <h2 id={titleId} className="text-h2">
             {title}
           </h2>
           <p>

@@ -164,7 +164,7 @@ test("the guarantee block sits right before the offer and links to the refund pa
   await expect(block.getByRole("heading", { level: 2 })).toContainText(`${guaranteeDays} días`);
   await expect(block.getByRole("link", { name: /Compras y reembolsos/ })).toHaveAttribute(
     "href",
-    "/compras-y-reembolsos/",
+    "/compras-y-reembolsos/#garantia-y-ley",
   );
   await expect(block.getByRole("link", { name: site.supportEmail })).toHaveAttribute(
     "href",
@@ -174,5 +174,7 @@ test("the guarantee block sits right before the offer and links to the refund pa
     const ids = ["#problema-title", "#audience-title", "#garantia-title", "#oferta-title"];
     return ids.map((id) => document.querySelector(id)?.getBoundingClientRect().top ?? -1);
   });
+  expect(order.every((top) => top >= 0)).toBe(true);
   expect([...order].sort((a, b) => a - b)).toEqual(order);
+  await expect(page.locator("#garantia + #oferta")).toHaveCount(1);
 });

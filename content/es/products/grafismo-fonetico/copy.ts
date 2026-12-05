@@ -281,7 +281,7 @@ export const grafismoCopy = {
   guaranteeBlock: {
     kicker: "Garantía",
     title: `Tienes ${guaranteeDays} días para pedir el reembolso`,
-    text: "Lo pides desde Hotmart dentro de ese plazo, contado desde la compra. Si estás en un país con un plazo legal de arrepentimiento más largo, escríbenos y lo gestionamos por correo.",
+    text: "Lo pides desde Hotmart dentro de ese plazo, contado desde la compra. Si estás en un país con un plazo legal de arrepentimiento más largo, lo gestionamos por correo.",
     emailLead: "Escríbenos a",
     linkLabel: "Más detalles en «Compras y reembolsos»",
   },

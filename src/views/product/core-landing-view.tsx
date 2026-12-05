@@ -716,7 +716,12 @@ export function CoreLanding({ product }: Props) {
       ) : null}
 
       {copy.guaranteeBlock ? (
-        <Section tone="aurora-cream" id="garantia" labelledBy="garantia-title" className="cq">
+        <Section
+          tone="aurora-cream"
+          id="garantia"
+          labelledBy="garantia-title"
+          className="cq scroll-mt-(--header-height)"
+        >
           <GuaranteeBlock
             titleId="garantia-title"
             kicker={copy.guaranteeBlock.kicker}
@@ -725,7 +730,7 @@ export function CoreLanding({ product }: Props) {
             emailLead={copy.guaranteeBlock.emailLead}
             supportEmail={site.supportEmail}
             linkLabel={copy.guaranteeBlock.linkLabel}
-            href="/compras-y-reembolsos/"
+            href="/compras-y-reembolsos/#garantia-y-ley"
           />
         </Section>
       ) : null}
