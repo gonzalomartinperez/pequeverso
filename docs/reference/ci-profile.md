@@ -13,30 +13,30 @@ run. Every other job runs only when that list names it. `tests/unit/ci-profile.t
 every tracked file belongs to a profile, that every job the map names exists, and that every job is
 gated on `classify` and feeds `ci-gate`.
 
-| Profile                            | Selected by                                                                                                                                                                                                    | Jobs                                                                                                                                                                                                                               |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| base (always)                      | every run                                                                                                                                                                                                      | `workflows` (actionlint + zizmor), `secrets` (gitleaks, full history)                                                                                                                                                              |
-| `docs`                             | `**/*.md`, `docs/**` except code files, licences                                                                                                                                                               | `docs`: skills catalog and its tests, repository-wide content guards, no `npm ci` (budget p50 2 min)                                                                                                                               |
-| `harness`                          | `.agents/**`, `.claude/**`, `.codex/**`, `AGENTS.md`, `CLAUDE.md`, `tools/check-skills.ts`, `tests/unit/skills.test.ts` (the skill eval JSON also rides `code` so it is linted)                                | `docs`: `check-skills` (frontmatter, evals, symlinks) and its tests (budget p50 2 min)                                                                                                                                             |
-| `code`                             | source, config, content, contracts, public, media, tools, tests, `docs/generated/**`, code files under `docs/` (`.ts`, `.tsx`, `.js`, `.mjs`, `.json`: they lint and typecheck), root configs and the lockfile | `docs`, `quality`, `build`, `hosting`, `browser`, `performance`                                                                                                                                                                    |
-| `mutation`                         | the scoped pure modules of `stryker.config.json` (checkout URL, consent, edge rules, playground and assistant domain/application, product schema)                                                              | `mutation`: incremental Stryker on the changed scoped files (at most 8; a tooling-only change smoke-runs the smallest file), then a per-file baseline gate, at most 5 min (ADR-0015); the weekly full run is `mutation-weekly.yml` |
-| `workflow`                         | `.github/**`                                                                                                                                                                                                   | same as `code` (a workflow change can break any job)                                                                                                                                                                               |
-| `deps-weekly`, `release`, `hotfix` | built-in branch/label rules (Dependabot branch or `deps-weekly` label; `develop` → `main` or `release` label; `hotfix/**` → `main`)                                                                            | every job                                                                                                                                                                                                                          |
+| Profile | Selected by | Jobs |
+|---|---|---|
+| base (always) | every run | `workflows` (actionlint + zizmor), `secrets` (gitleaks, full history) |
+| `docs` | `**/*.md`, `docs/**` except code files, licences | `docs`: skills catalog and its tests, repository-wide content guards, no `npm ci` (budget p50 2 min) |
+| `harness` | `.agents/**`, `.claude/**`, `.codex/**`, `AGENTS.md`, `CLAUDE.md`, `tools/check-skills.ts`, `tests/unit/skills.test.ts` (the skill eval JSON also rides `code` so it is linted) | `docs`: `check-skills` (frontmatter, evals, symlinks) and its tests (budget p50 2 min) |
+| `code` | source, config, content, contracts, public, media, tools, tests, `docs/generated/**`, code files under `docs/` (`.ts`, `.tsx`, `.js`, `.mjs`, `.json`: they lint and typecheck), root configs and the lockfile | `docs`, `quality`, `build`, `hosting`, `browser`, `performance` |
+| `mutation` | the scoped pure modules of `stryker.config.json` (checkout URL, consent, edge rules, playground and assistant domain/application, product schema) | `mutation`: incremental Stryker on the changed scoped files (at most 8; a tooling-only change smoke-runs the smallest file), then a per-file baseline gate, at most 5 min (ADR-0015); the weekly full run is `mutation-weekly.yml` |
+| `workflow` | `.github/**` | same as `code` (a workflow change can break any job) |
+| `deps-weekly`, `release`, `hotfix` | built-in branch/label rules (Dependabot branch or `deps-weekly` label; `develop` → `main` or `release` label; `hotfix/**` → `main`) | every job |
 
 Fail closed: a changed file outside every profile, a diff error, an empty diff or a change to
 `.github/ci-profile.json` runs every job; push, schedule and manual runs always run every job.
 
-| Job role                | Depends on      | Required behavior                                                                                                                                                                     |
-| ----------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Workflow validation     | classify        | actionlint + zizmor, all workflows/actions                                                                                                                                            |
-| Secret scan             | classify        | redacted full-history scanner, fail on incomplete history                                                                                                                             |
-| Docs and harness checks | classify        | `tools/check-skills.ts` and `skills.test.ts`, old-domain and security.txt guards (no dependencies installed)                                                                          |
-| Quality checks          | classify        | static/unit/dependency checks, no production credentials                                                                                                                              |
-| Build                   | quality         | default-OFF export, tree cleanliness, media/scene/bundle/render checks                                                                                                                |
-| Hosting contract        | quality         | pinned Rocky 8, GLIBC 2.28, WASM SWC, standalone startup/smoke                                                                                                                        |
-| Browser tests (1–8)     | build           | functional shards 1–4; native shards 1–4; fail-fast false                                                                                                                             |
-| Performance checks      | build           | existing two-run/four-route Lighthouse checks, unchanged thresholds                                                                                                                   |
-| `ci-gate`               | every job above | engineering-standards `ci-gate` action: any failed or cancelled job fails it; a job `classify` selected must succeed (a skip there is a broken `if:`); unselected jobs may be skipped |
+| Job role | Depends on | Required behavior |
+|---|---|---|
+| Workflow validation | classify | actionlint + zizmor, all workflows/actions |
+| Secret scan | classify | redacted full-history scanner, fail on incomplete history |
+| Docs and harness checks | classify | `tools/check-skills.ts` and `skills.test.ts`, old-domain and security.txt guards (no dependencies installed) |
+| Quality checks | classify | static/unit/dependency checks, no production credentials |
+| Build | quality | default-OFF export, tree cleanliness, media/scene/bundle/render checks |
+| Hosting contract | quality | pinned Rocky 8, GLIBC 2.28, WASM SWC, standalone startup/smoke |
+| Browser tests (1–8) | build | functional shards 1–4; native shards 1–4; fail-fast false |
+| Performance checks | build | existing two-run/four-route Lighthouse checks, unchanged thresholds |
+| `ci-gate` | every job above | engineering-standards `ci-gate` action: any failed or cancelled job fails it; a job `classify` selected must succeed (a skip there is a broken `if:`); unselected jobs may be skipped |
 
 `ci-gate` is the required check. `ci` is a temporary alias that needs `ci-gate` and passes only on
 its success; it is removed once the `develop` and `main` rulesets require `ci-gate` alone (one week
