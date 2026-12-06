@@ -127,26 +127,174 @@ function unavailableFor(code: ErrorCode, fallback: Availability): Availability {
   return UNAVAILABLE[code] ?? fallback;
 }
 
+type EventOf<T extends ConversationEvent["type"]> = Extract<ConversationEvent, { type: T }>;
+
+function onSessionOpened(
+  state: ConversationState,
+  event: EventOf<"session.opened">,
+): ConversationState {
+  return {
+    ...state,
+    session: "open",
+    sessionError: null,
+    availability: event.availability,
+    limits: event.limits,
+    starters: event.starters,
+    messages: event.messages,
+    pending: null,
+    outcome: null,
+    notice: event.expired ? "expired" : state.notice === "expired" ? null : state.notice,
+    // The expired notice already explains the refused question; don't repeat it as an error.
+    refusal: event.expired ? null : state.refusal,
+    clearing: false,
+  };
+}
+
+function onTurnSubmitted(
+  state: ConversationState,
+  event: EventOf<"turn.submitted">,
+): ConversationState {
+  if (!canSubmit(state)) return state;
+  return {
+    ...state,
+    pending: {
+      turn: event.turn,
+      runId: null,
+      question: event.question,
+      draft: "",
+      answered: false,
+      stopping: false,
+    },
+    outcome: null,
+    refusal: null,
+    notice: null,
+  };
+}
+
+function onTurnRefused(
+  state: ConversationState,
+  event: EventOf<"turn.refused">,
+): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending) return state;
+  return {
+    ...state,
+    pending: null,
+    refusal: event.code,
+    availability: unavailableFor(event.code, state.availability),
+    // A refused first attempt returns the question to the composer; a refused retry keeps
+    // the outcome so the visitor can try again later.
+    restore: pending.turn.retry
+      ? state.restore
+      : { text: pending.turn.prompt, nonce: (state.restore?.nonce ?? 0) + 1 },
+    outcome: pending.turn.retry ? state.outcome : null,
+  };
+}
+
+function onRunStarted(state: ConversationState, event: EventOf<"run.started">): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending || pending.runId) return state;
+  return {
+    ...state,
+    messages: withQuestion(state.messages, pending, event.question),
+    pending: { ...pending, runId: event.runId, question: null },
+  };
+}
+
+function onRunDelta(state: ConversationState, event: EventOf<"run.delta">): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending || pending.answered || pending.stopping) return state;
+  return { ...state, pending: { ...pending, draft: pending.draft + event.text } };
+}
+
+function onRunAnswer(state: ConversationState, event: EventOf<"run.answer">): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending || pending.answered) return state;
+  return {
+    ...state,
+    messages: [...state.messages, event.message],
+    pending: { ...pending, draft: "", answered: true },
+  };
+}
+
+function onRunCompleted(
+  state: ConversationState,
+  event: EventOf<"run.completed">,
+): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending) return state;
+  if (!pending.answered) return reduce(state, { type: "run.interrupted", key: event.key });
+  return { ...state, pending: null };
+}
+
+function onRunFailed(state: ConversationState, event: EventOf<"run.failed">): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending) return state;
+  if (pending.answered) return { ...state, pending: null };
+  const availability = unavailableFor(event.code, state.availability);
+  const messages = pending.runId ? state.messages : withQuestion(state.messages, pending, null);
+  // The unavailable notice already explains an unavailability failure with nothing to keep.
+  if (availability.status === "unavailable" && !pending.draft)
+    return { ...state, messages, pending: null, availability, outcome: null };
+  return {
+    ...state,
+    messages,
+    pending: null,
+    availability,
+    outcome: {
+      kind: "failed",
+      code: event.code,
+      retryable: event.retryable,
+      partial: pending.draft,
+      turn: pending.turn,
+    },
+  };
+}
+
+function onRunEnded(
+  state: ConversationState,
+  event: EventOf<"run.cancelled"> | EventOf<"run.interrupted">,
+): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending) return state;
+  // An authoritative answer already arrived: a missing terminal event loses nothing.
+  if (pending.answered) return { ...state, pending: null };
+  return {
+    ...state,
+    messages: pending.runId ? state.messages : withQuestion(state.messages, pending, null),
+    pending: null,
+    outcome: {
+      kind: event.type === "run.cancelled" ? "cancelled" : "interrupted",
+      partial: pending.draft,
+      turn: pending.turn,
+    },
+  };
+}
+
+function onRunStopping(
+  state: ConversationState,
+  event: EventOf<"run.stopping">,
+): ConversationState {
+  const pending = current(state, event.key);
+  if (!pending || pending.answered) return state;
+  return { ...state, pending: { ...pending, stopping: true } };
+}
+
+function onClearFinished(
+  state: ConversationState,
+  event: EventOf<"clear.finished">,
+): ConversationState {
+  return event.ok
+    ? { ...state, clearing: false, messages: [], outcome: null, refusal: null, notice: null }
+    : { ...state, clearing: false, refusal: "network" };
+}
+
 export function reduce(state: ConversationState, event: ConversationEvent): ConversationState {
   switch (event.type) {
     case "session.opening":
       return { ...state, session: "opening", sessionError: null };
     case "session.opened":
-      return {
-        ...state,
-        session: "open",
-        sessionError: null,
-        availability: event.availability,
-        limits: event.limits,
-        starters: event.starters,
-        messages: event.messages,
-        pending: null,
-        outcome: null,
-        notice: event.expired ? "expired" : state.notice === "expired" ? null : state.notice,
-        // The expired notice already explains the refused question; don't repeat it as an error.
-        refusal: event.expired ? null : state.refusal,
-        clearing: false,
-      };
+      return onSessionOpened(state, event);
     case "session.failed":
       return {
         ...state,
@@ -156,111 +304,24 @@ export function reduce(state: ConversationState, event: ConversationEvent): Conv
         pending: null,
       };
     case "turn.submitted":
-      if (!canSubmit(state)) return state;
-      return {
-        ...state,
-        pending: {
-          turn: event.turn,
-          runId: null,
-          question: event.question,
-          draft: "",
-          answered: false,
-          stopping: false,
-        },
-        outcome: null,
-        refusal: null,
-        notice: null,
-      };
-    case "turn.refused": {
-      const pending = current(state, event.key);
-      if (!pending) return state;
-      return {
-        ...state,
-        pending: null,
-        refusal: event.code,
-        availability: unavailableFor(event.code, state.availability),
-        // A refused first attempt returns the question to the composer; a refused retry keeps
-        // the outcome so the visitor can try again later.
-        restore: pending.turn.retry
-          ? state.restore
-          : { text: pending.turn.prompt, nonce: (state.restore?.nonce ?? 0) + 1 },
-        outcome: pending.turn.retry ? state.outcome : null,
-      };
-    }
-    case "run.started": {
-      const pending = current(state, event.key);
-      if (!pending || pending.runId) return state;
-      return {
-        ...state,
-        messages: withQuestion(state.messages, pending, event.question),
-        pending: { ...pending, runId: event.runId, question: null },
-      };
-    }
-    case "run.delta": {
-      const pending = current(state, event.key);
-      if (!pending || pending.answered || pending.stopping) return state;
-      return { ...state, pending: { ...pending, draft: pending.draft + event.text } };
-    }
-    case "run.answer": {
-      const pending = current(state, event.key);
-      if (!pending || pending.answered) return state;
-      return {
-        ...state,
-        messages: [...state.messages, event.message],
-        pending: { ...pending, draft: "", answered: true },
-      };
-    }
-    case "run.completed": {
-      const pending = current(state, event.key);
-      if (!pending) return state;
-      if (!pending.answered) return reduce(state, { type: "run.interrupted", key: event.key });
-      return { ...state, pending: null };
-    }
-    case "run.failed": {
-      const pending = current(state, event.key);
-      if (!pending) return state;
-      if (pending.answered) return { ...state, pending: null };
-      const availability = unavailableFor(event.code, state.availability);
-      const messages = pending.runId ? state.messages : withQuestion(state.messages, pending, null);
-      // The unavailable notice already explains an unavailability failure with nothing to keep.
-      if (availability.status === "unavailable" && !pending.draft)
-        return { ...state, messages, pending: null, availability, outcome: null };
-      return {
-        ...state,
-        messages,
-        pending: null,
-        availability,
-        outcome: {
-          kind: "failed",
-          code: event.code,
-          retryable: event.retryable,
-          partial: pending.draft,
-          turn: pending.turn,
-        },
-      };
-    }
+      return onTurnSubmitted(state, event);
+    case "turn.refused":
+      return onTurnRefused(state, event);
+    case "run.started":
+      return onRunStarted(state, event);
+    case "run.delta":
+      return onRunDelta(state, event);
+    case "run.answer":
+      return onRunAnswer(state, event);
+    case "run.completed":
+      return onRunCompleted(state, event);
+    case "run.failed":
+      return onRunFailed(state, event);
     case "run.cancelled":
-    case "run.interrupted": {
-      const pending = current(state, event.key);
-      if (!pending) return state;
-      // An authoritative answer already arrived: a missing terminal event loses nothing.
-      if (pending.answered) return { ...state, pending: null };
-      return {
-        ...state,
-        messages: pending.runId ? state.messages : withQuestion(state.messages, pending, null),
-        pending: null,
-        outcome: {
-          kind: event.type === "run.cancelled" ? "cancelled" : "interrupted",
-          partial: pending.draft,
-          turn: pending.turn,
-        },
-      };
-    }
-    case "run.stopping": {
-      const pending = current(state, event.key);
-      if (!pending || pending.answered) return state;
-      return { ...state, pending: { ...pending, stopping: true } };
-    }
+    case "run.interrupted":
+      return onRunEnded(state, event);
+    case "run.stopping":
+      return onRunStopping(state, event);
     case "availability":
       return { ...state, availability: event.availability };
     case "outcome.dismissed":
@@ -268,9 +329,7 @@ export function reduce(state: ConversationState, event: ConversationEvent): Conv
     case "clear.started":
       return state.pending ? state : { ...state, clearing: true };
     case "clear.finished":
-      return event.ok
-        ? { ...state, clearing: false, messages: [], outcome: null, refusal: null, notice: null }
-        : { ...state, clearing: false, refusal: "network" };
+      return onClearFinished(state, event);
   }
 }
 
@@ -291,17 +350,7 @@ export type Phase =
   | { kind: "unavailable"; reason: UnavailableReason }
   | { kind: "expired" };
 
-export function phase(state: ConversationState): Phase {
-  const { pending } = state;
-  if (pending) {
-    if (pending.runId === null && !pending.stopping) return { kind: "submitting" };
-    return { kind: "streaming", stopping: pending.stopping };
-  }
-  if (state.availability.status === "unavailable")
-    return { kind: "unavailable", reason: state.availability.reason };
-  if (state.session === "opening") return { kind: "initializing" };
-  if (state.session === "failed")
-    return { kind: "failed", code: state.sessionError ?? "network", retryable: true };
+function settledPhase(state: ConversationState): Phase {
   const outcome = state.outcome;
   if (outcome?.kind === "cancelled") return { kind: "cancelled" };
   if (outcome?.kind === "interrupted")
@@ -314,7 +363,28 @@ export function phase(state: ConversationState): Phase {
   return { kind: "ready" };
 }
 
+export function phase(state: ConversationState): Phase {
+  const { pending } = state;
+  if (pending) {
+    if (pending.runId === null && !pending.stopping) return { kind: "submitting" };
+    return { kind: "streaming", stopping: pending.stopping };
+  }
+  if (state.availability.status === "unavailable")
+    return { kind: "unavailable", reason: state.availability.reason };
+  if (state.session === "opening") return { kind: "initializing" };
+  if (state.session === "failed")
+    return { kind: "failed", code: state.sessionError ?? "network", retryable: true };
+  return settledPhase(state);
+}
+
 export type Announcement = "thinking" | "stopped" | "interrupted" | "failed" | "ready";
+
+function answeredAnnouncement(current: Phase): Announcement | null {
+  if (current.kind === "cancelled") return "stopped";
+  if (current.kind === "failed") return current.code === "interrupted" ? "interrupted" : "failed";
+  if (current.kind === "completed") return "ready";
+  return null;
+}
 
 /**
  * The single polite announcement for a phase change, or null. Only outcomes of a question the
@@ -322,12 +392,7 @@ export type Announcement = "thinking" | "stopped" | "interrupted" | "failed" | "
  */
 export function announcement(before: Phase["kind"], current: Phase): Announcement | null {
   if (before === current.kind) return null;
-  const answering = before === "submitting" || before === "streaming";
   if (current.kind === "submitting") return "thinking";
-  if (current.kind === "cancelled") return answering ? "stopped" : null;
-  if (current.kind === "failed" && current.code === "interrupted")
-    return answering ? "interrupted" : null;
-  if (current.kind === "failed") return answering ? "failed" : null;
-  if (current.kind === "completed") return answering ? "ready" : null;
-  return null;
+  const answering = before === "submitting" || before === "streaming";
+  return answering ? answeredAnnouncement(current) : null;
 }
