@@ -450,6 +450,17 @@ for (const [width, height] of [
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.getByTestId("consent-banner")).toBeVisible({ timeout: 20_000 });
+    // The door headings wrap differently with the fallback face than with the web fonts (CI saw the
+    // actions end 0.1 to 6.8 px below the fold on a first attempt only), so measure after the
+    // fonts and the door images have settled, not on a timer.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect
+      .poll(() =>
+        page
+          .locator("a[data-door] img")
+          .evaluateAll((images) => images.every((image) => (image as HTMLImageElement).complete)),
+      )
+      .toBe(true);
     const names = [
       page.locator('a[data-door="reading"]').getByText("Grafismo Fonético", { exact: true }),
       page
