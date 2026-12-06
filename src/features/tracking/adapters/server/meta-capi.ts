@@ -116,13 +116,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function validateEvent(raw: unknown, origins: Set<string>, now: number): RelayEvent {
-  if (!isPlainObject(raw)) throw new ValidationError("event");
-  const { name, eventId, time, sourceUrl, params, fbp, fbc } = raw;
-  if (typeof name !== "string" || FORBIDDEN_EVENTS.has(name) || !ALLOWED_EVENTS.has(name))
-    throw new ValidationError("name");
-  if (typeof eventId !== "string" || !UUID_V4.test(eventId)) throw new ValidationError("eventId");
-  if (typeof time !== "number" || !Number.isFinite(time)) throw new ValidationError("time");
+function validateSourceUrl(sourceUrl: unknown, origins: Set<string>): string {
   if (!isShortString(sourceUrl, MAX_URL)) throw new ValidationError("sourceUrl");
   let origin: string;
   try {
@@ -131,35 +125,122 @@ function validateEvent(raw: unknown, origins: Set<string>, now: number): RelayEv
     throw new ValidationError("sourceUrl");
   }
   if (!origins.has(origin)) throw new ValidationError("sourceUrl");
+  return sourceUrl;
+}
+
+function isParamValue(value: unknown): value is string | number {
+  if (typeof value === "string") return value.length <= MAX_STRING;
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function validateParams(params: unknown): Record<string, string | number> {
   const clean: Record<string, string | number> = {};
-  if (params !== undefined) {
-    if (!isPlainObject(params)) throw new ValidationError("params");
-    for (const [key, value] of Object.entries(params)) {
-      if (!ALLOWED_PARAMS.has(key)) throw new ValidationError("params");
-      if (typeof value === "string") {
-        if (value.length > MAX_STRING) throw new ValidationError("params");
-        clean[key] = value;
-      } else if (typeof value === "number" && Number.isFinite(value)) {
-        clean[key] = value;
-      } else {
-        throw new ValidationError("params");
-      }
-    }
+  if (params === undefined) return clean;
+  if (!isPlainObject(params)) throw new ValidationError("params");
+  for (const [key, value] of Object.entries(params)) {
+    if (!ALLOWED_PARAMS.has(key) || !isParamValue(value)) throw new ValidationError("params");
+    clean[key] = value;
   }
-  if (fbp !== undefined && (typeof fbp !== "string" || !FB_COOKIE.test(fbp)))
-    throw new ValidationError("fbp");
-  if (fbc !== undefined && (typeof fbc !== "string" || !FB_COOKIE.test(fbc)))
-    throw new ValidationError("fbc");
+  return clean;
+}
+
+function validateCookie(value: unknown, reason: string): string | undefined {
+  if (value !== undefined && (typeof value !== "string" || !FB_COOKIE.test(value)))
+    throw new ValidationError(reason);
+  return value;
+}
+
+function isAllowedName(name: unknown): name is string {
+  return typeof name === "string" && !FORBIDDEN_EVENTS.has(name) && ALLOWED_EVENTS.has(name);
+}
+
+function validateEvent(raw: unknown, origins: Set<string>, now: number): RelayEvent {
+  if (!isPlainObject(raw)) throw new ValidationError("event");
+  const { name, eventId, time, sourceUrl, params, fbp, fbc } = raw;
+  if (!isAllowedName(name)) throw new ValidationError("name");
+  if (typeof eventId !== "string" || !UUID_V4.test(eventId)) throw new ValidationError("eventId");
+  if (typeof time !== "number" || !Number.isFinite(time)) throw new ValidationError("time");
+  const url = validateSourceUrl(sourceUrl, origins);
+  const clean = validateParams(params);
+  const fbpValue = validateCookie(fbp, "fbp");
+  const fbcValue = validateCookie(fbc, "fbc");
   const clamped = Math.min(Math.max(time, now - TIME_SKEW_MS), now);
   return {
     name,
     eventId: eventId.toLowerCase(),
     time: clamped,
-    sourceUrl,
+    sourceUrl: url,
     params: clean,
-    ...(fbp ? { fbp } : {}),
-    ...(fbc ? { fbc } : {}),
+    ...(fbpValue ? { fbp: fbpValue } : {}),
+    ...(fbcValue ? { fbc: fbcValue } : {}),
   };
+}
+
+/**
+ * Upstream text is untrusted: log a code only if it is an integer and a trace id only if it
+ * looks like one, so nothing free-form (or personal) can reach the log.
+ */
+async function upstreamDetail(response: Response): Promise<string> {
+  try {
+    const json = (await response.json()) as {
+      error?: { code?: number; fbtrace_id?: string };
+    } | null;
+    const code = json?.error?.code;
+    const trace = json?.error?.fbtrace_id;
+    const safeCode = typeof code === "number" && Number.isInteger(code) ? code : undefined;
+    const safeTrace = typeof trace === "string" && /^[\w-]{1,40}$/.test(trace) ? trace : "";
+    return `${safeCode !== undefined ? ` code=${safeCode}` : ""}${safeTrace ? ` fbtrace=${safeTrace}` : ""}`;
+  } catch {
+    return "";
+  }
+}
+
+function wireEvent(event: RelayEvent, ip: string, userAgent: string) {
+  return {
+    event_name: event.name,
+    event_time: Math.floor(event.time / 1000),
+    event_id: event.eventId,
+    event_source_url: event.sourceUrl,
+    action_source: "website",
+    user_data: {
+      ...(ip ? { client_ip_address: ip } : {}),
+      ...(userAgent ? { client_user_agent: userAgent } : {}),
+      ...(event.fbp ? { fbp: event.fbp } : {}),
+      ...(event.fbc ? { fbc: event.fbc } : {}),
+    },
+    ...(Object.keys(event.params).length > 0 ? { custom_data: event.params } : {}),
+  };
+}
+
+/** The failure line of an upstream answer worth retrying (5xx or 429), else null. */
+function retryableFailure(answer: { status: number; detail: string }): string | null {
+  if (answer.status < 500 && answer.status !== 429) return null;
+  return `upstream ${answer.status >= 500 ? "5xx" : "4xx"} ${answer.status}${answer.detail}`;
+}
+
+/** The line logged for a relay that did not end in a 2xx; a 4xx reports the final answer. */
+function reportedFailure(status: number, last: { detail: string } | null, failure: string): string {
+  return status >= 400 && status < 500 ? `upstream 4xx ${status}${last?.detail ?? ""}` : failure;
+}
+
+/** The refusal for a body that is not JSON or is too large, or null to continue. */
+function bodyRefusal(input: RelayInput): RelayResult | null {
+  if (!/^application\/json\b/i.test(input.contentType || "")) return result(415, "content-type");
+  if (Buffer.byteLength(input.bodyText, "utf8") > MAX_BODY_BYTES) return result(413, "size");
+  return null;
+}
+
+/** The validated events of a request body, or the 400 answer naming why they are not. */
+function parseEvents(
+  bodyText: string,
+  origins: Set<string>,
+  now: number,
+): RelayEvent[] | RelayResult {
+  try {
+    return validateBody(JSON.parse(bodyText), origins, now);
+  } catch (error) {
+    return result(400, error instanceof ValidationError ? error.reason : "json");
+  }
 }
 
 function validateBody(body: unknown, origins: Set<string>, now: number): RelayEvent[] {
@@ -285,22 +366,7 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
   const pending = new Set<Promise<void>>();
 
   function payload(events: RelayEvent[], ip: string, userAgent: string) {
-    return {
-      data: events.map((event) => ({
-        event_name: event.name,
-        event_time: Math.floor(event.time / 1000),
-        event_id: event.eventId,
-        event_source_url: event.sourceUrl,
-        action_source: "website",
-        user_data: {
-          ...(ip ? { client_ip_address: ip } : {}),
-          ...(userAgent ? { client_user_agent: userAgent } : {}),
-          ...(event.fbp ? { fbp: event.fbp } : {}),
-          ...(event.fbc ? { fbc: event.fbc } : {}),
-        },
-        ...(Object.keys(event.params).length > 0 ? { custom_data: event.params } : {}),
-      })),
-    };
+    return { data: events.map((event) => wireEvent(event, ip, userAgent)) };
   }
 
   async function post(body: string): Promise<{ status: number; detail: string }> {
@@ -310,65 +376,68 @@ export function createMetaCapiRelay(options: RelayOptions): MetaCapiRelay {
       body,
       signal: AbortSignal.timeout(timeoutMs),
     });
-    let detail = "";
-    if (!response.ok) {
-      try {
-        const json = (await response.json()) as {
-          error?: { code?: number; fbtrace_id?: string };
-        } | null;
-        const code = json?.error?.code;
-        const trace = json?.error?.fbtrace_id;
-        // Upstream text is untrusted: log a code only if it is an integer and a trace id only if
-        // it looks like one, so nothing free-form (or personal) can reach the log.
-        const safeCode = typeof code === "number" && Number.isInteger(code) ? code : undefined;
-        const safeTrace = typeof trace === "string" && /^[\w-]{1,40}$/.test(trace) ? trace : "";
-        detail = `${safeCode !== undefined ? ` code=${safeCode}` : ""}${safeTrace ? ` fbtrace=${safeTrace}` : ""}`;
-      } catch {
-        detail = "";
-      }
-    }
-    return { status: response.status, detail };
+    return { status: response.status, detail: response.ok ? "" : await upstreamDetail(response) };
   }
 
-  async function relay(body: string, requestId: string): Promise<void> {
+  /** One upstream attempt; `failure` is set only when the outcome is worth retrying. */
+  async function attempt(
+    body: string,
+  ): Promise<{ last: { status: number; detail: string } | null; failure: string | null }> {
+    try {
+      const last = await post(body);
+      return { last, failure: retryableFailure(last) };
+    } catch (error) {
+      return {
+        last: null,
+        failure: `upstream error ${error instanceof Error ? error.name : "unknown"}`,
+      };
+    }
+  }
+
+  async function sendWithRetry(body: string) {
     let attempts = 0;
     let last: { status: number; detail: string } | null = null;
     let failure = "";
     while (attempts < 2) {
       attempts += 1;
-      try {
-        last = await post(body);
-        if (last.status < 500 && last.status !== 429) break;
-        failure = `upstream ${last.status >= 500 ? "5xx" : "4xx"} ${last.status}${last.detail}`;
-      } catch (error) {
-        last = null;
-        failure = `upstream error ${error instanceof Error ? error.name : "unknown"}`;
-      }
+      const outcome = await attempt(body);
+      last = outcome.last;
+      if (outcome.failure === null) break;
+      failure = outcome.failure;
     }
+    return { last, failure, attempts };
+  }
+
+  async function relay(body: string, requestId: string): Promise<void> {
+    const { last, failure, attempts } = await sendWithRetry(body);
     const status = last?.status ?? 0;
     const ok = status >= 200 && status < 300;
     if (!ok) {
-      if (status >= 400 && status < 500) failure = `upstream 4xx ${status}${last?.detail ?? ""}`;
-      log(`meta-capi: ${failure}${requestId ? ` rid=${requestId}` : ""}`);
+      const reported = reportedFailure(status, last, failure);
+      log(`meta-capi: ${reported}${requestId ? ` rid=${requestId}` : ""}`);
     }
     onResult?.({ status, ok, attempts });
+  }
+
+  /** The refusal for a request that must not reach validation, or null to continue. */
+  function refusal(input: RelayInput, origins: Set<string>): RelayResult | null {
+    if (input.origin && !origins.has(input.origin)) return result(403, "origin");
+    // Prior opt-in: an event without a stored grant is dropped, never forwarded to Meta.
+    if (!enabled || !cookieHeaderGrantsMarketing(input.cookie)) return result(204);
+    return bodyRefusal(input);
   }
 
   function process(input: RelayInput): RelayResult {
     if (input.method !== "POST") return { status: 405, headers: { ...NO_STORE, Allow: "POST" } };
     const origins = allowedOrigins(input.host, siteOrigin);
-    if (input.origin && !origins.has(input.origin)) return result(403, "origin");
-    if (!enabled) return result(204);
-    // Prior opt-in: an event without a stored grant is dropped, never forwarded to Meta.
-    if (!cookieHeaderGrantsMarketing(input.cookie)) return result(204);
-    if (!/^application\/json\b/i.test(input.contentType || "")) return result(415, "content-type");
-    if (Buffer.byteLength(input.bodyText, "utf8") > MAX_BODY_BYTES) return result(413, "size");
-    let events: RelayEvent[];
-    try {
-      events = validateBody(JSON.parse(input.bodyText), origins, now());
-    } catch (error) {
-      return result(400, error instanceof ValidationError ? error.reason : "json");
-    }
+    const refused = refusal(input, origins);
+    if (refused) return refused;
+    const events = parseEvents(input.bodyText, origins, now());
+    if (!Array.isArray(events)) return events;
+    return enqueue(events, input);
+  }
+
+  function enqueue(events: RelayEvent[], input: RelayInput): RelayResult {
     const ip = input.ip || "";
     if (!limiter.take(ip || "unknown", events.length)) return result(429, "rate");
     const body = JSON.stringify(payload(events, ip, input.userAgent || ""));
@@ -439,6 +508,35 @@ function header(headers: IncomingMessage["headers"], name: string): string | und
   return typeof value === "string" ? value : undefined;
 }
 
+function requestBase(req: IncomingMessage) {
+  return {
+    method: req.method || "GET",
+    contentType: header(req.headers, "content-type"),
+    origin: header(req.headers, "origin"),
+    host: header(req.headers, "host"),
+    ip: pickClientIp([
+      header(req.headers, "cf-connecting-ip"),
+      header(req.headers, "x-forwarded-for"),
+      req.socket?.remoteAddress,
+    ]),
+    userAgent: header(req.headers, "user-agent"),
+    cookie: header(req.headers, "cookie"),
+  };
+}
+
+/** The request body, or the refusal to answer with when it is too large or unreadable. */
+async function takeBody(req: IncomingMessage): Promise<string | RelayResult> {
+  if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) {
+    req.resume();
+    return result(413, "size");
+  }
+  try {
+    return await readBody(req, MAX_BODY_BYTES);
+  } catch (error) {
+    return error instanceof ValidationError ? result(413, error.reason) : result(400, "body");
+  }
+}
+
 /**
  * Node `http` adapter used by the unit tests as a transport for the relay (production serves the
  * route handler src/app/api/meta/events/route.ts): `(req, res) => Promise<boolean>` that answers
@@ -453,40 +551,14 @@ export function createMetaCapiHandler(options: RelayOptions): MetaCapiHandler {
     async (req: IncomingMessage, res: ServerResponse): Promise<boolean> => {
       const pathname = (req.url || "/").split("?")[0];
       if (pathname !== META_CAPI_PATH && `${pathname}/` !== META_CAPI_PATH) return false;
-      const base = {
-        method: req.method || "GET",
-        contentType: header(req.headers, "content-type"),
-        origin: header(req.headers, "origin"),
-        host: header(req.headers, "host"),
-        ip: pickClientIp([
-          header(req.headers, "cf-connecting-ip"),
-          header(req.headers, "x-forwarded-for"),
-          req.socket?.remoteAddress,
-        ]),
-        userAgent: header(req.headers, "user-agent"),
-        cookie: header(req.headers, "cookie"),
-      };
+      const base = requestBase(req);
       if (req.method !== "POST" || !relay.enabled) {
         req.resume();
         write(res, relay.process({ ...base, bodyText: "" }));
         return true;
       }
-      if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) {
-        req.resume();
-        write(res, result(413, "size"));
-        return true;
-      }
-      let bodyText: string;
-      try {
-        bodyText = await readBody(req, MAX_BODY_BYTES);
-      } catch (error) {
-        write(
-          res,
-          error instanceof ValidationError ? result(413, error.reason) : result(400, "body"),
-        );
-        return true;
-      }
-      write(res, relay.process({ ...base, bodyText }));
+      const body = await takeBody(req);
+      write(res, typeof body === "string" ? relay.process({ ...base, bodyText: body }) : body);
       return true;
     },
     { pending: relay.pending },
