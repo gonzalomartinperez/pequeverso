@@ -7,7 +7,7 @@
   "values": [
     {
       "key": "functions over 10 (src, config, content, tools)",
-      "value": 61,
+      "value": 54,
       "unit": "functions",
       "direction": "max"
     },
@@ -19,7 +19,7 @@
     },
     {
       "key": "max cognitive complexity",
-      "value": 54,
+      "value": 43,
       "unit": "",
       "direction": "max"
     }

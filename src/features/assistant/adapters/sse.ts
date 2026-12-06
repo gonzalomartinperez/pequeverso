@@ -68,65 +68,154 @@ function hasKeys(value: Record<string, unknown>, keys: readonly string[]): boole
 
 const BASE = ["schema_version", "run_id", "sequence", "timestamp", "type"] as const;
 
+function isEnvelope(value: Record<string, unknown>, frameType: string): boolean {
+  const { schema_version, run_id, sequence, timestamp, type } = value;
+  return (
+    schema_version === "1" &&
+    typeof run_id === "string" &&
+    run_id.length > 0 &&
+    run_id.length <= 128 &&
+    typeof sequence === "number" &&
+    Number.isSafeInteger(sequence) &&
+    sequence >= 0 &&
+    typeof timestamp === "string" &&
+    typeof type === "string" &&
+    type === frameType
+  );
+}
+
+type Base = { runId: string; sequence: number };
+
+function parseStarted(value: Record<string, unknown>, base: Base): WireEvent {
+  if (!hasKeys(value, [...BASE, "user_message"])) return fail("invalid run.started");
+  const userMessage = value.user_message === null ? null : parseMessage(value.user_message);
+  return { type: "run.started", ...base, userMessage };
+}
+
+function parseDelta(value: Record<string, unknown>, base: Base): WireEvent {
+  if (
+    !hasKeys(value, [...BASE, "text"]) ||
+    typeof value.text !== "string" ||
+    value.text.length > MAX_DELTA
+  )
+    return fail("invalid message.delta");
+  return { type: "message.delta", ...base, text: value.text };
+}
+
+function parseProgress(value: Record<string, unknown>, base: Base): WireEvent {
+  const phase = PROGRESS_PHASES.find((known) => known === value.phase);
+  const found = value.sources_found;
+  if (
+    !phase ||
+    (found !== undefined &&
+      !(typeof found === "number" && Number.isSafeInteger(found) && found >= 0))
+  )
+    return fail("invalid run.progress");
+  return {
+    type: "run.progress",
+    ...base,
+    phase,
+    ...(found === undefined ? {} : { sourcesFound: found }),
+  };
+}
+
+function parseFailed(value: Record<string, unknown>, base: Base): WireEvent {
+  const code = ERROR_CODES.find((known) => known === value.code);
+  if (!hasKeys(value, [...BASE, "code", "retryable"]) || typeof value.retryable !== "boolean")
+    return fail("invalid run.failed");
+  // An unknown failure code is still a failure; classify it conservatively.
+  return {
+    type: "run.failed",
+    ...base,
+    code: code ?? "generation_failed",
+    retryable: value.retryable,
+  };
+}
+
 /** Validates one decoded event; unknown types or invalid shapes are protocol errors. */
 export function validateEvent(value: unknown, frameType: string): WireEvent {
   if (!record(value)) return fail("event is not an object");
-  const { schema_version, run_id, sequence, timestamp, type } = value;
-  if (
-    schema_version !== "1" ||
-    typeof run_id !== "string" ||
-    run_id.length === 0 ||
-    run_id.length > 128 ||
-    typeof sequence !== "number" ||
-    !Number.isSafeInteger(sequence) ||
-    sequence < 0 ||
-    typeof timestamp !== "string" ||
-    typeof type !== "string" ||
-    type !== frameType
-  )
-    return fail("invalid event envelope");
-  const base = { runId: run_id, sequence };
-  switch (type) {
-    case "run.started": {
-      if (!hasKeys(value, [...BASE, "user_message"])) return fail("invalid run.started");
-      const userMessage = value.user_message === null ? null : parseMessage(value.user_message);
-      return { type, ...base, userMessage };
-    }
+  if (!isEnvelope(value, frameType)) return fail("invalid event envelope");
+  const base = { runId: value.run_id as string, sequence: value.sequence as number };
+  switch (value.type) {
+    case "run.started":
+      return parseStarted(value, base);
     case "message.delta":
-      if (
-        !hasKeys(value, [...BASE, "text"]) ||
-        typeof value.text !== "string" ||
-        value.text.length > MAX_DELTA
-      )
-        return fail("invalid message.delta");
-      return { type, ...base, text: value.text };
+      return parseDelta(value, base);
     case "message.completed":
       if (!hasKeys(value, [...BASE, "message"])) return fail("invalid message.completed");
-      return { type, ...base, message: parseMessage(value.message) };
-    case "run.progress": {
-      const phase = PROGRESS_PHASES.find((known) => known === value.phase);
-      const found = value.sources_found;
-      if (
-        !phase ||
-        (found !== undefined &&
-          !(typeof found === "number" && Number.isSafeInteger(found) && found >= 0))
-      )
-        return fail("invalid run.progress");
-      return { type, ...base, phase, ...(found === undefined ? {} : { sourcesFound: found }) };
-    }
+      return { type: "message.completed", ...base, message: parseMessage(value.message) };
+    case "run.progress":
+      return parseProgress(value, base);
     case "run.completed":
     case "run.cancelled":
-      if (!hasKeys(value, BASE)) return fail(`invalid ${type}`);
-      return { type, ...base };
-    case "run.failed": {
-      const code = ERROR_CODES.find((known) => known === value.code);
-      if (!hasKeys(value, [...BASE, "code", "retryable"]) || typeof value.retryable !== "boolean")
-        return fail("invalid run.failed");
-      // An unknown failure code is still a failure; classify it conservatively.
-      return { type, ...base, code: code ?? "generation_failed", retryable: value.retryable };
-    }
+      if (!hasKeys(value, BASE)) return fail(`invalid ${value.type}`);
+      return { type: value.type, ...base };
+    case "run.failed":
+      return parseFailed(value, base);
     default:
       return fail("unknown event type");
+  }
+}
+
+/** The event named by one SSE frame, or null when the frame carries no data lines. */
+function decodeFrame(frame: string): WireEvent | null {
+  if (frame.length > MAX_FRAME) fail("frame too large");
+  let frameType = "";
+  const data: string[] = [];
+  for (const line of frame.split(/\r?\n/)) {
+    if (line.startsWith("event:")) frameType = line.slice(6).trim();
+    else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
+  }
+  if (!data.length) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(data.join("\n"));
+  } catch {
+    fail("event data is not JSON");
+  }
+  return validateEvent(parsed, frameType);
+}
+
+function decodeChunk(decoder: TextDecoder, value: Uint8Array | undefined, done: boolean): string {
+  try {
+    return decoder.decode(value, { stream: !done });
+  } catch {
+    // Invalid UTF-8, including a stream that ends inside a multi-byte sequence.
+    return fail("invalid UTF-8");
+  }
+}
+
+/** Frames complete in `buffer` plus the unfinished remainder (size-bounded). */
+function splitFrames(buffer: string): { frames: string[]; rest: string } {
+  const frames = buffer.split(/\r?\n\r?\n/);
+  const rest = frames.pop() ?? "";
+  if (rest.length > MAX_FRAME) fail("frame too large");
+  return { frames, rest };
+}
+
+type Order = { terminal: boolean; lastSequence: number; runId: string | null };
+
+/** Enforces one run, strictly increasing sequence and nothing after a terminal event. */
+function admit(order: Order, event: WireEvent): void {
+  if (
+    order.terminal ||
+    event.sequence <= order.lastSequence ||
+    (order.runId !== null && event.runId !== order.runId)
+  )
+    fail("invalid event order");
+  order.lastSequence = event.sequence;
+  order.runId = event.runId;
+  order.terminal = TERMINAL.has(event.type);
+}
+
+function deliver(frames: string[], order: Order, onEvent: (event: WireEvent) => void): void {
+  for (const frame of frames) {
+    const event = decodeFrame(frame);
+    if (!event) continue;
+    admit(order, event);
+    onEvent(event);
+    if (order.terminal) return;
   }
 }
 
@@ -154,54 +243,22 @@ export async function readSse(
   if (signal?.aborted) abort();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let buffer = "";
-  let terminal = false;
   let total = 0;
-  let lastSequence = -1;
-  let runId: string | null = null;
+  const order: Order = { terminal: false, lastSequence: -1, runId: null };
   try {
-    while (!terminal) {
+    while (!order.terminal) {
       signal?.throwIfAborted();
       const { value, done } = await read();
       signal?.throwIfAborted();
       total += value?.byteLength ?? 0;
       if (total > MAX_TOTAL_BYTES) fail("stream too large");
-      try {
-        buffer += decoder.decode(value, { stream: !done });
-      } catch {
-        // Invalid UTF-8, including a stream that ends inside a multi-byte sequence.
-        fail("invalid UTF-8");
-      }
-      const frames = buffer.split(/\r?\n\r?\n/);
-      buffer = frames.pop() ?? "";
-      if (buffer.length > MAX_FRAME) fail("frame too large");
-      for (const frame of frames) {
-        if (frame.length > MAX_FRAME) fail("frame too large");
-        let frameType = "";
-        const data: string[] = [];
-        for (const line of frame.split(/\r?\n/)) {
-          if (line.startsWith("event:")) frameType = line.slice(6).trim();
-          else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
-        }
-        if (!data.length) continue;
-        let parsed: unknown;
-        try {
-          parsed = JSON.parse(data.join("\n"));
-        } catch {
-          fail("event data is not JSON");
-        }
-        const event = validateEvent(parsed, frameType);
-        if (terminal || event.sequence <= lastSequence || (runId !== null && event.runId !== runId))
-          fail("invalid event order");
-        lastSequence = event.sequence;
-        runId = event.runId;
-        terminal = TERMINAL.has(event.type);
-        onEvent(event);
-        if (terminal) break;
-      }
+      const split = splitFrames(buffer + decodeChunk(decoder, value, done));
+      buffer = split.rest;
+      deliver(split.frames, order, onEvent);
       if (done) break;
     }
-    if (!terminal && buffer.trim()) fail("incomplete frame");
-    return terminal;
+    if (!order.terminal && buffer.trim()) fail("incomplete frame");
+    return order.terminal;
   } finally {
     signal?.removeEventListener("abort", abort);
     await reader.cancel().catch(() => {});
