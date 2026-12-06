@@ -285,13 +285,6 @@ export function AssistantPanel({
                         {t.aiBadge}
                       </span>
                     </div>
-                    <p
-                      id={descriptionId}
-                      data-testid="assistant-ai-disclosure"
-                      className="m-0 text-tiny leading-snug text-white/80"
-                    >
-                      {t.aiDisclosure}
-                    </p>
                   </div>
                 </div>
                 <div className="ms-auto flex max-w-full flex-wrap items-center justify-end gap-1">
@@ -319,6 +312,14 @@ export function AssistantPanel({
                   </IconButton>
                 </div>
               </header>
+              {/* Outside the capped, scrollable header so enlarged text never pushes a control out of it. */}
+              <p
+                id={descriptionId}
+                data-testid="assistant-ai-disclosure"
+                className="on-navy m-0 shrink-0 bg-navy-deep px-3 py-1.5 text-tiny leading-snug text-white/80"
+              >
+                {t.aiDisclosure}
+              </p>
               {confirmation}
               <ConversationView
                 assistant={assistant}
