@@ -756,7 +756,9 @@ test.describe("native assistant (enabled verification build, fixture API)", () =
     await expect(
       panel(page).getByRole("heading", { name: "Asistente Pequeverso", exact: true }),
     ).toHaveCount(0);
-    await expect(panel(page).locator("header").getByText("IA", { exact: true })).toHaveCount(0);
+    // The disclosure is visible at first use: a decorative "IA" chip and the sentence, both in the header.
+    await expect(panel(page).locator("header").getByText("IA", { exact: true })).toHaveCount(1);
+    await expect(panel(page).getByTestId("assistant-ai-disclosure")).toBeVisible();
     await expect(panel(page).getByRole("combobox")).toHaveCount(0);
     await expect(panel(page).locator("select")).toHaveCount(0);
     await expect(
