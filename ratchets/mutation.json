@@ -23,8 +23,8 @@
     "src/features/assistant/domain/visitor-context.ts": 90.32,
     "src/features/commerce/domain/checkout-url.ts": 98.38,
     "src/features/consent/adapters/browser-storage.ts": 98.07,
-    "src/features/consent/domain/policy.ts": 89.2,
-    "src/features/playground/domain/syllable-game.ts": 80.26,
+    "src/features/consent/domain/policy.ts": 95.52,
+    "src/features/playground/domain/syllable-game.ts": 96.86,
     "tools/lib/edge-rules.ts": 98.67
   }
 }
