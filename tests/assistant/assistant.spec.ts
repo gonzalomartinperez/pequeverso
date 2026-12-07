@@ -108,7 +108,7 @@ test.describe("native assistant (enabled verification build, fixture API)", () =
   });
 
   for (const width of [320, 390]) {
-    test(`the AI disclosure is visible on first open, inside the panel header (${width}px)`, async ({
+    test(`the AI disclosure is visible on first open, first in the transcript (${width}px)`, async ({
       page,
     }, info) => {
       await page.setViewportSize({ width, height: 640 });
@@ -118,9 +118,8 @@ test.describe("native assistant (enabled verification build, fixture API)", () =
       await expect(disclosure).toBeVisible();
       await expect(disclosure).toHaveText("Asistente con IA. Usa la información de la tienda.");
       await expect(panel(page).getByTestId("assistant-ai-badge")).toBeVisible();
-      await expect(panel(page)).toHaveAttribute(
-        "aria-describedby",
-        (await disclosure.getAttribute("id")) ?? "",
+      await expect(panel(page)).toHaveAccessibleDescription(
+        "Asistente con IA. Usa la información de la tienda.",
       );
       const [box, view] = [await disclosure.boundingBox(), page.viewportSize()];
       expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);

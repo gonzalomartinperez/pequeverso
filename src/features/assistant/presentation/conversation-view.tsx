@@ -110,6 +110,16 @@ export function ConversationView({
         inactive={confirming}
         onJumpChange={onJumpChange}
       >
+        {/* Visible at first use and kept first in the scrollable transcript, so it never grows the
+            capped header at enlarged text; the panel's accessible description (aria-describedby)
+            carries the same sentence, so this copy is hidden from assistive technology. */}
+        <li
+          aria-hidden="true"
+          data-testid="assistant-ai-disclosure"
+          className="text-tiny leading-snug text-subtle"
+        >
+          {t.aiDisclosure}
+        </li>
         {empty && state.availability.status === "available" && (
           <EmptyState starters={state.starters} disabled={!ready} onAsk={askAndFocus} />
         )}
