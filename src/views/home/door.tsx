@@ -73,7 +73,7 @@ export function Door({ need, priority = false, order, describedBy }: Props) {
           {homeCopy.hero.origins[need.key]}
         </span>
       </span>
-      <span className="flex flex-col gap-3 p-3 cq-sm:p-5 cq-lg:p-6">
+      <span className="flex flex-col gap-2 p-2 cq-sm:p-5 cq-lg:p-6">
         <span className="grid gap-2">
           <span className="text-tiny font-extrabold text-navy cq-xs:min-h-[3lh] cq-sm:min-h-0 cq-sm:text-small">
             {need.name}
