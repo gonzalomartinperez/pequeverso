@@ -120,3 +120,17 @@ The owner delegated every open decision of the nine plans, the ecosystem standar
 | OD-78 | Release automation (orchestrator under delegated decisions, 2026-11-14): every repo uses the engineering-standards ADR 0003 pattern (version-bump PR on the integration branch + `release.yml` that tags `vX.Y.Z` from `VERSION`/CHANGELOG), with immutable releases and the `v*` tag ruleset. No GitHub App or PAT is required; release-please is optional later if the owner provides an App. Supersedes the release-please tasks (E5) as blocking items. |
 | OD-79 | AI review in CI (orchestrator under delegated decisions, 2026-11-14): no paid model keys in GitHub Actions; `agent-review.yml` stays out (or advisory without model calls). The required review chain is local per PR: Claude reviewer subagent + Codex second opinion (`CODEX_HOME` with a logged-in profile). Revisit only if the owner sets a budget. |
 | OD-80 | Licences (orchestrator under delegated decisions, 2026-11-14): `LGPL-3.0-or-later` is allowed in dependency review for unmodified, dynamically used libraries (sharp/libvips in Next.js image optimisation); copyleft that would affect our code stays denied. |
+| OD-81, OD-82 | Recorded in the companion register of the ecosystem (internal rules for this and the sibling repositories); nothing in them changes this repository's scope. |
+| OD-83 | dropshipping-ops is the new business (owner, 2026-12-05): the physical-products dropshipping repository gets top priority and its scope is widened to LATAM and especially Argentina. Spend, live store or supplier actions, production credentials and legal or tax filings still need explicit owner approval. It does not change this repository. |
+| OD-84 | Meta Ads billing (owner, 2026-12-05): ads are paid with the owner's ARQ (formerly DolarApp) card, debited as USDC without IVA or perceptions, so the base ad-cost factor is k = 1.00 (preset `usd_arq`); k = 1.25 stays only as a stress scenario. It does not change this repository. |
+
+## Owner decisions of 2026-12-07
+
+The owner approved the recommended option for every pending question, within these limits: production actions (deploys, the M7 release, DNS, accounts), purchases and paid services, credentials and secrets, and live store, supplier or ad actions stay owner-only. Decisions that apply to this repository:
+
+| ID | Decision |
+|---|---|
+| D07-1 | The CSS and HTML bundle ceilings in `ratchets/bundle.json` are not re-baselined: the CSS and HTML are cut to fit them. Ratchets only tighten; a re-baseline needs proof of a measurement error with run ids and medians in the PR. |
+| D07-2 | No Actions minutes are bought: this public repository's CI is unaffected and the local runners of the private repositories stay until the 2027-01-01 reset. A VM for the VPS rehearsal is deferred (it is a purchase). |
+| D07-3 | No hotfix on `main`: everything ships through the normal develop to main release (M7). |
+| D07-4 | Gated items that are in-repo only take the lead's recommended option: the single light theme stays (ADR-0006 evidence added), the Hotmart iframe exclusion is renewed with a dated reason (expires 2027-03-31, issue #183). Items that touch production, purchases or credentials (PV-D9, PV-D10, the support mailbox, the live checkout phone check, assistant activation and paid provider evaluation, `approve-M7`) stay with the owner. |
