@@ -2,7 +2,7 @@
   "metric": "interaction",
   "measuredAt": "2026-12-05",
   "commit": "a315bd1",
-  "source": "interaction-suggest, worst of 3 CI runs with 50% headroom (first-party only, 4x CPU slowdown, chromium-390)",
+  "source": "interaction-suggest, worst of 3 CI runs with 50% headroom (first-party only, 4x CPU slowdown, chromium-390). From 2026-12-06 the spec takes the best of 3 fresh page loads per route (shared-runner CPU contention swung the idle-hero long-frame share between 7% and 70% on identical code); ceilings unchanged",
   "mode": "warn",
   "calibrated": true,
   "expires": "2026-11-28",
