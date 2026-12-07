@@ -264,6 +264,7 @@ test("the committed ratchets load and every one is compared", () => {
   assert.deepEqual(Object.keys(card.metrics).sort(), [
     "a11y",
     "bundle",
+    "ci-duration",
     "complexity",
     "coverage",
     "design-lint",
