@@ -158,6 +158,19 @@ test("allowed semantic utilities, price blocks, buttons and commerce pass", () =
     ),
     [],
   );
+  assert.deepEqual(
+    designFindings(
+      "src/test.css",
+      ".x { transition: translate 100ms, scale 100ms, opacity 150ms; }",
+    ),
+    [],
+    "individual transform properties are compositor-only",
+  );
+  assert.ok(
+    designFindings("src/test.css", ".x { transition: translate 100ms, height 1s; }").some(
+      (item) => item.rule === "animated-property",
+    ),
+  );
   assert.ok(designFindings("src/test.css", ".x { color: #fff; }").length);
   assert.deepEqual(designFindings("src/app/globals.css", ".x { color: #fff; }"), []);
 });
