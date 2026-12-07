@@ -18,6 +18,35 @@
 @import "../shared/tokens/theme.css";
 @import "../shared/motion/motion.css";
 
+/* Design-system components no route imports stay out of the Tailwind scan so their utilities do not
+   ship in the shared stylesheet (bundle css ceilings). tests/unit/tailwind-source-exclusions.test.ts
+   fails when one of them becomes reachable from a route; then drop its line here. */
+@source not "../shared/editorial/assurance-list.tsx";
+@source not "../shared/editorial/bullet-list.tsx";
+@source not "../shared/editorial/chip-row.tsx";
+@source not "../shared/editorial/container.tsx";
+@source not "../shared/editorial/fact-chip.tsx";
+@source not "../shared/editorial/grid.tsx";
+@source not "../shared/editorial/icon-badge.tsx";
+@source not "../shared/editorial/icon-card-list.tsx";
+@source not "../shared/editorial/icon-dot.tsx";
+@source not "../shared/editorial/numbered-list.tsx";
+@source not "../shared/editorial/product-badge.tsx";
+@source not "../shared/editorial/split.tsx";
+@source not "../shared/editorial/stack.tsx";
+@source not "../shared/editorial/steps.tsx";
+@source not "../shared/editorial/trust-row.tsx";
+@source not "../shared/media/media-frame.tsx";
+@source not "../shared/motion/flip-preview.tsx";
+@source not "../shared/motion/parallax.tsx";
+@source not "../shared/motion/sticky-stack.tsx";
+@source not "../shared/ui/accordion.tsx";
+@source not "../shared/ui/badge.tsx";
+@source not "../shared/ui/dialog.tsx";
+@source not "../shared/ui/radio-group.tsx";
+@source not "../shared/ui/separator.tsx";
+@source not "../shared/ui/tabs.tsx";
+
 /* 1. Fonts (public/fonts, preloaded in src/app/layout.tsx) */
 @font-face {
   font-family: "Fraunces";
