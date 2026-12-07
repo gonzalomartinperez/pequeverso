@@ -48,19 +48,19 @@
     },
     {
       "key": "legacy-exceptions:spacing-radius",
-      "value": 184,
+      "value": 180,
       "unit": "values",
       "direction": "max"
     },
     {
       "key": "legacy-exceptions:transition-all",
-      "value": 4,
+      "value": 3,
       "unit": "values",
       "direction": "max"
     },
     {
       "key": "legacy-exceptions:animated-property",
-      "value": 82,
+      "value": 65,
       "unit": "values",
       "direction": "max"
     }

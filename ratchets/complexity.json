@@ -7,7 +7,7 @@
   "values": [
     {
       "key": "functions over 10 (src, config, content, tools)",
-      "value": 54,
+      "value": 48,
       "unit": "functions",
       "direction": "max"
     },

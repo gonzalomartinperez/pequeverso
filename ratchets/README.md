@@ -16,9 +16,8 @@ may only fall. `measuredAt`, `commit` and `source` say where the baseline comes 
   A ratchet with a `mode` must set `calibrated: true` (values taken from real CI runs, not
   placeholders) once it enforces, and a unit test fails otherwise. Postponing `expires`, going
   enforce to warn or withdrawing `calibrated` counts as loosening.
-- Baselines today: `interaction` (frame time, LoAF and INP proxy; `mode` and `expires` are in the file, see docs/development.md), `mutation` (M2-3, scoped modules, no collector in the scorecard yet), `coverage`, `diff-coverage` (changed-line floor per PR, `tools/ci/diff-coverage.ts`), `bundle`, `lighthouse` (live, mobile), `lighthouse-lab` (production-config export, CI gate `tools/lhci-assert.ts`), `a11y`, `design-lint` (legacy counts of the design lint), `repo-size` and
-  `complexity` (enforced by `tests/unit/complexity.test.ts`, M4-3). The plan adds more files as their gates land (`ci-duration`,
-  `scorecard-axes`, ...); the nightly scorecard (M2-9) compares measurements with
+- Baselines today: `interaction` (frame time, LoAF and INP proxy; `mode` and `expires` are in the file, see docs/development.md), `mutation` (M2-3, scoped modules, no collector in the scorecard yet), `coverage`, `diff-coverage` (changed-line floor per PR, `tools/ci/diff-coverage.ts`), `bundle`, `lighthouse` (live, mobile), `lighthouse-lab` (production-config export, CI gate `tools/lhci-assert.ts`), `a11y`, `design-lint` (legacy counts of the design lint), `ci-duration` (wall-clock ceilings of `ci.yml` from the run history, refreshed by hand, no collector), `repo-size` and
+  `complexity` (enforced by `tests/unit/complexity.test.ts`, M4-3). The plan adds more files as their gates land (`scorecard-axes`, ...); the nightly scorecard (M2-9) compares measurements with
   these baselines.
 
 ## Scorecard run (M2-9)
