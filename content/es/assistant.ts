@@ -18,6 +18,7 @@ export const launcherCopy = {
 
 export const assistantCopy = {
   name: "Asistente de Pequeverso",
+  aiBadge: "IA",
   aiDisclosure: "Asistente con IA. Usa la información de la tienda.",
   privacyLink: "Cómo tratamos tus mensajes",
 
