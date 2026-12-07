@@ -1,5 +1,6 @@
 {
   "plugins": {
+    "./tools/postcss-assistant-source.ts": {},
     "@tailwindcss/postcss": {}
   }
 }

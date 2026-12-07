@@ -37,9 +37,8 @@ const legalLinks = [
   { href: "/terminos/", label: "Términos de compra" },
 ];
 
-/** Footer link (or button styled as one): white, gold on hover, 24 px minimum target. */
-const footerLinkClass =
-  "inline-block min-h-6 py-0.5 text-left font-semibold text-white/92 no-underline decoration-gold decoration-2 underline-offset-4 transition-colors duration-(--duration-fast) hover:text-gold hover:underline";
+/** Footer link (or button styled as one): white, gold on hover, 24 px minimum target (`pv-footer-link`, globals.css). */
+const footerLinkClass = "pv-footer-link transition-colors duration-(--duration-fast)";
 
 const headingClass =
   "mb-4 inline-flex items-center gap-2 text-tiny font-extrabold tracking-[0.12em] text-gold uppercase before:size-1.5 before:rounded-full before:bg-gold before:content-['']";
@@ -168,7 +167,7 @@ export function Footer({ hub = false }: { hub?: boolean } = {}) {
 
       <p
         aria-hidden="true"
-        className="pointer-events-none mt-8 -mb-[0.2em] text-center font-display text-[clamp(4.5rem,18.5vw,17rem)] leading-[0.9] font-bold tracking-[-0.045em] whitespace-nowrap text-transparent select-none [-webkit-text-stroke:1.5px_oklch(1_0_0/22%)] [background-image:linear-gradient(180deg,oklch(1_0_0/14%),oklch(1_0_0/0%)_70%)] bg-clip-text"
+        className="pv-footer-wordmark -mb-[0.2em] [background-image:linear-gradient(180deg,oklch(1_0_0/14%),oklch(1_0_0/0%)_70%)]"
       >
         pequeverso
       </p>
