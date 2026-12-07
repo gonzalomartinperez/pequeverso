@@ -207,6 +207,103 @@ const firstPartyOnly = (page: Page, baseURL: string | undefined) => {
   );
 };
 
+/** One fresh page load sampled while idle, scrolling and with the wall on screen. */
+const frameRound = async (
+  page: Page,
+  route: string,
+): Promise<[string, ReturnType<typeof summarize>][]> => {
+  await page.goto(route);
+  await page.waitForLoadState("networkidle");
+  const kinds: [string, number[]][] = [];
+  kinds.push(["hero", await frames(page, () => page.waitForTimeout(2_000))]);
+  kinds.push([
+    "scroll",
+    await frames(page, async () => {
+      for (let step = 0; step < 14; step += 1) {
+        await page.mouse.wheel(0, 360);
+        await page.waitForTimeout(80);
+      }
+    }),
+  ]);
+  expect(await page.evaluate(() => scrollY), "the wheel scrolled the page").toBeGreaterThan(0);
+  const wall = page.locator(MOTION_TRACKS).first();
+  if ((await wall.count()) > 0) {
+    await reveal(wall);
+    kinds.push(["wall", await frames(page, () => page.waitForTimeout(2_500))]);
+  }
+  return kinds.map(([kind, deltas]) => {
+    const result = summarize(deltas);
+    // Too few frames means the sampler was starved, not that the page is smooth: a hard failure in
+    // every phase, and nothing is recorded for the starved sample.
+    expect(result.count, `${kind}: frames sampled (need 10)`).toBeGreaterThanOrEqual(10);
+    return [kind, result];
+  });
+};
+
+/** One fresh page load: LoAF at load, then the money interactions, recorded through `record`. */
+const interactionRound = async (
+  page: Page,
+  route: string,
+  record: (key: string, value: number) => void,
+): Promise<void> => {
+  await page.goto(route);
+  await page.waitForLoadState("networkidle");
+
+  const loaded = await observed(page);
+  expect(loaded.supported, "this Chromium supports LoAF and Event Timing").toEqual({
+    loaf: true,
+    event: true,
+  });
+  record("loaf-load-count", loaded.loaf.length);
+  record("loaf-load-max-ms", maxOf(loaded.loaf));
+  const before = loaded.events.length;
+
+  // A click on a link must not leave the page: Hotmart opens in a new tab in production.
+  await page.evaluate(() =>
+    document.addEventListener(
+      "click",
+      (event) => {
+        if ((event.target as Element).closest("a")) event.preventDefault();
+      },
+      true,
+    ),
+  );
+  const performed: string[] = [];
+  const click = async (name: string, target: Locator) => {
+    await expect(target, `${route} needs a ${name}`).toHaveCount(1, { timeout: 10_000 });
+    await reveal(target);
+    await target.click({ timeout: 10_000 });
+    performed.push(name);
+  };
+  await click("cta", page.locator("a[data-checkout], #hero a[href]").first());
+  const summary = page.locator("#preguntas summary").first();
+  const details = summary.locator("xpath=..");
+  const isOpen = () => details.evaluate((el) => (el as HTMLDetailsElement).open);
+  // The first item starts open on some pages: the toggle must flip it either way.
+  const initiallyOpen = await isOpen();
+  await click("faq-summary", summary);
+  expect(await isOpen(), "details toggled by the first click").toBe(!initiallyOpen);
+  await summary.click({ timeout: 10_000 });
+  expect(await isOpen(), "details restored by the second click").toBe(initiallyOpen);
+  if (route !== "/") {
+    await click("carousel", page.getByRole("button", { name: "Página siguiente" }).first());
+    await click("wall-toggle", page.locator("[data-slot='page-wall-toggle']").first());
+  }
+  await page.waitForTimeout(500);
+  const minimum = route === "/" ? 2 : 4;
+  expect(performed.length, `interactions performed on ${route}`).toBeGreaterThanOrEqual(minimum);
+
+  const all = await observed(page);
+  const interactions = all.events.slice(before).filter((entry) => entry.interactionId > 0);
+  // A starved round is never recorded as a zero.
+  if (interactions.length > 0)
+    record("inp-proxy-ms", maxOf(interactions.map((entry) => entry.duration)));
+  if (all.loaf.length > 0) {
+    record("loaf-total-count", all.loaf.length);
+    record("loaf-total-max-ms", maxOf(all.loaf));
+  }
+};
+
 for (const route of routes) {
   test(`${route}: frame time while idle, scrolling and with the wall on screen`, async ({
     page,
@@ -224,32 +321,7 @@ for (const route of routes) {
     if (info.project.name.includes("390")) await throttle(page, CPU_SLOWDOWN);
     const rounds: Record<string, ReturnType<typeof summarize>[]> = {};
     for (let round = 0; round < ROUNDS; round += 1) {
-      await page.goto(route);
-      await page.waitForLoadState("networkidle");
-      const kinds: [string, number[]][] = [];
-      kinds.push(["hero", await frames(page, () => page.waitForTimeout(2_000))]);
-      kinds.push([
-        "scroll",
-        await frames(page, async () => {
-          for (let step = 0; step < 14; step += 1) {
-            await page.mouse.wheel(0, 360);
-            await page.waitForTimeout(80);
-          }
-        }),
-      ]);
-      expect(await page.evaluate(() => scrollY), "the wheel scrolled the page").toBeGreaterThan(0);
-      const wall = page.locator(MOTION_TRACKS).first();
-      if ((await wall.count()) > 0) {
-        await reveal(wall);
-        kinds.push(["wall", await frames(page, () => page.waitForTimeout(2_500))]);
-      }
-      for (const [kind, deltas] of kinds) {
-        const result = summarize(deltas);
-        // Too few frames means the sampler was starved, not that the page is smooth: a hard failure in
-        // every phase, and nothing is recorded for the starved sample.
-        expect(result.count, `${route} ${kind}: frames sampled (need 10)`).toBeGreaterThanOrEqual(
-          10,
-        );
+      for (const [kind, result] of await frameRound(page, route)) {
         rounds[kind] = [...(rounds[kind] ?? []), result];
       }
     }
@@ -282,66 +354,7 @@ for (const route of routes) {
     const record = (key: string, value: number) => {
       rounds[key] = [...(rounds[key] ?? []), value];
     };
-    for (let round = 0; round < ROUNDS; round += 1) {
-      await page.goto(route);
-      await page.waitForLoadState("networkidle");
-
-      const loaded = await observed(page);
-      expect(loaded.supported, "this Chromium supports LoAF and Event Timing").toEqual({
-        loaf: true,
-        event: true,
-      });
-      record("loaf-load-count", loaded.loaf.length);
-      record("loaf-load-max-ms", maxOf(loaded.loaf));
-      const before = loaded.events.length;
-
-      // A click on a link must not leave the page: Hotmart opens in a new tab in production.
-      await page.evaluate(() =>
-        document.addEventListener(
-          "click",
-          (event) => {
-            if ((event.target as Element).closest("a")) event.preventDefault();
-          },
-          true,
-        ),
-      );
-      const performed: string[] = [];
-      const click = async (name: string, target: Locator) => {
-        await expect(target, `${route} needs a ${name}`).toHaveCount(1, { timeout: 10_000 });
-        await reveal(target);
-        await target.click({ timeout: 10_000 });
-        performed.push(name);
-      };
-      await click("cta", page.locator("a[data-checkout], #hero a[href]").first());
-      const summary = page.locator("#preguntas summary").first();
-      const details = summary.locator("xpath=..");
-      const isOpen = () => details.evaluate((el) => (el as HTMLDetailsElement).open);
-      // The first item starts open on some pages: the toggle must flip it either way.
-      const initiallyOpen = await isOpen();
-      await click("faq-summary", summary);
-      expect(await isOpen(), "details toggled by the first click").toBe(!initiallyOpen);
-      await summary.click({ timeout: 10_000 });
-      expect(await isOpen(), "details restored by the second click").toBe(initiallyOpen);
-      if (route !== "/") {
-        await click("carousel", page.getByRole("button", { name: "Página siguiente" }).first());
-        await click("wall-toggle", page.locator("[data-slot='page-wall-toggle']").first());
-      }
-      await page.waitForTimeout(500);
-      const minimum = route === "/" ? 2 : 4;
-      expect(performed.length, `interactions performed on ${route}`).toBeGreaterThanOrEqual(
-        minimum,
-      );
-
-      const all = await observed(page);
-      const interactions = all.events.slice(before).filter((entry) => entry.interactionId > 0);
-      // A starved round is never recorded as a zero.
-      if (interactions.length > 0)
-        record("inp-proxy-ms", maxOf(interactions.map((entry) => entry.duration)));
-      if (all.loaf.length > 0) {
-        record("loaf-total-count", all.loaf.length);
-        record("loaf-total-max-ms", maxOf(all.loaf));
-      }
-    }
+    for (let round = 0; round < ROUNDS; round += 1) await interactionRound(page, route, record);
     // Warn-only during the warn window; a sample with no round observed is never a zero.
     gate(
       (rounds["inp-proxy-ms"] ?? []).length > 0,
