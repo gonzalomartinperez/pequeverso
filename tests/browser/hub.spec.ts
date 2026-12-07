@@ -447,6 +447,10 @@ for (const [width, height] of [
   test(`both product names are inside the viewport with the consent banner open at ${width} x ${height}`, async ({
     page,
   }) => {
+    test.skip(
+      !process.env.NEXT_PUBLIC_META_PIXEL_ID,
+      "the consent banner only opens in a build with a pixel id; the nightly OFF export has none",
+    );
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await expect(page.getByTestId("consent-banner")).toBeVisible({ timeout: 20_000 });
