@@ -21,14 +21,12 @@ function PlusMinus({ boxed }: { boxed: boolean }) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative grid shrink-0 place-items-center rounded-full transition-[rotate,background-color,color] duration-(--duration) ease-out group-open/faq:rotate-180",
-        boxed
-          ? "size-9 bg-accent/12 text-secondary group-open/faq:bg-secondary group-open/faq:text-secondary-foreground"
-          : "size-7 text-heading",
+        "pv-faq-mark transition-[rotate,background-color,color] duration-(--duration) ease-out",
+        boxed ? "pv-faq-mark-box" : "size-7 text-heading",
       )}
     >
-      <span className="absolute h-0.5 w-3.5 rounded-full bg-current" />
-      <span className="absolute h-3.5 w-0.5 rounded-full bg-current transition-[scale] duration-(--duration) ease-out group-open/faq:scale-y-0" />
+      <span className="pv-faq-bar-h" />
+      <span className="pv-faq-bar-v" />
     </span>
   );
 }
@@ -58,7 +56,7 @@ export function FAQ({ items, openFirst = true, surface = "card", className }: Pr
             lines
               ? "border-b border-line-strong"
               : cn(
-                  "on-light overflow-hidden rounded-lg border shadow-sm transition-[border-color,box-shadow,background-color] duration-(--duration) ease-out open:border-accent/40 open:shadow-float hover:border-accent/30",
+                  "on-light pv-faq-card transition-[border-color,box-shadow,background-color] duration-(--duration) ease-out open:border-accent/40 open:shadow-float hover:border-accent/30",
                   surface === "glass" ? "glass" : "border-border bg-card",
                 ),
           )}
@@ -68,7 +66,7 @@ export function FAQ({ items, openFirst = true, surface = "card", className }: Pr
         >
           <summary
             className={cn(
-              "flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 font-extrabold text-heading focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden",
+              "pv-faq-summary",
               lines ? "py-4 hover:text-link" : "rounded-lg px-5 py-4 sm:px-6",
             )}
           >

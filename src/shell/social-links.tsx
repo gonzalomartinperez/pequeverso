@@ -44,7 +44,7 @@ export function SocialLinks({ tone = "light", size = "default", className }: Pro
             <a
               href={site.social[network]}
               className={cn(
-                "inline-grid place-items-center rounded-full border p-0 no-underline transition-[background-color,color,border-color,transform] duration-(--duration-fast) ease-out motion-safe:hover:-translate-y-0.5",
+                "pv-social-link transition-[background-color,color,border-color,transform] duration-(--duration-fast) ease-out",
                 large ? "size-13" : "size-11",
                 tone === "dark"
                   ? "border-white/22 bg-white/10 text-white hover:border-gold hover:bg-gold hover:text-ink"
