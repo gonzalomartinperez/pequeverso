@@ -1,20 +1,20 @@
 {
-  "$comment": "Mutation score of the scoped pure modules (stryker.config.json, ADR-0015). `score` is the global floor checked by the weekly run; `files` are per-file floors checked by the pull-request gate (tools/ci/mutation-gate.ts). Both may only rise. First full run, 1565 mutants (997 killed, 5 timed out, 362 survived, 97 no coverage, 104 runtime errors excluded). M4-1 (2026-11-15): tracking/adapters/consent.ts (70.12) split into consent/domain/policy.ts 89.2 and consent/adapters/browser-storage.ts 71.15 (228 mutants, 85.09 combined; both above the old 70.12; the moved site-analytics freshness rule and the relay cookie gate are now mutated too). M6-2 (2026-12-05, on 28ccd59 plus the M6-2 tests): 1632 mutants (1342 killed, 13 timed out, 146 survived, 8 without coverage; 123 runtime errors excluded) scored 89.79, above the 75-80 target; floors are the measured per-file scores. 84 of the 123 runtime errors are config/products/schema.ts (Zod chains the tap-runner cannot instrument without the TypeScript checker, ADR-0015). Type-only code in ports.ts and models.ts is tiny (3 and 20 mutants: AssistantError, ERROR_CODES) and stays in scope: it is tested against the API contract. Floor check on develop merged with the M6-2 branch (full run, 89.93 global): every floor held except browser-storage.ts, which scored 71.15 against a recorded 73.07 (unstable between runs, no unit test of the adapter); a consent-browser-storage suite now scores it 98.07.",
+  "$comment": "Mutation score of the scoped pure modules (stryker.config.json, ADR-0015). `score` is the global floor checked by the weekly run; `files` are per-file floors checked by the pull-request gate (tools/ci/mutation-gate.ts). Both may only rise. First full run, 1565 mutants (997 killed, 5 timed out, 362 survived, 97 no coverage, 104 runtime errors excluded). M4-1 (2026-11-15): tracking/adapters/consent.ts (70.12) split into consent/domain/policy.ts 89.2 and consent/adapters/browser-storage.ts 71.15 (228 mutants, 85.09 combined; both above the old 70.12; the moved site-analytics freshness rule and the relay cookie gate are now mutated too). M6-2 (2026-12-05, on 28ccd59 plus the M6-2 tests): 1632 mutants (1342 killed, 13 timed out, 146 survived, 8 without coverage; 123 runtime errors excluded) scored 89.79, above the 75-80 target; floors are the measured per-file scores. 84 of the 123 runtime errors are config/products/schema.ts (Zod chains the tap-runner cannot instrument without the TypeScript checker, ADR-0015). Type-only code in ports.ts and models.ts is tiny (3 and 20 mutants: AssistantError, ERROR_CODES) and stays in scope: it is tested against the API contract. Floor check on develop merged with the M6-2 branch (full run, 89.93 global): every floor held except browser-storage.ts, which scored 71.15 against a recorded 73.07 (unstable between runs, no unit test of the adapter); a consent-browser-storage suite now scores it 98.07. M6-2 margin (2026-12-07): the weekly run scored every per-file floor within 0.30 points of its measure, so any slightly lower CI run would trip the PR gate. Edge suites for rich-text, links, consent policy, syllable-game, assistant and the product schema (scoped runs 98.92, 98.46, 96.02, 97.37, 96.23, 100) and floors set to score minus 0.5. The global floor 96.91 is derived, not measured: the CI full run 47897463123 (90.92) with those six files replaced by their scoped results (97.41); the next weekly run confirms it.",
   "metric": "mutation",
-  "measuredAt": "2026-12-05",
-  "commit": "28ccd59",
+  "measuredAt": "2026-12-07",
+  "commit": "6355b98",
   "source": "npm run test:mutation (StrykerJS 10.1.1, tap-runner, FC_SEED=20261114 FC_NUM_RUNS=25), docs/decisions/ADR-0015-mutation-tooling.md",
   "values": [
     {
       "key": "score",
-      "value": 89.79,
+      "value": 96.91,
       "unit": "%",
       "direction": "min"
     }
   ],
   "files": {
-    "config/products/schema.ts": 91.66,
-    "src/features/assistant/application/assistant.ts": 88.35,
+    "config/products/schema.ts": 99.5,
+    "src/features/assistant/application/assistant.ts": 95.73,
     "src/features/assistant/application/ports.ts": 100.0,
     "src/features/assistant/domain/conversation.ts": 98.23,
     "src/features/assistant/domain/links.ts": 80.0,
