@@ -139,7 +139,7 @@ expanded previews, if included, are explicitly labelled. Expanding remains a vis
 changes the surface to a modal dialog. Phones retain the viewport-aware modal layout.
 
 The toolbar combines a 28 px brand mark, the 14 px title “Asistente de Pequeverso” and 18 px icons.
-It has no visible IA badge; the truthful AI disclosure remains the accessible panel description.
+A gold "IA" chip sits beside the title and the sentence "Asistente con IA. Usa la información de la tienda." is printed under it (13 px, muted on navy, wrapping to two lines at 320 px), so the disclosure is visible at first use and also remains the panel's accessible description. The fixture test `the AI disclosure is visible on first open` asserts both at 320 and 390 px.
 Every icon control retains a 44 px physical target; smaller artwork does not shrink its hit area.
 Text grows and wraps when enlarged; short viewports keep scrollable header, transcript and composer
 regions.
