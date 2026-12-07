@@ -56,7 +56,7 @@ export function HomeHero() {
 
       <div id="elige" className="page-container relative mt-6 cq-md:mt-10">
         <h2
-          className="mb-3 flex items-center justify-center gap-3 text-small font-extrabold tracking-[0.1em] text-navy uppercase cq-md:mb-5"
+          className="mb-2 flex items-center justify-center gap-3 text-small font-extrabold tracking-[0.1em] text-navy uppercase cq-md:mb-5"
           data-hero-enter=""
           style={enter(3)}
         >
