@@ -9,6 +9,7 @@
       "tests/unit/{affiliates,csp,edge-rules,edge-rules-contract,consent-browser-storage,edge-rules-logic,headers-snapshot,meta-capi,params,products,products-schema,syllable-game,tracking}.test.ts",
       "tests/unit/site-analytics/{collection,consent-build}.test.ts",
       "tests/unit/property/*.test.ts",
+      "tests/unit/products-schema-codes.test.ts",
       "tests/unit/assistant/!(boundaries|next-config|flag).test.ts"
     ],
     "nodeArgs": ["--env-file-if-exists=.env.example", "--test-reporter=tap"]

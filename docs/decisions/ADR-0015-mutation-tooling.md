@@ -75,3 +75,26 @@ survivors are mainly `rich-text.ts`, `links.ts`, `browser-storage.ts` and `polic
 70 and ratcheted at their measured floors. Break 60 is enforced: `stryker.config.json` `thresholds.break`
 for the weekly `npm run test:mutation` (plus `mutation-gate.ts --global`), and the PR gate fails a
 changed scoped file below its floor, or below 60 when it has none.
+
+M6-2 margin (2026-12-07): the weekly run had left every per-file floor within 0.30 points of its
+measured score, so a CI run slightly lower tripped the PR gate on unrelated pull requests. Tests only:
+edge suites for `rich-text.ts`, `links.ts`, `consent/domain/policy.ts`, `syllable-game.ts`,
+`assistant.ts` and `config/products/schema.ts` took them to 98.92, 98.46, 96.02, 97.37, 96.23 and
+100 (scoped runs, `FC_SEED=20261114 FC_NUM_RUNS=25`), and each floor is now that score minus 0.5.
+The global floor 96.91 is derived from the CI full run with those six files replaced by their scoped
+results, not measured end to end. Survivors left on purpose:
+
+- Equivalent (cannot change behavior): `links.ts` `index <= value.length` (`charCodeAt` past the end
+  is NaN) and the empty `catch` of `parse` (callers treat undefined and null alike); `rich-text.ts`
+  `match[1] ?? ""` (a bold match always has the group); `policy.ts` `\d+` to `\d` (the version is one
+  digit, both give null), `(header || "")` (the replacement has no `=`), `at >= 0` (`=` at position 0
+  never matches the key), `only !== undefined` (guaranteed by the length check), `typeof value !==
+  "object"` in `parseConsentState` and `explicitGrant` and `typeof state.updatedAt` (primitives fall
+  through to the same null or false); `syllable-game.ts` `count < 2` and `index >= 0` (a one-tile
+  shuffle and the last swap are unobservable).
+- Dead or redundant in `assistant.ts`: `sentInput ?? {...}` (always set), `if (current.stopping)` after
+  `started` (stop aborts first, the guard above returns), `if (!current.runId)` in `requestCancel`
+  (callers check), `!current.settled` in the abort branch (settled and aborted cannot coincide),
+  `state.session === "opening"` in `reconnect` (`open` already shares the request). The stale
+  generation checks at the `run` catch and the end-of-stream check are also covered by the reducer's
+  turn-key filter, so a mutant there needs a key collision that unique ids prevent.
