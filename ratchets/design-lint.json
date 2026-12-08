@@ -54,7 +54,7 @@
     },
     {
       "key": "legacy-exceptions:transition-all",
-      "value": 3,
+      "value": 0,
       "unit": "values",
       "direction": "max"
     },

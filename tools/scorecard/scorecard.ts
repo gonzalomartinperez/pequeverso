@@ -122,7 +122,7 @@ export function compare(
 // `evaluator` axes are judged by the release evaluator agent and never computed here. Axes whose
 // ratchet files have not landed yet list none. `repo-size` feeds no axis; it is reported under metrics.
 const axes: Record<string, { evaluator?: true; ratchets: string[] }> = {
-  D1: { ratchets: [] },
+  D1: { ratchets: ["guard"] },
   D2: { ratchets: ["complexity"] },
   D3: { ratchets: ["coverage"] },
   D4: { ratchets: [] },

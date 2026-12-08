@@ -4,11 +4,13 @@
 //   <dir>/coverage/lcov.info      node --experimental-test-coverage --test-reporter=lcov
 //   <dir>/bundle.json             node tools/check-bundle-budget.ts --json <dir>/bundle.json
 //   <dir>/.lighthouseci/          lhci output (manifest.json plus the run json files)
-// Repo size is measured from `git ls-files` in the working directory.
+// Repo size is measured from `git ls-files` in the working directory; the architecture guard
+// violations (D1) are counted from the source tree in the working directory.
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import { guardMeasurements } from "./guard.ts";
 import { loadRatchets } from "./ratchets.ts";
 import {
   buildScorecard,
@@ -107,6 +109,7 @@ function main(): void {
   });
   collect("lighthouse", measurements, problems, () => readLighthouse(values.inputs));
   collect("repo-size", measurements, problems, () => readRepoSize(process.cwd()));
+  collect("guard", measurements, problems, guardMeasurements);
 
   const commit =
     process.env.GITHUB_SHA ??

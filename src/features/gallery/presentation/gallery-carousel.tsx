@@ -50,7 +50,7 @@ const ARROW =
 const THUMB =
   "relative shrink-0 cursor-pointer snap-center overflow-hidden rounded-md border-2 border-transparent bg-white p-0 opacity-65 shadow-sm transition duration-(--duration) ease-out hover:opacity-100 aria-selected:border-navy aria-selected:opacity-100 motion-safe:aria-selected:-translate-y-0.5 [&_img]:block [&_img]:aspect-[4/3] [&_img]:w-16 [&_img]:object-cover cq-sm:[&_img]:w-20";
 const DOT =
-  "grid h-11 w-6 cursor-pointer place-items-center p-0 before:h-2 before:w-2 before:rounded-full before:bg-line-strong before:transition-all before:duration-(--duration) aria-selected:before:w-5 aria-selected:before:bg-navy";
+  "grid h-11 w-6 cursor-pointer place-items-center p-0 before:h-2 before:w-2 before:rounded-full before:bg-line-strong aria-selected:before:w-5 aria-selected:before:bg-navy";
 
 /** A failed zoom import renders nothing: the page stays usable and the next open retries the import. */
 class ZoomBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
