@@ -24,6 +24,10 @@ grep -n "^| $M-.*| todo |" docs/master-plan/roadmap.md | head -1   # first todo 
 
 A row marked `todo` with an open PR is `in-progress`: continue that PR. `progress.md` section "In-flight tasks" lists the current ones.
 
+## Current next task (2026-12-08)
+
+`develop` is at #295 (`09a5b9a`). M6-2, M6-3, M6-4, M6-6 and M6-C are done; M6-1 is partly done and **M6-5** (independent three-lens re-score) is the next `todo` row. It waits for: the lane G PRs (`test/m6-browsers`, `chore/m6-standards`, `chore/m6-skills`, `docs/m6-docs-truth`), a green nightly scorecard (the latest nightly runs on `develop` concluded `failure`; read them with `gh run view`), proof that the bundle cut #295 closed the regressions (ceilings are cut to, never re-baselined: D07-1) and the next weekly mutation run confirming the derived floor 96.91. No hotfix on `main`: everything ships through the develop to main release at M7 (D07-3). Details: `progress.md` row "Next item".
+
 ## First commands
 
 ```bash
