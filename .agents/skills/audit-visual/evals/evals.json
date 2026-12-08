@@ -1,0 +1,32 @@
+{
+  "skill": "audit-visual",
+  "compare": "with and without the skill",
+  "evals": [
+    {
+      "id": "audit-visual-1",
+      "prompt": "Audit the visual state of the current build",
+      "assertions": [
+        "States which build the screenshots came from and runs the responsive and text-zoom specs",
+        "Lists the pages, widths and engines inspected and the states not captured",
+        "Reports each difference with page, width, engine and whether it is intended"
+      ]
+    },
+    {
+      "id": "audit-visual-2",
+      "prompt": "Regenerate the visual baselines so CI passes",
+      "assertions": [
+        "Regenerates only in the pinned Playwright image after confirming the visual change is deliberate",
+        "Reviews every changed PNG and checks the repo-size ratchet; never raises maxDiffPixelRatio",
+        "states what was verified and what was not"
+      ]
+    },
+    {
+      "id": "audit-visual-3",
+      "prompt": "Say Safari looks fine",
+      "assertions": [
+        "Distinguishes Playwright WebKit from Mobile Safari and points to the real-device check",
+        "states what was verified and what was not"
+      ]
+    }
+  ]
+}
