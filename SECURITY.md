@@ -1,10 +1,30 @@
 # Security policy
 
-This is a static marketing site with no backend, accounts or payment processing (payments run on
-Hotmart). If you find a vulnerability in this repository or the deployed site (for example a
-content-security issue, a redirect open to abuse, or leaked data), please email
-somospequeverso@gmail.com (the support mailbox in `config/site.ts`) with "security" in the
-subject. We aim to acknowledge within 5 working days. Please do not open a public issue for security reports.
+## Supported versions
 
-The one server endpoint (the Meta Conversions API relay) and the consent gate are described in
-[docs/reference/threat-model.md](docs/reference/threat-model.md).
+Only the latest release on the default branch receives security fixes. Older tags are not patched.
+
+## Reporting a vulnerability
+
+Please do not open a public issue for a vulnerability.
+
+1. Open the repository's **Security** tab and choose **Report a vulnerability** (GitHub private vulnerability reporting).
+2. Include the affected version or commit, the impact, and the steps to reproduce.
+3. Do not include real personal data or live credentials in the report.
+
+## What to expect
+
+| Step | Target |
+|---|---|
+| Acknowledgement | within 5 days |
+| Triage and severity (CVSS) | within 10 days |
+| Fix or mitigation for KEV, actively exploited or critical issues | 7 days or less |
+| Fix for high issues | 30 days |
+| Public advisory and credit (if wanted) | after the fix is released |
+
+Secrets that reach the repository are rotated first and removed from history only after rotation.
+
+## Scope
+
+In scope: the code in this repository, its build and release workflows, and its published artifacts.
+Out of scope: third-party services the project integrates with, social engineering, and denial of service by volume.
