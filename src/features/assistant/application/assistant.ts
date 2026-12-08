@@ -152,32 +152,48 @@ export function createAssistant(
       if (generation === current && end === "eof")
         dispatch({ type: "run.interrupted", key: turn.key });
     } catch (error) {
-      if (generation !== current || lifetime.signal.aborted) return;
-      if (current.controller.signal.aborted) {
-        // Stopped by the visitor: the run may not have reported its own cancellation.
-        if (!current.settled) dispatch({ type: "run.cancelled", key: turn.key });
-        return;
-      }
-      const code = codeOf(error);
-      if (current.runId || current.settled) {
-        dispatch({ type: "run.interrupted", key: turn.key });
-        return;
-      }
-      if (code === "idempotency_conflict" && allowFreshKey) {
-        // The interrupted attempt ended as failed server-side: resend under a new key.
-        generation = null;
-        const fresh = { ...turn, key: runtime.id() };
-        dispatch({ type: "turn.refused", key: turn.key, code });
-        dispatch({ type: "turn.submitted", turn: fresh, question: null });
-        return run(fresh, false);
-      }
-      dispatch({ type: "turn.refused", key: turn.key, code });
-      if (code === "session_expired" || code === "csrf_failed") {
-        generation = null;
-        await open(code === "session_expired");
-      }
+      await failRun(current, turn, error, allowFreshKey);
     } finally {
       if (generation === current) generation = null;
+    }
+  }
+
+  /** A send that threw: stop, interruption, a fresh key after a conflict, or a refusal. */
+  async function failRun(
+    current: Generation,
+    turn: Turn,
+    error: unknown,
+    allowFreshKey: boolean,
+  ): Promise<void> {
+    if (generation !== current || lifetime.signal.aborted) return;
+    if (current.controller.signal.aborted) {
+      // Stopped by the visitor: the run may not have reported its own cancellation.
+      if (!current.settled) dispatch({ type: "run.cancelled", key: turn.key });
+      return;
+    }
+    const code = codeOf(error);
+    if (current.runId || current.settled) {
+      dispatch({ type: "run.interrupted", key: turn.key });
+      return;
+    }
+    if (code === "idempotency_conflict" && allowFreshKey) return resendWithFreshKey(turn, code);
+    await refuse(turn, code);
+  }
+
+  /** The interrupted attempt ended as failed server-side: resend under a new key. */
+  function resendWithFreshKey(turn: Turn, code: ErrorCode): Promise<void> {
+    generation = null;
+    const fresh = { ...turn, key: runtime.id() };
+    dispatch({ type: "turn.refused", key: turn.key, code });
+    dispatch({ type: "turn.submitted", turn: fresh, question: null });
+    return run(fresh, false);
+  }
+
+  async function refuse(turn: Turn, code: ErrorCode): Promise<void> {
+    dispatch({ type: "turn.refused", key: turn.key, code });
+    if (code === "session_expired" || code === "csrf_failed") {
+      generation = null;
+      await open(code === "session_expired");
     }
   }
 

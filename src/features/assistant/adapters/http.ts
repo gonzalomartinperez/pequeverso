@@ -6,7 +6,7 @@
  * a host-only, HttpOnly, SameSite=Lax cookie on its own host (same-site with the storefront). The
  * CSRF token lives only in this closure: never in storage, URLs or logs.
  */
-import { AssistantError, type AssistantTransport } from "../application/ports.ts";
+import { AssistantError, type AssistantTransport, type SendInput } from "../application/ports.ts";
 import { ERROR_CODES, type ErrorCode, type RunEvent } from "../domain/models.ts";
 import { readSse, StreamProtocolError, type WireEvent } from "./sse.ts";
 import { PayloadError, parseErrorBody, parseSession } from "./validate.ts";
@@ -58,6 +58,54 @@ function toRunEvent(event: WireEvent): RunEvent | null {
 /** Optional native response profile; omitted by generic legacy clients. Captured once per transport. */
 export type ResponseProfile = { readonly responseLanguage?: "es" };
 
+/** One fetch with the shared options; a failure that is not the caller's abort is a retryable network error. */
+async function fetchOrNetworkError(
+  fetcher: typeof fetch,
+  url: string,
+  signal: AbortSignal,
+  init: RequestInit,
+): Promise<Response> {
+  try {
+    return await fetcher(url, {
+      ...init,
+      signal,
+      credentials: "include",
+      cache: "no-store",
+    });
+  } catch (error) {
+    if (signal.aborted) throw error;
+    throw new AssistantError("network", true);
+  }
+}
+
+/** Streams the SSE body into run events; a non-SSE body or a malformed stream is a protocol error. */
+async function readRunEvents(
+  response: Response,
+  signal: AbortSignal,
+  onEvent: (event: RunEvent) => void,
+): Promise<"terminal" | "eof"> {
+  if (!response.body || !response.headers.get("content-type")?.startsWith("text/event-stream")) {
+    await response.body?.cancel().catch(() => {});
+    throw new AssistantError("protocol");
+  }
+  try {
+    const terminal = await readSse(
+      response.body,
+      (event) => {
+        const runEvent = toRunEvent(event);
+        if (runEvent) onEvent(runEvent);
+      },
+      signal,
+    );
+    return terminal ? "terminal" : "eof";
+  } catch (error) {
+    if (signal.aborted) throw error;
+    if (error instanceof StreamProtocolError || error instanceof PayloadError)
+      throw new AssistantError("protocol");
+    throw new AssistantError("network", true);
+  }
+}
+
 export function createHttpTransport(
   base = "",
   fetcher: typeof fetch = fetch,
@@ -74,29 +122,31 @@ export function createHttpTransport(
     signal: AbortSignal,
     init: RequestInit = {},
   ): Promise<Response> {
-    let response: Response;
-    try {
-      response = await fetcher(`${base}${path}`, {
-        ...init,
-        signal,
-        credentials: "include",
-        cache: "no-store",
-        headers: {
-          ...(init.body ? { "Content-Type": "application/json" } : {}),
-          ...(csrf && init.method && init.method !== "GET" ? { "X-CSRF-Token": csrf } : {}),
-          ...init.headers,
-        },
-      });
-    } catch (error) {
-      if (signal.aborted) throw error;
-      throw new AssistantError("network", true);
-    }
+    const response = await fetchOrNetworkError(fetcher, `${base}${path}`, signal, {
+      ...init,
+      headers: {
+        ...(init.body ? { "Content-Type": "application/json" } : {}),
+        ...(csrf && init.method && init.method !== "GET" ? { "X-CSRF-Token": csrf } : {}),
+        ...init.headers,
+      },
+    });
     if (!response.ok) {
       const error = await errorFrom(response);
       if (error.code === "session_expired") csrf = null;
       throw error;
     }
     return response;
+  }
+
+  // Pre-v1.1 APIs reject unknown body fields, so each hint is sent only when advertised.
+  function messageBody({ content, page, locale, context }: SendInput) {
+    return {
+      content,
+      page,
+      ...(acceptsLocale ? { locale: responseLanguage ?? locale } : {}),
+      ...(responseLanguage ? { response_language: responseLanguage } : {}),
+      ...(acceptsContext && context ? { context } : {}),
+    };
   }
 
   return {
@@ -128,45 +178,16 @@ export function createHttpTransport(
       await response.body?.cancel().catch(() => {});
       csrf = null;
     },
-    async send({ content, page, key, locale, context }, signal, onEvent) {
+    async send(input, signal, onEvent) {
       // A native Spanish profile never silently downgrades or generates against an old API.
       if (responseLanguage && !acceptsResponseLanguage) throw new AssistantError("protocol");
-      // Pre-v1.1 APIs reject unknown body fields, so the hint is sent only when advertised.
-      const body = {
-        content,
-        page,
-        ...(acceptsLocale ? { locale: responseLanguage ?? locale } : {}),
-        ...(responseLanguage ? { response_language: responseLanguage } : {}),
-        ...(acceptsContext && context ? { context } : {}),
-      };
+      const body = messageBody(input);
       const response = await request("/api/v1/messages", signal, {
         method: "POST",
-        headers: { "Idempotency-Key": key },
+        headers: { "Idempotency-Key": input.key },
         body: JSON.stringify(body),
       });
-      if (
-        !response.body ||
-        !response.headers.get("content-type")?.startsWith("text/event-stream")
-      ) {
-        await response.body?.cancel().catch(() => {});
-        throw new AssistantError("protocol");
-      }
-      try {
-        const terminal = await readSse(
-          response.body,
-          (event) => {
-            const runEvent = toRunEvent(event);
-            if (runEvent) onEvent(runEvent);
-          },
-          signal,
-        );
-        return terminal ? "terminal" : "eof";
-      } catch (error) {
-        if (signal.aborted) throw error;
-        if (error instanceof StreamProtocolError || error instanceof PayloadError)
-          throw new AssistantError("protocol");
-        throw new AssistantError("network", true);
-      }
+      return readRunEvents(response, signal, onEvent);
     },
     async cancelRun(runId, signal) {
       const response = await request(`/api/v1/runs/${encodeURIComponent(runId)}/cancel`, signal, {
