@@ -32,7 +32,7 @@ export function PackVisual({ variant, hero, cards, caption, priority = false, cl
     <div
       data-slot="pack-visual"
       className={cn(
-        "relative isolate mx-auto w-full max-w-[34rem]",
+        "relative isolate mx-auto w-full max-w-136",
         variant === "upsell" ? "aspect-[10/11]" : "aspect-[5/4]",
         className,
       )}

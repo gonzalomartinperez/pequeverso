@@ -47,7 +47,7 @@ export function DownsellHero({ product }: Props) {
           hero={media.hero}
           cards={covers.slice(0, 4)}
           caption={copy.downsell.proof.replace(/^[^:]+:\s*/, "")}
-          className="max-w-[26rem] lg:[grid-area:visual] lg:max-w-[34rem]"
+          className="max-w-104 lg:[grid-area:visual] lg:max-w-136"
         />
         <div className="grid gap-6 lg:[grid-area:facts]">
           <OfferPrice

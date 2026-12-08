@@ -64,7 +64,7 @@ export function HomeHero() {
           {copy.hero.doors}
           <span aria-hidden="true" className="h-px w-8 bg-navy/20 cq-sm:w-14" />
         </h2>
-        <div className="relative mx-auto max-w-[68rem]">
+        <div className="relative mx-auto max-w-272">
           <DoorsOrbit />
           <ul
             className="relative grid grid-cols-1 gap-3 cq-xs:grid-cols-2 cq-md:gap-5 cq-lg:gap-7"
@@ -80,7 +80,7 @@ export function HomeHero() {
         </div>
         <p
           id={DISCLOSURE_ID}
-          className="mx-auto mt-3 max-w-[68rem] text-center text-tiny text-pretty text-subtle cq-xs:text-end"
+          className="mx-auto mt-3 max-w-272 text-center text-tiny text-pretty text-subtle cq-xs:text-end"
         >
           {feeding.name} · {hubCopy.feeding.disclosure}
         </p>
@@ -103,8 +103,8 @@ function DoorsOrbit() {
           <Sparkle className="block size-7 text-gold drop-shadow-[0_0_10px_oklch(0.8908_0.1645_93.89/80%)] cq-md:size-9" />
         </Float>
       </div>
-      <div className="planet-turquoise absolute bottom-[-0.375rem] left-[22%] hidden size-3 rounded-full cq-md:block" />
-      <div className="planet-gold absolute top-[30%] right-[-0.375rem] hidden size-3 rounded-full cq-md:block" />
+      <div className="planet-turquoise absolute -bottom-1.5 left-[22%] hidden size-3 rounded-full cq-md:block" />
+      <div className="planet-gold absolute top-[30%] -right-1.5 hidden size-3 rounded-full cq-md:block" />
     </div>
   );
 }

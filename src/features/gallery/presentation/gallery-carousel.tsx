@@ -243,7 +243,7 @@ export function GalleryCarousel({
     <ZoomContext.Provider value={open}>
       <section
         data-slot="page-gallery"
-        className="cq mx-auto grid w-full max-w-[52rem] gap-4"
+        className="cq mx-auto grid w-full max-w-208 gap-4"
         aria-roledescription="carrusel"
         aria-label={label}
       >

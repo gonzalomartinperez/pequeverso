@@ -44,7 +44,7 @@ export function ResourceBento({ resources, total }: Props) {
           <div
             className={cn(
               COVER,
-              "relative mx-auto w-full max-w-[26rem] rotate-[-1.5deg] border-4 border-white/90 shadow-lg",
+              "relative mx-auto w-full max-w-104 rotate-[-1.5deg] border-4 border-white/90 shadow-lg",
             )}
           >
             <MediaImage

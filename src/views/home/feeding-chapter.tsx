@@ -127,7 +127,7 @@ function FeedingHow() {
       caption={copy.illustrative}
       extra={
         <figure className="on-light grid overflow-hidden rounded-2xl bg-[linear-gradient(160deg,var(--pv-cream),var(--pv-peach))] shadow-float cq-md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-          <div className="relative min-h-0 [&_img]:aspect-[4/3] [&_img]:h-auto [&_img]:w-full [&_img]:object-cover cq-md:min-h-[24rem] cq-md:[&_img]:absolute cq-md:[&_img]:inset-0 cq-md:[&_img]:aspect-auto cq-md:[&_img]:size-full">
+          <div className="relative min-h-0 [&_img]:aspect-[4/3] [&_img]:h-auto [&_img]:w-full [&_img]:object-cover cq-md:min-h-96 cq-md:[&_img]:absolute cq-md:[&_img]:inset-0 cq-md:[&_img]:aspect-auto cq-md:[&_img]:size-full">
             <MediaImage id={course.media.menu} sizes="(min-width: 768px) 46vw, 92vw" />
           </div>
           <figcaption className="grid content-center gap-3 p-6 cq-sm:p-10">

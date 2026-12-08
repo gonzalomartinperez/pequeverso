@@ -51,9 +51,9 @@ export function LegalLayout({ title, intro, updatedAt, sections = [], children }
       <div data-slot="legal-layout" className="cq">
         <header className="aurora-sky relative overflow-clip pt-[calc(var(--header-height)+clamp(2.5rem,7vw,5rem))] pb-[clamp(3rem,7vw,5.5rem)]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-            <div className="absolute top-[18%] -right-24 size-[26rem] rounded-full border border-navy/8 max-sm:hidden" />
-            <div className="absolute top-[calc(18%+3.5rem)] right-[calc(-6rem+3.5rem)] size-[19rem] rounded-full border border-dashed border-teal/20 max-sm:hidden" />
-            <div className="planet-gold absolute top-[calc(18%+12.5rem)] right-[19.5rem] size-4 rounded-full max-sm:hidden" />
+            <div className="absolute top-[18%] -right-24 size-104 rounded-full border border-navy/8 max-sm:hidden" />
+            <div className="absolute top-[calc(18%+3.5rem)] right-[calc(-6rem+3.5rem)] size-76 rounded-full border border-dashed border-teal/20 max-sm:hidden" />
+            <div className="planet-gold absolute top-[calc(18%+12.5rem)] right-78 size-4 rounded-full max-sm:hidden" />
           </div>
           <div className="page-container relative grid gap-5 [&>*]:min-w-0">
             <h1 className="max-w-[18ch] text-balance hyphens-auto">{title}</h1>

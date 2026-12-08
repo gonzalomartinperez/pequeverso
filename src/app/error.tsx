@@ -23,11 +23,11 @@ export default function ErrorPage({ error, reset }: Props) {
       className="aurora-cream relative isolate grid min-h-dvh place-items-center overflow-clip px-(--gutter) py-16"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-1">
-        <div className="absolute -top-32 -right-24 size-[28rem] rounded-full bg-[radial-gradient(closest-side,var(--pv-celeste),transparent)]" />
+        <div className="absolute -top-32 -right-24 size-112 rounded-full bg-[radial-gradient(closest-side,var(--pv-celeste),transparent)]" />
         <div className="planet-gold absolute top-[18%] left-[12%] size-5 rounded-full" />
         <div className="absolute top-[calc(18%-1.75rem)] left-[calc(12%-1.75rem)] size-19 rounded-full border border-dashed border-navy/18" />
       </div>
-      <div className="glass grid w-full max-w-[40rem] justify-items-start gap-5 rounded-2xl p-[clamp(1.5rem,5vw,3rem)] shadow-float ring-1 ring-navy/8">
+      <div className="glass grid w-full max-w-160 justify-items-start gap-5 rounded-2xl p-[clamp(1.5rem,5vw,3rem)] shadow-float ring-1 ring-navy/8">
         <Link
           href="/"
           className="font-display text-2xl leading-none font-bold text-navy no-underline"

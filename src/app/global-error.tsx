@@ -16,7 +16,7 @@ export default function GlobalError({
   return (
     <html lang="es">
       <body className="aurora-cream grid min-h-dvh place-items-center px-(--gutter) py-16">
-        <main className="glass grid w-full max-w-[40rem] justify-items-start gap-5 rounded-2xl p-[clamp(1.5rem,5vw,3rem)] shadow-float ring-1 ring-navy/8">
+        <main className="glass grid w-full max-w-160 justify-items-start gap-5 rounded-2xl p-[clamp(1.5rem,5vw,3rem)] shadow-float ring-1 ring-navy/8">
           <p className="font-display text-2xl leading-none font-bold text-navy">pequeverso</p>
           <h1 className="text-balance">Pequeverso no está disponible en este momento.</h1>
           <p className="lead">Vuelve a intentarlo en unos minutos.</p>

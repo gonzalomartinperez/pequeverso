@@ -82,7 +82,7 @@ function LostInSpace() {
   return (
     <div
       aria-hidden="true"
-      className="relative mx-auto aspect-square w-full max-w-[min(20rem,80vw)] cq-md:max-w-[30rem]"
+      className="relative mx-auto aspect-square w-full max-w-[min(20rem,80vw)] cq-md:max-w-120"
     >
       <div className="sky-nebula absolute inset-[8%] overflow-hidden rounded-full border-8 border-white/70 shadow-float">
         <div className="absolute inset-0 opacity-80" style={STARS} />

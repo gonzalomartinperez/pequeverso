@@ -60,7 +60,7 @@ export function UpsellHero({ product, counters }: Props) {
           cards={covers.slice(1, 3)}
           caption={`${composition.pdfCount} PDF · ${composition.pageCount} páginas`}
           priority
-          className="max-w-[26rem] lg:[grid-area:visual] lg:max-w-[34rem]"
+          className="max-w-104 lg:[grid-area:visual] lg:max-w-136"
         />
         <div className="cq grid gap-6 lg:[grid-area:facts]">
           <ul

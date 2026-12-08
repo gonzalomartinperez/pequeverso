@@ -36,14 +36,14 @@ export function ClosingBand() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <Float
           range={12}
-          className="absolute top-[4%] -left-[6%] hidden w-[22rem] opacity-90 cq-lg:block"
+          className="absolute top-[4%] -left-[6%] hidden w-88 opacity-90 cq-lg:block"
         >
           <MediaImage id="gf.cutout.elementos" sizes="352px" alt="" className="h-auto w-full" />
         </Float>
         <Float
           delay={3}
           range={12}
-          className="absolute top-[6%] -right-[4%] hidden w-[17rem] cq-lg:block"
+          className="absolute top-[6%] -right-[4%] hidden w-68 cq-lg:block"
         >
           <MediaImage id={course.media.planet} sizes="272px" alt="" className="h-auto w-full" />
         </Float>
@@ -55,7 +55,7 @@ export function ClosingBand() {
         </h2>
         <p className="lead max-w-[44ch] text-pretty">{c.text}</p>
         <ul
-          className="mt-4 grid w-full max-w-[60rem] grid-cols-1 gap-4 text-start cq-md:grid-cols-2 cq-md:gap-6"
+          className="mt-4 grid w-full max-w-240 grid-cols-1 gap-4 text-start cq-md:grid-cols-2 cq-md:gap-6"
           role="list"
         >
           <li data-reveal="" style={{ "--i": 0 } as CSSProperties}>

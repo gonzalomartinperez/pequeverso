@@ -50,10 +50,7 @@ export default function SoportePage() {
                 </a>
               </p>
             </div>
-            <div
-              aria-hidden="true"
-              className="relative mx-auto hidden w-full max-w-[22rem] lg:block"
-            >
+            <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-88 lg:block">
               <div className="absolute inset-x-[6%] top-[14%] bottom-[8%] rounded-t-[999px] bg-[linear-gradient(180deg,var(--pv-celeste),var(--pv-peach))]" />
               <Sparkle className="top-[10%] left-[4%]" size={26} />
               <Sparkle className="top-[34%] right-[2%]" size={16} />

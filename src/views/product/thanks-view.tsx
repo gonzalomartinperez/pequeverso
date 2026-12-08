@@ -23,7 +23,7 @@ const HERO_CUTOUT = "gf.cutout.tablet";
 
 function SectionHeading({ id, kicker, title }: { id: string; kicker: string; title: string }) {
   return (
-    <header className="mx-auto mb-10 grid max-w-[44rem] justify-items-center gap-4 text-center md:mb-14">
+    <header className="mx-auto mb-10 grid max-w-176 justify-items-center gap-4 text-center md:mb-14">
       <Kicker>{kicker}</Kicker>
       <h2 id={id}>
         <AccentText text={title} />
@@ -109,7 +109,7 @@ export function ThanksPage({ product }: Props) {
               ))}
             </ul>
           </div>
-          <div aria-hidden="true" className="relative mx-auto w-full max-w-[36rem]">
+          <div aria-hidden="true" className="relative mx-auto w-full max-w-144">
             <div className="absolute inset-[6%_10%] -z-0 rounded-full bg-[radial-gradient(circle,oklch(0.96_0.04_187),oklch(0.9_0.05_230/0.6)_50%,transparent_72%)]" />
             <Sparkle className="top-[4%] left-[14%]" size={28} />
             <Sparkle className="right-[8%] bottom-[18%]" size={18} />
@@ -188,7 +188,7 @@ export function ThanksPage({ product }: Props) {
         className="aurora-blue defer-render relative section-pad"
       >
         <div className="page-container grid grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
-          <figure className="relative mx-auto w-full max-w-[36rem] pb-10 lg:order-2">
+          <figure className="relative mx-auto w-full max-w-144 pb-10 lg:order-2">
             <div className="overflow-hidden rounded-2xl border-[6px] border-white shadow-float [&_img]:block [&_img]:h-auto [&_img]:w-full [&_img]:object-cover">
               <MediaImage id={PRINT_PHOTO} sizes="(min-width: 1024px) 560px, 92vw" />
             </div>
@@ -270,7 +270,7 @@ export function ThanksPage({ product }: Props) {
               </li>
             ))}
           </ul>
-          <div className="mx-auto mt-10 grid max-w-[60rem] grid-cols-1 gap-4 rounded-2xl bg-navy p-6 text-center sm:p-8 on-navy">
+          <div className="mx-auto mt-10 grid max-w-240 grid-cols-1 gap-4 rounded-2xl bg-navy p-6 text-center sm:p-8 on-navy">
             <p className="text-on-navy">
               {copy.help.contact} <a href={`mailto:${site.supportEmail}`}>{site.supportEmail}</a> ·
               Reembolsos: <a href={hotmart.refunds}>refund.hotmart.com</a> ({guaranteeDays} días).

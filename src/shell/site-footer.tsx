@@ -102,7 +102,7 @@ export function Footer({ hub = false }: { hub?: boolean } = {}) {
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-1">
         <div className="absolute inset-0 opacity-80" style={STARS} />
-        <div className="absolute -top-40 left-[12%] size-[28rem] rounded-full bg-[radial-gradient(closest-side,oklch(0.8521_0.0956_187.2/12%),transparent)]" />
+        <div className="absolute -top-40 left-[12%] size-112 rounded-full bg-[radial-gradient(closest-side,oklch(0.8521_0.0956_187.2/12%),transparent)]" />
         <div className="planet-gold absolute top-14 right-[7%] size-3 rounded-full opacity-90 shadow-glow" />
         <div className="absolute top-8 right-[calc(7%-2.25rem)] size-21 rounded-full border border-white/12" />
       </div>

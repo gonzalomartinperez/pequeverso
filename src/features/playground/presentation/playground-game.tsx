@@ -334,7 +334,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
       </div>
 
       <div
-        className={cx("pv-play-page", "relative mx-auto w-full max-w-[26rem] py-3")}
+        className={cx("pv-play-page", "relative mx-auto w-full max-w-104 py-3")}
         data-done={done ? "" : undefined}
       >
         <div

@@ -14,7 +14,7 @@ export function ComplementSection({ copy }: Props) {
       className="aurora-cream relative section-pad"
     >
       <div className="page-container grid grid-cols-1 gap-10 md:gap-14">
-        <header className="mx-auto grid max-w-[44rem] justify-items-center gap-4 text-center">
+        <header className="mx-auto grid max-w-176 justify-items-center gap-4 text-center">
           <Kicker>{copy.kicker}</Kicker>
           <h2 id="complemento-title">
             <AccentText text={copy.title} />

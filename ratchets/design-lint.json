@@ -1,6 +1,6 @@
 {
   "metric": "design-lint",
-  "measuredAt": "2026-11-14",
+  "measuredAt": "2026-12-08",
   "commit": "edfb878",
   "source": "tests/unit/design-lint.test.ts; new findings are 0, the frozen legacy list may only shrink",
   "values": [
@@ -48,7 +48,7 @@
     },
     {
       "key": "legacy-exceptions:spacing-radius",
-      "value": 180,
+      "value": 140,
       "unit": "values",
       "direction": "max"
     },

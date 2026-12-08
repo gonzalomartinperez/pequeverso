@@ -53,7 +53,7 @@ export function HowBand({
       aria-labelledby={`${id}-title`}
       className="cq relative bg-cream px-3 pt-24 pb-(--section-pad) cq-sm:px-5 cq-lg:pt-32"
     >
-      <div className="on-navy relative mx-auto max-w-[88rem] rounded-2xl cq-lg:rounded-[3rem]">
+      <div className="on-navy relative mx-auto max-w-352 rounded-2xl cq-lg:rounded-[3rem]">
         <div
           aria-hidden="true"
           className="sky-nebula absolute inset-0 overflow-hidden rounded-[inherit] shadow-[0_40px_90px_-40px_oklch(0.3175_0.1094_256.25/70%)]"

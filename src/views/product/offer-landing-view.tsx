@@ -49,7 +49,7 @@ function Heading({
   lead?: string | undefined;
 }) {
   return (
-    <header className="mx-auto mb-10 grid max-w-[46rem] justify-items-center gap-4 text-center md:mb-14">
+    <header className="mx-auto mb-10 grid max-w-184 justify-items-center gap-4 text-center md:mb-14">
       <Kicker>{kicker}</Kicker>
       <h2 id={id}>
         <AccentText text={title} />

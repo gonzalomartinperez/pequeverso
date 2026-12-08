@@ -40,7 +40,7 @@ export function DecisionBand({ product }: Props) {
       <div className="page-container relative grid items-center gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
         <div className="relative order-2 grid justify-items-center gap-8 lg:order-1 lg:justify-items-start">
           {cover ? (
-            <div className="relative hidden w-full max-w-[22rem] md:block" aria-hidden="true">
+            <div className="relative hidden w-full max-w-88 md:block" aria-hidden="true">
               <div className="absolute inset-[12%] rounded-full bg-turquoise/25 blur-3xl" />
               <Float rotate={-5} range={10}>
                 <span className="block overflow-hidden rounded-xl border-4 border-white/90 shadow-[0_40px_80px_-24px_oklch(0.08_0.05_256/0.8)] [&_img]:block [&_img]:h-auto [&_img]:w-full [&_img]:object-cover">
@@ -51,7 +51,7 @@ export function DecisionBand({ product }: Props) {
               <Sparkle className="bottom-8 -left-3" size={18} />
             </div>
           ) : null}
-          <ul className="grid w-full max-w-[26rem] gap-3">
+          <ul className="grid w-full max-w-104 gap-3">
             {notes.map(({ icon: NoteIcon, label }) => (
               <li
                 key={label}

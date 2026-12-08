@@ -160,7 +160,7 @@ export function ProductStory({
       <div
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute -z-1 size-[28rem] rounded-full opacity-60",
+          "pointer-events-none absolute -z-1 size-112 rounded-full opacity-60",
           tone.glow,
           mediaFirst ? "-bottom-40 -left-40" : "-bottom-40 -right-40",
         )}
@@ -181,7 +181,7 @@ export function StoryStage({
 }) {
   const tone = NEED_TONE[need];
   return (
-    <figure className="relative mx-auto w-full max-w-[36rem]">
+    <figure className="relative mx-auto w-full max-w-144">
       <div
         className={cn(
           "relative aspect-square overflow-hidden rounded-2xl shadow-float ring-1 ring-white",

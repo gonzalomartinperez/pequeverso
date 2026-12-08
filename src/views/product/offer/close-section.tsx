@@ -28,7 +28,7 @@ export function CloseSection({ copy }: Props) {
       />
       <Sparkle className="top-[18%] left-[16%]" size={26} />
       <div className="page-container relative">
-        <div className="glass-dark mx-auto grid max-w-[46rem] justify-items-center gap-5 rounded-2xl px-6 py-10 text-center sm:px-12 sm:py-14">
+        <div className="glass-dark mx-auto grid max-w-184 justify-items-center gap-5 rounded-2xl px-6 py-10 text-center sm:px-12 sm:py-14">
           <Kicker tone="dark">{copy.kicker}</Kicker>
           <h2 id="cierre-title" className="text-balance">
             <AccentText text={copy.title} tone="dark" />
