@@ -6,122 +6,153 @@ type Receiver = {
   exposure(section: string): void;
   click(section: string, x: number, y: number): void;
 };
-/** Only reviewed public sections and their heading sentinels. Never read text, forms or URLs. */
-export function observePublicSections(
-  view: Window & typeof globalThis,
-  route: Route,
+type Binding = { section: string; region: HTMLElement; visible: boolean };
+type Observed = {
+  alive: boolean;
+  pending: Map<Element, number>;
+  qualified: Set<Element>;
+  bindings: Map<Element, Binding>;
+};
+type View = Window & typeof globalThis;
+
+const hiddenOrExcluded = (element: Element) =>
+  Boolean(element.closest(excluded) || element.closest('[aria-hidden="true"]'));
+
+/** Rendered with at least half of its box inside the viewport. */
+function mostlyOnScreen(view: View, target: Element): boolean {
+  const style = view.getComputedStyle(target),
+    bounds = target.getBoundingClientRect();
+  const width = Math.max(0, Math.min(bounds.right, view.innerWidth) - Math.max(bounds.left, 0));
+  const height = Math.max(0, Math.min(bounds.bottom, view.innerHeight) - Math.max(bounds.top, 0));
+  const rendered =
+    style.visibility !== "hidden" &&
+    style.display !== "none" &&
+    bounds.width > 0 &&
+    bounds.height > 0;
+  return rendered && (width * height) / (bounds.width * bounds.height) >= 0.5;
+}
+
+/** Called once a heading stayed visible: reports the exposure only if it still qualifies. */
+function qualifyExposure(
+  view: View,
+  state: Observed,
   receiver: Receiver,
-) {
-  const document = view.document,
-    pending = new Map<Element, number>(),
-    qualified = new Set<Element>();
-  const bindings = new Map<Element, { section: string; region: HTMLElement; visible: boolean }>();
-  let alive = true;
-  const observer = view.IntersectionObserver
-    ? new view.IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            const binding = bindings.get(entry.target);
-            if (!binding) continue;
-            binding.visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
-            const old = pending.get(entry.target);
-            if (old !== undefined) {
-              view.clearTimeout(old);
-              pending.delete(entry.target);
-            }
-            if (
-              !alive ||
-              !binding.visible ||
-              qualified.has(entry.target) ||
-              document.visibilityState !== "visible"
-            )
-              continue;
-            const timer = view.setTimeout(() => {
-              if (pending.get(entry.target) !== timer) return;
-              pending.delete(entry.target);
-              const target = entry.target;
-              if (
-                !alive ||
-                !binding.visible ||
-                !target.isConnected ||
-                !binding.region.contains(target) ||
-                document.visibilityState !== "visible" ||
-                target.closest(excluded) ||
-                target.closest('[aria-hidden="true"]')
-              )
-                return;
-              const style = view.getComputedStyle(target),
-                bounds = target.getBoundingClientRect();
-              const width = Math.max(
-                0,
-                Math.min(bounds.right, view.innerWidth) - Math.max(bounds.left, 0),
-              );
-              const height = Math.max(
-                0,
-                Math.min(bounds.bottom, view.innerHeight) - Math.max(bounds.top, 0),
-              );
-              if (
-                style.visibility === "hidden" ||
-                style.display === "none" ||
-                bounds.width <= 0 ||
-                bounds.height <= 0 ||
-                (width * height) / (bounds.width * bounds.height) < 0.5
-              )
-                return;
-              qualified.add(target);
-              receiver.exposure(binding.section);
-            }, 500);
-            pending.set(entry.target, timer);
-          }
-        },
-        { threshold: [0, 0.5, 1] },
-      )
-    : undefined;
+  target: Element,
+  binding: Binding,
+): void {
+  state.pending.delete(target);
+  const stillShown =
+    state.alive &&
+    binding.visible &&
+    target.isConnected &&
+    binding.region.contains(target) &&
+    view.document.visibilityState === "visible" &&
+    !hiddenOrExcluded(target);
+  if (!stillShown || !mostlyOnScreen(view, target)) return;
+  state.qualified.add(target);
+  receiver.exposure(binding.section);
+}
+
+function onIntersection(
+  view: View,
+  state: Observed,
+  receiver: Receiver,
+  entries: IntersectionObserverEntry[],
+): void {
+  for (const entry of entries) {
+    const binding = state.bindings.get(entry.target);
+    if (!binding) continue;
+    binding.visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+    const old = state.pending.get(entry.target);
+    if (old !== undefined) {
+      view.clearTimeout(old);
+      state.pending.delete(entry.target);
+    }
+    if (
+      !state.alive ||
+      !binding.visible ||
+      state.qualified.has(entry.target) ||
+      view.document.visibilityState !== "visible"
+    )
+      continue;
+    const timer = view.setTimeout(() => {
+      if (state.pending.get(entry.target) !== timer) return;
+      qualifyExposure(view, state, receiver, entry.target, binding);
+    }, 500);
+    state.pending.set(entry.target, timer);
+  }
+}
+
+/** The approved section a trusted primary click landed in, or null (excluded, hidden, unknown). */
+function clickedSection(view: View, route: Route, event: MouseEvent): HTMLElement | null {
+  if (
+    !event.isTrusted ||
+    event.button !== 0 ||
+    event.detail < 1 ||
+    view.document.visibilityState !== "visible"
+  )
+    return null;
+  const inExcluded = event
+    .composedPath()
+    .some(
+      (node) =>
+        node instanceof view.Element && (node.matches(excluded) || node.tagName.includes("-")),
+    );
+  const target = event.target;
+  if (inExcluded || !(target instanceof view.Element)) return null;
+  // Nested unrelated IDs cannot broaden the exact approved section registry.
+  let section: HTMLElement | null = target.closest<HTMLElement>("[id]");
+  while (section && !sectionAllowed(route, section.id))
+    section = section.parentElement?.closest<HTMLElement>("[id]") ?? null;
+  return section && !hiddenOrExcluded(section) ? section : null;
+}
+
+/** Binds the heading sentinel of every reviewed section of the route. */
+function bindSections(
+  view: View,
+  route: Route,
+  state: Observed,
+  observer: IntersectionObserver | undefined,
+): void {
   for (const section of profile[route]) {
-    const region = document.getElementById(section);
-    if (!region || region.closest(excluded) || region.closest('[aria-hidden="true"]')) continue;
+    const region = view.document.getElementById(section);
+    if (!region || hiddenOrExcluded(region)) continue;
     // Heading visibility is a bounded exposure sentinel, not proof the whole section was read.
     const target = region.querySelector<HTMLElement>("h1,h2");
     if (!target || target.closest(excluded)) continue;
-    bindings.set(target, { section, region, visible: false });
+    state.bindings.set(target, { section, region, visible: false });
     observer?.observe(target);
   }
+}
+
+/** Only reviewed public sections and their heading sentinels. Never read text, forms or URLs. */
+export function observePublicSections(view: View, route: Route, receiver: Receiver) {
+  const document = view.document;
+  const state: Observed = {
+    alive: true,
+    pending: new Map(),
+    qualified: new Set(),
+    bindings: new Map(),
+  };
+  const observer = view.IntersectionObserver
+    ? new view.IntersectionObserver((entries) => onIntersection(view, state, receiver, entries), {
+        threshold: [0, 0.5, 1],
+      })
+    : undefined;
+  bindSections(view, route, state, observer);
   const click = (event: MouseEvent) => {
-    if (
-      !alive ||
-      !event.isTrusted ||
-      event.button !== 0 ||
-      event.detail < 1 ||
-      document.visibilityState !== "visible"
-    )
-      return;
-    if (
-      event
-        .composedPath()
-        .some(
-          (node) =>
-            node instanceof view.Element && (node.matches(excluded) || node.tagName.includes("-")),
-        )
-    )
-      return;
-    const target = event.target;
-    if (!(target instanceof view.Element)) return;
-    const region = target.closest<HTMLElement>("[id]");
-    // Nested unrelated IDs cannot broaden the exact approved section registry.
-    let section: HTMLElement | null = region;
-    while (section && !sectionAllowed(route, section.id))
-      section = section.parentElement?.closest<HTMLElement>("[id]") ?? null;
-    if (!section || section.closest(excluded) || section.closest('[aria-hidden="true"]')) return;
-    const cell = cellOf(event.clientX, event.clientY, section.getBoundingClientRect());
-    if (cell) receiver.click(section.id, cell.x, cell.y);
+    if (!state.alive) return;
+    const section = clickedSection(view, route, event);
+    const cell = section && cellOf(event.clientX, event.clientY, section.getBoundingClientRect());
+    if (section && cell) receiver.click(section.id, cell.x, cell.y);
   };
   document.addEventListener("click", click, { capture: true, passive: true });
   return () => {
-    alive = false;
+    state.alive = false;
     observer?.disconnect();
-    for (const timer of pending.values()) view.clearTimeout(timer);
-    pending.clear();
-    bindings.clear();
+    for (const timer of state.pending.values()) view.clearTimeout(timer);
+    state.pending.clear();
+    state.bindings.clear();
     document.removeEventListener("click", click, true);
   };
 }
