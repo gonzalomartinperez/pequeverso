@@ -7,7 +7,7 @@ import { defineConfig, devices } from "@playwright/test";
  *
  * Project sets are selected with PW_SET:
  *   pr       chromium at 390 / 768 / 1440 + reduced-motion + iPhone 15 WebKit on the `@journey` tests
- *            (pull-request gate, default)
+ *            + Firefox and WebKit at 390 on the `@xengine` journeys (pull-request gate, default)
  *   nightly  chromium + webkit at 1440 / 1280 / 1024 / 768 / 430 / 390 / 360, plus the iPhone 15
  *            (WebKit) and Pixel 7 (Chromium) device profiles
  * responsive.spec.ts sweeps its own widths (320–1920), so it runs once per engine: in the 1440 project.
@@ -30,11 +30,23 @@ const desktopFirefox = devices["Desktop Firefox"];
 const journeys = /@journey/;
 const specs = {
   functional:
-    /(hub|playground|smoke|csp|a11y|offer-mode|widget|commerce|consent|legal|motion|scene-gating|surfaces|navigation|tracking|lcp|responsive|text-zoom|assistant-disabled|site-analytics-dom|design-gallery)\.spec\.ts/,
+    /(hub|faq|playground|smoke|csp|a11y|offer-mode|widget|commerce|consent|legal|motion|scene-gating|surfaces|navigation|tracking|lcp|responsive|text-zoom|assistant-disabled|site-analytics-dom|design-gallery)\.spec\.ts/,
   /** Frame-time, LoAF and INP specs (M2-2): the mobile project and the reduced-motion lane only. */
   interaction: /interaction\.spec\.ts/,
   visual: /visual\.spec\.ts/,
   prod: /smoke\.spec\.ts/,
+};
+
+/**
+ * Firefox and WebKit at 390 (PR set): the three engine-sensitive specs in full (text zoom, painted
+ * surfaces, site-analytics DOM) plus the cheap deterministic journeys tagged `@xengine` (hub door to
+ * the kit, kit CTA to the Hotmart origin, FAQ toggle, age selector, consent banner and notice).
+ * Playwright matches `grep` against the project, file and title, so the three whole specs stay in
+ * through their file names.
+ */
+const crossEngine = {
+  testMatch: /(text-zoom|surfaces|site-analytics-dom|hub|commerce|consent|motion|faq)\.spec\.ts/,
+  grep: /@xengine|(text-zoom|surfaces|site-analytics-dom)\.spec\.ts/,
 };
 
 const projectSets = {
@@ -42,12 +54,14 @@ const projectSets = {
     {
       name: "firefox-390",
       use: { ...desktopFirefox, viewport: viewport(390) },
-      testMatch: /(text-zoom|surfaces|site-analytics-dom)\.spec\.ts/,
+      testMatch: crossEngine.testMatch,
+      grep: crossEngine.grep,
     },
     {
       name: "webkit-390",
       use: { ...desktopSafari, viewport: viewport(390) },
-      testMatch: /(text-zoom|surfaces|site-analytics-dom)\.spec\.ts/,
+      testMatch: crossEngine.testMatch,
+      grep: crossEngine.grep,
     },
     {
       name: "iphone-15",

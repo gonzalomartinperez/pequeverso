@@ -34,9 +34,9 @@ test("footer cookie control exists and legal links are complete", { tag: "@journ
   }
 });
 
-test("footer control opens a necessary-cookies notice when nothing is configured", async ({
-  page,
-}) => {
+test("footer control opens a necessary-cookies notice when nothing is configured", {
+  tag: "@xengine",
+}, async ({ page }) => {
   test.skip(!!process.env.E2E_EXPECT_CONSENT, "build was configured with a pixel id");
   await page.goto("/");
   // The footer control works after hydration; on the GPU-less WebKit runners a click right after
@@ -52,7 +52,7 @@ test("footer control opens a necessary-cookies notice when nothing is configured
 });
 
 test("consent banner (when configured) offers equal accept, reject and configure actions", {
-  tag: "@journey",
+  tag: ["@journey", "@xengine"],
 }, async ({ page }) => {
   test.skip(!process.env.E2E_EXPECT_CONSENT, "requires a build with NEXT_PUBLIC_META_PIXEL_ID");
   await page.goto("/");

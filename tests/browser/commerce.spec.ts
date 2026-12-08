@@ -27,12 +27,14 @@ async function preventNavigation(page: import("@playwright/test").Page, selector
 }
 
 test("every principal CTA points to the configured checkout with allowlisted params only", {
-  tag: "@journey",
+  tag: ["@journey", "@xengine"],
 }, async ({ page }) => {
   await page.goto(
     "/grafismo-fonetico/?utm_source=tiktok&utm_medium=social&a=aff1&off=EVIL&ref=EVIL&fbclid=abc",
   );
-  // Params are appended after hydration; wait for the first link before reading them all.
+  // Params are appended after hydration; let the page settle (WebKit on GPU-less runners is slow
+  // to hydrate), then wait for the first link before reading them all.
+  await page.waitForLoadState("networkidle");
   await expect(page.locator("a[data-checkout]").first()).toHaveAttribute(
     "href",
     /utm_source=tiktok/,

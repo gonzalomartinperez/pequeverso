@@ -191,7 +191,7 @@ test.describe("page gallery scroller", () => {
 });
 
 test("age selector swaps the featured worksheet and keeps a single h1", {
-  tag: "@journey",
+  tag: ["@journey", "@xengine"],
 }, async ({ page, browserName }) => {
   // Headless WebKit on the runners has no GPU: the swap's view transition paints at a few frames per
   // second and times out intermittently. Chromium covers the swap at every width; the pill's checked
