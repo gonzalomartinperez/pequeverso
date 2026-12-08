@@ -1,5 +1,5 @@
 {
-  "$comment": "Bytes of every tracked file as `node tools/scorecard/run.ts` measures them (statSync follows the .claude/skills symlinks), on develop f3704dc plus M2-5c: region visual baselines (30 PNGs) replace the 31.2 MB of full-page PNGs; the largest tracked file is now a 1.8 MB video. Ceilings: may only fall. M4-4 (2026-11-15): 77 October evidence screenshots (20.1 MB) archived to the evidence-2026-10 release (docs/verification/ARCHIVE-2026-10.md); measured 45102735 bytes, ceiling 45300000. M6-1 (2026-12-05): the nightly measured 45304005 on develop, over the ceiling; the four audit JSON files under docs/master-plan/audit (three Lighthouse reports and the Playwright results) were minified without changing any value (-217 KB, content identical as parsed JSON); measured 45087299 bytes, ceiling 45125000 (37 KB margin for open docs PRs).",
+  "$comment": "Bytes of every tracked file as `node tools/scorecard/run.ts` measures them (statSync follows the .claude/skills symlinks), on develop f3704dc plus M2-5c: region visual baselines (30 PNGs) replace the 31.2 MB of full-page PNGs; the largest tracked file is now a 1.8 MB video. Ceilings: may only fall. M4-4 (2026-11-15): 77 October evidence screenshots (20.1 MB) archived to the evidence-2026-10 release (docs/verification/ARCHIVE-2026-10.md); measured 45102735 bytes, ceiling 45300000. M6-1 (2026-12-05): the nightly measured 45304005 on develop, over the ceiling; the four audit JSON files under docs/master-plan/audit (three Lighthouse reports and the Playwright results) were minified without changing any value (-217 KB, content identical as parsed JSON); measured 45087299 bytes, ceiling 45125000 (37 KB margin for open docs PRs). M6 (2026-12-08): the 29 visual baselines were regenerated in the pinned image (the M5 layout had made them stale) and recompressed losslessly (sharp, palette off, pixel-identical); measured 44610074 bytes, ceiling 44700000.",
   "metric": "repo-size",
   "measuredAt": "2026-12-05",
   "commit": "28ccd59",
@@ -7,7 +7,7 @@
   "values": [
     {
       "key": "tracked bytes",
-      "value": 45125000,
+      "value": 44700000,
       "unit": "bytes",
       "direction": "max"
     },

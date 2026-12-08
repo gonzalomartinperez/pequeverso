@@ -60,6 +60,22 @@ adds an entry under `## [Unreleased]` in `CHANGELOG.md`; a release is a version-
 (`docs/deployment.md`, ADR-0018). Releases to `main` follow `.claude/skills/prepare-delivery/SKILL.md`
 and need the owner's approval each time.
 
+The pull request template is the standard one (byte-matched, see `docs/master-plan/standards.md` section 5), so the
+site-specific review checklist lives here. Before asking for review, confirm that the change keeps these
+true, or says why not:
+
+- `npm run check` and `npm run build` (the standalone production build) pass locally or in CI.
+- Keyboard, focus and reduced-motion are reviewed where the change is interactive.
+- Hotmart still owns payment, delivery and refunds; no `InitiateCheckout` or `Purchase` event is emitted.
+- Prices, guarantee, checkout URL and other facts come from `config/`, not from copy.
+- The native assistant stays disabled (`npm run check:assistant-disabled`).
+- No secrets, originals, product files or customer data are committed.
+
+Security reports follow [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting). What the one
+server endpoint (the Meta Conversions API relay) and the consent gate can leak is described in
+[docs/reference/threat-model.md](docs/reference/threat-model.md); the mailbox for reports that cannot use
+GitHub is the one in `public/.well-known/security.txt`.
+
 ## Agent skills
 
 Canonical site skills live once in `.agents/skills/<name>/SKILL.md`. `.claude/skills/<name>` are

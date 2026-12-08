@@ -52,57 +52,89 @@ function text(value: unknown): string {
   return value;
 }
 
+function requireSpecPosition(spec: Record<string, unknown>): void {
+  if (
+    !Number.isInteger(spec.line) ||
+    Number(spec.line) < 1 ||
+    !Number.isInteger(spec.column) ||
+    Number(spec.column) < 1
+  )
+    throw new Error("Invalid spec position");
+}
+
+function requireTestShape(spec: Record<string, unknown>, test: Record<string, unknown>): void {
+  if (spec.id !== undefined && typeof spec.id !== "string")
+    throw new Error("Invalid spec identity");
+  if (
+    test.repeatEachIndex !== undefined &&
+    (!Number.isInteger(test.repeatEachIndex) || Number(test.repeatEachIndex) < 0)
+  )
+    throw new Error("Invalid repeat identity");
+}
+
+function testIdentity(
+  suite: Suite,
+  spec: Record<string, unknown>,
+  test: Record<string, unknown>,
+  titles: string[],
+): { project: string; identity: string } {
+  const project = text(test.projectName);
+  if (!(projects[suite] as readonly string[]).includes(project))
+    throw new Error("Unexpected project/configuration");
+  requireTestShape(spec, test);
+  const identity = JSON.stringify([
+    suite,
+    project,
+    text(spec.file),
+    spec.line,
+    spec.column,
+    ...titles,
+    text(spec.title),
+    spec.id ?? null,
+    test.repeatEachIndex ?? 0,
+  ]);
+  return { project, identity };
+}
+
+function specIdentities(
+  suite: Suite,
+  value: unknown,
+  titles: string[],
+  observed: Set<string>,
+): string[] {
+  const spec = object(value);
+  text(spec.file);
+  requireSpecPosition(spec);
+  return list(spec.tests).map((value) => {
+    const { project, identity } = testIdentity(suite, spec, object(value), titles);
+    observed.add(project);
+    return identity;
+  });
+}
+
+function visitSuite(
+  suite: Suite,
+  value: unknown,
+  parents: string[],
+  identities: string[],
+  observed: Set<string>,
+): void {
+  const branch = object(value);
+  const title = typeof branch.title === "string" ? branch.title : "";
+  const titles = [...parents, title];
+  for (const spec of list(branch.specs ?? []))
+    identities.push(...specIdentities(suite, spec, titles, observed));
+  for (const child of list(branch.suites ?? []))
+    visitSuite(suite, child, titles, identities, observed);
+}
+
 export function testIdentities(value: unknown, suite: Suite, complete = false): string[] {
   const report = object(value);
   if (report.errors !== undefined && list(report.errors).length)
     throw new Error("Inventory contains errors");
   const identities: string[] = [];
   const observed = new Set<string>();
-  function visit(value: unknown, parents: string[]): void {
-    const branch = object(value);
-    const title = typeof branch.title === "string" ? branch.title : "";
-    const titles = [...parents, title];
-    for (const value of list(branch.specs ?? [])) {
-      const spec = object(value);
-      const file = text(spec.file);
-      if (
-        !Number.isInteger(spec.line) ||
-        Number(spec.line) < 1 ||
-        !Number.isInteger(spec.column) ||
-        Number(spec.column) < 1
-      )
-        throw new Error("Invalid spec position");
-      for (const value of list(spec.tests)) {
-        const test = object(value);
-        const project = text(test.projectName);
-        if (!(projects[suite] as readonly string[]).includes(project))
-          throw new Error("Unexpected project/configuration");
-        observed.add(project);
-        if (spec.id !== undefined && typeof spec.id !== "string")
-          throw new Error("Invalid spec identity");
-        if (
-          test.repeatEachIndex !== undefined &&
-          (!Number.isInteger(test.repeatEachIndex) || Number(test.repeatEachIndex) < 0)
-        )
-          throw new Error("Invalid repeat identity");
-        identities.push(
-          JSON.stringify([
-            suite,
-            project,
-            file,
-            spec.line,
-            spec.column,
-            ...titles,
-            text(spec.title),
-            spec.id ?? null,
-            test.repeatEachIndex ?? 0,
-          ]),
-        );
-      }
-    }
-    for (const child of list(branch.suites ?? [])) visit(child, titles);
-  }
-  for (const branch of list(report.suites)) visit(branch, []);
+  for (const branch of list(report.suites)) visitSuite(suite, branch, [], identities, observed);
   if (!identities.length || new Set(identities).size !== identities.length) {
     throw new Error("Empty or duplicated test inventory");
   }

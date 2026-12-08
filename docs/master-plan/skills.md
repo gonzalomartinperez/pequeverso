@@ -18,21 +18,38 @@ All five have frontmatter with name and description only and no `evals/`. None h
 
 | Skill | Core / type | Exists | Plan |
 |---|---|---|---|
-| `implement-task` | core | via `implement-feature` | rename and rewrite: roadmap item to PR through worktree, tests, review chain |
+| `implement-task` | core | via `implement-feature` | **not built** (decision in section 2a): `implement-feature` stays |
 | `review-change` | core | yes | upgrade |
-| `verify-release` | core | via `prepare-delivery` | rewrite |
+| `verify-release` | core | via `prepare-delivery` | **rewritten in place** under the name `prepare-delivery` v1.1.0 (section 2a) |
 | `update-dependencies` | core | no | new: handle the Monday PR (changelogs of `next`, `react`, `typescript`, `tailwindcss`, `zod`, `@playwright/test`, Base UI first; fix breakage on the same branch; keep CI green; never merge) |
 | `write-adr` | core | no | new: MADR 4, index and two-way supersession links |
 | `resume-refactor` | core | no | new: read `RESUME.md`, tracker and `progress.md`, continue the first unchecked item |
 | `score-repo` | core | no | new: run the scorecard tool, compare ratchets, assemble the three-lens evidence pack |
-| `audit-visual` | web | no | new: screenshots 320-1920, engines, states, banner, disabled assistant |
+| `audit-visual` | web | yes (M6) | built: `.agents/skills/audit-visual` with triggers and evals (section 2a) |
 | `audit-accessibility` | web | no | new: axe plus keyboard plus reduced motion plus zoom; the Hotmart iframe exception protocol |
 | `audit-performance` | web | no | new: Lighthouse on the production-config build and live, frame-time, LoAF, third-party-before-consent check |
-| `evolve-design-system` | web | partly in `implement-feature` | new: change DTCG tokens or primitives with contrast checks and visual baselines |
+| `evolve-design-system` | web | partly in `implement-feature` | **not built** (section 2a): design-system rules stay in `implement-feature` step 3 and `docs/design-system.md` |
 | `change-content` | sites | partly | new: copy and facts from config only; tú rules; no invented claims; invariants test; owner approval list (PV-D7) |
-| `animate-scene` | portfolio, pequeverso | no | new: the 3D starfield within budgets: desktop-only mount rule, reduced motion, static fallback, `check:scene` |
-| `measure-conversion` (extra) | pequeverso | no | new: event taxonomy change, consent class, schema and test; never emits `InitiateCheckout` or `Purchase` |
+| `animate-scene` | portfolio, pequeverso | partly in `implement-feature` | **not built** (section 2a): step 4 of `implement-feature` and `check:scene` cover it |
+| `measure-conversion` (extra) | pequeverso | no | **not built, intentionally** (section 2a): OD-81, no conversion work |
 | `specify-feature`, `change-assistant` | extra | yes | keep |
+
+### 2a. Decisions on the six catalog gaps (2026-12-08, M6-3 follow-up)
+
+The names below were planned but are not separate skills. Each was decided with repository evidence
+(`git log --since=2026-11-01`, files, owner decisions), not by omission. A skill earns its place when it
+carries a procedure that is not already in an existing skill or a document and that recurs.
+
+| Name | Decision | Evidence and reason |
+|---|---|---|
+| `implement-task` | Not built | `implement-feature` (v1.0.0, has evals) already is the implementation procedure. The roadmap-item-to-PR flow is `resume-refactor` plus `review-change` plus the worktree rules in `AGENTS.md`. A rename would also churn every reference and gain no behaviour. |
+| `verify-release` | Rewritten in place | The need was real: `prepare-delivery` still described the manual Deploy workflow. It now follows `docs/deployment.md` (release PR, Hostinger autodeploy of `main`, `release.yml`, `post-deploy-verify.yml`, `build-info.json`, revert-based rollback). The original name stays because `tests/unit/skills.test.ts` and ADR-0009 use it; `verify-release` is the catalog alias. |
+| `audit-visual` | Built | `visual.spec.ts`, the `visual` project set, the pinned-image regeneration procedure and the width and engine sweeps (`responsive.spec.ts`, the `@xengine` journeys) are a recurring procedure with a sharp failure mode (baselines regenerated on a host with different fonts) that lived only in `docs/development.md`. |
+| `evolve-design-system` | Not built | Tokens and primitives are covered by `implement-feature` step 3, `docs/design-system.md` and the design-lint ratchet. The repository is a showcase (OD-81) and the design system is stable; no task needs a second entry point. Revisit if a token or primitive rewrite is scheduled. |
+| `animate-scene` | Not built | The scene has a `check:scene` budget, a static fallback and a desktop-only mount rule, all stated in `implement-feature` step 4 and enforced by tests. A separate skill would duplicate those lines. Revisit with the next scene change. |
+| `measure-conversion` | Not built, intentionally | OD-81 makes this a showcase: there is no conversion work to guide. The tracking guardrails (no `InitiateCheckout` or `Purchase`, consent class before any pixel) are in `docs/tracking.md`, `implement-feature` step 6 and the PR checklist in `CONTRIBUTING.md`. |
+
+`npm run check:skills` and the standards repository `check_skills.py` (v1.0.0 and v1.1.1) both pass on the 13 skills.
 
 Format rules (ecosystem 15.5): description starts "Use when ..." and states "Not for ..."; body at most 120 lines; checklist, exact commands, output template, verify then fix then re-verify loop; references one level deep; allowed tools listed; `metadata: {owner, last-reviewed, version}`; no secrets or network calls.
 

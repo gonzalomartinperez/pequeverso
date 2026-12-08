@@ -8,6 +8,7 @@ import { createHash } from "node:crypto";
 import {
   closeSync,
   constants,
+  type Dirent,
   existsSync,
   fstatSync,
   lstatSync,
@@ -121,14 +122,7 @@ export function safeMember(value: unknown): string {
   }
   return value;
 }
-export function requireBinding(actual: unknown, expected: Binding): void {
-  const found = object(actual, Object.keys(expected));
-  if (
-    Object.keys(expected).length !== 7 ||
-    expected.repository !== "gonzalomartinperez/pequeverso"
-  ) {
-    throw new Error("Invalid expected producer");
-  }
+function requireExpectedIdentities(expected: Binding): void {
   for (const key of ["source_sha", "workflow_sha"] as const) {
     if (!/^[0-9a-f]{40}$/.test(expected[key])) throw new Error("Invalid source identity");
   }
@@ -138,6 +132,19 @@ export function requireBinding(actual: unknown, expected: Binding): void {
   for (const key of ["run_id", "run_attempt"] as const) {
     if (!/^[1-9][0-9]{0,19}$/.test(expected[key])) throw new Error("Invalid run identity");
   }
+}
+function requireExpectedShape(expected: Binding): void {
+  if (
+    Object.keys(expected).length !== 7 ||
+    expected.repository !== "gonzalomartinperez/pequeverso"
+  ) {
+    throw new Error("Invalid expected producer");
+  }
+  requireExpectedIdentities(expected);
+}
+export function requireBinding(actual: unknown, expected: Binding): void {
+  const found = object(actual, Object.keys(expected));
+  requireExpectedShape(expected);
   for (const key of Object.keys(expected) as (keyof Binding)[]) {
     if (found[key] !== expected[key]) throw new Error("Artifact producer/input mismatch");
   }
@@ -276,35 +283,40 @@ function readRegular(path: string, maximum: number): Buffer {
     closeSync(fd);
   }
 }
-export function payloadInventory(directory: string, shape: Variant = exportVariant): Member[] {
-  const files: Member[] = [];
-  let total = 0;
-  let directories = 0;
-  function visit(relative: string): void {
-    directories += 1;
-    if (directories > limits.files || relative.split("/").length > 32)
-      throw new Error("Directory inventory exceeds bounds");
-    const current = join(directory, relative);
-    const stat = lstatSync(current);
-    if (!stat.isDirectory() || stat.isSymbolicLink())
-      throw new Error("Linked or non-directory payload");
-    for (const entry of readdirSync(current, { withFileTypes: true }).sort((a, b) =>
-      a.name.localeCompare(b.name),
-    )) {
-      const path = safeMember(relative ? `${relative}/${entry.name}` : entry.name);
-      if (entry.isDirectory()) visit(path);
-      else {
-        const bytes = readRegular(join(directory, path), limits.fileBytes);
-        total += bytes.length;
-        if (files.length >= limits.files || total > limits.totalBytes)
-          throw new Error("Payload exceeds bounds");
-        files.push({ path, size: bytes.length, sha256: digest(bytes) });
-      }
-    }
+type PayloadWalk = { files: Member[]; total: number; directories: number };
+
+function enterDirectory(directory: string, relative: string, walk: PayloadWalk): Dirent[] {
+  walk.directories += 1;
+  if (walk.directories > limits.files || relative.split("/").length > 32)
+    throw new Error("Directory inventory exceeds bounds");
+  const current = join(directory, relative);
+  const stat = lstatSync(current);
+  if (!stat.isDirectory() || stat.isSymbolicLink())
+    throw new Error("Linked or non-directory payload");
+  return readdirSync(current, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function addPayloadFile(directory: string, path: string, walk: PayloadWalk): void {
+  const bytes = readRegular(join(directory, path), limits.fileBytes);
+  walk.total += bytes.length;
+  if (walk.files.length >= limits.files || walk.total > limits.totalBytes)
+    throw new Error("Payload exceeds bounds");
+  walk.files.push({ path, size: bytes.length, sha256: digest(bytes) });
+}
+
+function visitPayload(directory: string, relative: string, walk: PayloadWalk): void {
+  for (const entry of enterDirectory(directory, relative, walk)) {
+    const path = safeMember(relative ? `${relative}/${entry.name}` : entry.name);
+    if (entry.isDirectory()) visitPayload(directory, path, walk);
+    else addPayloadFile(directory, path, walk);
   }
-  visit("");
-  requireMembers(files, shape);
-  return files;
+}
+
+export function payloadInventory(directory: string, shape: Variant = exportVariant): Member[] {
+  const walk: PayloadWalk = { files: [], total: 0, directories: 0 };
+  visitPayload(directory, "", walk);
+  requireMembers(walk.files, shape);
+  return walk.files;
 }
 /** Read-only quarantine validation; the caller creates out/ only after this succeeds. */
 export function validateOffArtifact(

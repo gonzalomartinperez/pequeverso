@@ -33,3 +33,34 @@ Repo documentation, code, commits, ADRs, skills: English. Public copy under `con
 ## 4. Enforcement
 
 One command, `npm run check`, equals the CI static and unit job and the pre-commit hook; AGENTS.md lists the same commands and a test greps backticked commands in AGENTS.md against `package.json`. Ratchets in `ratchets/` only tighten. Rule changes need an ADR and an ecosystem version bump; no lint suppression without an issue (`biome-ignore` comments carry an issue number, enforced by a unit test; the current ignores for `dangerouslySetInnerHTML` move into the single serializer).
+
+## 5. Engineering-standards adoption (M6)
+
+`standards.lock` pins this repository to engineering-standards `v1.0.0` (`1f33be46`, the same commit the
+workflows pin) and lists the byte-matched copies: `SECURITY.md`, `CODE_OF_CONDUCT.md`,
+`.github/PULL_REQUEST_TEMPLATE.md`, `.github/ISSUE_TEMPLATE/bug.yml` and `feature.yml`,
+`docs/master-plan/ecosystem.md` and `rubrics.md`. The check runs offline against a local checkout of
+the tag (read-only; `uv` supplies PyYAML for the Dependabot policy check):
+
+```bash
+git clone --shared <engineering-standards> "$ES" && git -C "$ES" checkout v1.0.0
+uv run --with pyyaml==6.0.3 python "$ES/tools/standards_drift.py" check --repo . --standards "$ES"
+```
+
+Result at adoption: 7 files, 0 problems, 1 warning (the Dependabot group is named `weekly-all`, the
+standard name is `weekly`).
+
+Intentional differences, kept out of the lock because the standard template cannot carry these facts:
+
+| File | Why it stays repo-specific |
+|---|---|
+| `SUPPORT.md` | Buyers are routed to `/soporte/` and the support mailbox; Hotmart owns payment, delivery and refunds. The standard text sends everything to GitHub issues. |
+| `.github/ISSUE_TEMPLATE/config.yml` | Keeps the store-support contact link next to the private security advisory link. |
+| `.github/ISSUE_TEMPLATE/task.yml` | The roadmap-task form has no standard equivalent. |
+| `.claude/hooks/guard-*.py` | Not adopted here: the guard hooks run from the owner's user-level agent profile. |
+
+What moved when the standard files replaced the local ones: the site-specific pull request checklist
+(Hotmart owns payment, `config/` owns facts, assistant disabled) is now in `CONTRIBUTING.md`; the threat
+model and security mailbox pointers are in `CONTRIBUTING.md` and `public/.well-known/security.txt`; the
+bug form lost the browser and viewport fields (ask for them in the report). The scheduled `drift`
+reusable workflow is not wired into CI yet: adding it means a `ci-gate` change that the lead owns.

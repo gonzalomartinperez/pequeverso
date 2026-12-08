@@ -102,7 +102,7 @@ test("metadata, description prefix, body length and review age are enforced", ()
   );
   found(
     broken((dir) =>
-      edit(path.join(dir, skillDir, "SKILL.md"), (t) => t.replace('"1.0.0"', '"one"')),
+      edit(path.join(dir, skillDir, "SKILL.md"), (t) => t.replace('"1.1.0"', '"one"')),
     ),
     "metadata needs owner, last-reviewed",
   );
@@ -486,7 +486,7 @@ test("several simultaneous defects come back in a fixed order", () => {
     mkdirSync(file("audit-accessibility"));
     writeFileSync(file("change-assistant"), "no frontmatter\n");
 
-    edit(file("prepare-delivery"), insertAfter('  version: "1.0.0"', '  version: "1.0.0"'));
+    edit(file("prepare-delivery"), insertAfter('  version: "1.1.0"', '  version: "1.1.0"'));
     edit(file("review-change"), (t) => `${t}\nTODO later\n`);
     const twin = readFileSync(file("implement-feature"), "utf8").match(/^description: .*$/m);
     edit(file("specify-feature"), (t) => t.replace(/^description: .*$/m, twin?.[0] ?? ""));
