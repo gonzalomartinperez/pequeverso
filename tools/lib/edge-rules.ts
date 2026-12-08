@@ -161,7 +161,9 @@ export function applyCspMode(headers: HeaderRule[], mode: string | undefined): H
   }));
 }
 
-export function validateEdgeRules(rules: EdgeRules): void {
+type Redirect = EdgeRules["redirects"][number];
+
+function validateRuleIds(rules: EdgeRules): void {
   const ids = new Set<string>();
   for (const rule of [...rules.redirects, ...rules.headers]) {
     if (!rule.id || ids.has(rule.id))
@@ -170,24 +172,34 @@ export function validateEdgeRules(rules: EdgeRules): void {
     if (!rule.source.startsWith("/"))
       throw new Error(`edge-rules: source must start with "/" (${rule.id})`);
   }
-  for (const rule of rules.redirects) {
-    if (rule.destinationEnv !== undefined) {
-      if (!CHECKOUT_ENV_PATTERN.test(rule.destinationEnv))
-        throw new Error(
-          `edge-rules: ${rule.id} destinationEnv must match NEXT_PUBLIC_CHECKOUT_URL_<PRODUCT>`,
-        );
-      if (rule.destination || rule.gone || rule.permanent !== false)
-        throw new Error(
-          `edge-rules: ${rule.id} (affiliate) must be temporary and have no destination/gone`,
-        );
-      continue;
-    }
-    if (!rule.gone && !rule.destination)
-      throw new Error(`edge-rules: redirect ${rule.id} needs a destination or gone:true`);
-    if (rule.destination?.startsWith(rule.source) && rule.source.endsWith("*")) {
-      throw new Error(`edge-rules: redirect ${rule.id} would loop`);
-    }
+}
+
+function validateAffiliateRedirect(rule: Redirect, destinationEnv: string): void {
+  if (!CHECKOUT_ENV_PATTERN.test(destinationEnv))
+    throw new Error(
+      `edge-rules: ${rule.id} destinationEnv must match NEXT_PUBLIC_CHECKOUT_URL_<PRODUCT>`,
+    );
+  if (rule.destination || rule.gone || rule.permanent !== false)
+    throw new Error(
+      `edge-rules: ${rule.id} (affiliate) must be temporary and have no destination/gone`,
+    );
+}
+
+function validateRedirect(rule: Redirect): void {
+  if (rule.destinationEnv !== undefined) {
+    validateAffiliateRedirect(rule, rule.destinationEnv);
+    return;
   }
+  if (!rule.gone && !rule.destination)
+    throw new Error(`edge-rules: redirect ${rule.id} needs a destination or gone:true`);
+  if (rule.destination?.startsWith(rule.source) && rule.source.endsWith("*")) {
+    throw new Error(`edge-rules: redirect ${rule.id} would loop`);
+  }
+}
+
+export function validateEdgeRules(rules: EdgeRules): void {
+  validateRuleIds(rules);
+  for (const rule of rules.redirects) validateRedirect(rule);
 }
 
 /** Next.js redirects() shape. */
