@@ -70,7 +70,7 @@ export function Header({ nav = [], cta, subtitle, overlay = false, products = fa
       <div
         data-slot="header-pill"
         className={cn(
-          "on-light pv-header-pill glass pointer-events-auto relative mx-auto mt-2.5 flex min-h-15 w-[min(calc(var(--page-max)+1.5rem),100%-1rem)] flex-wrap items-center gap-2 rounded-[1.875rem] py-1 pr-2 pl-2 shadow-md ring-1 ring-navy/8 transition-all duration-(--duration) ease-out sm:w-[min(calc(var(--page-max)+1.5rem),100%-1.5rem)] sm:gap-3 sm:pl-3",
+          "on-light pv-header-pill glass pointer-events-auto relative mx-auto mt-2.5 flex min-h-15 w-[min(calc(var(--page-max)+1.5rem),100%-1rem)] flex-wrap items-center gap-2 rounded-[1.875rem] py-1 pr-2 pl-2 shadow-md ring-1 ring-navy/8 sm:w-[min(calc(var(--page-max)+1.5rem),100%-1.5rem)] sm:gap-3 sm:pl-3",
           // Condensed once the header is stuck (Chromium scroll-state queries; elsewhere it stays roomy).
           "[@container_scroll-state(stuck:top)]:mt-2 [@container_scroll-state(stuck:top)]:min-h-14 [@container_scroll-state(stuck:top)]:bg-white/86",
         )}

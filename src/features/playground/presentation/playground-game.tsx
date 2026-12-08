@@ -196,7 +196,7 @@ export function PlaygroundGame({ words, pages, title, hint, doneLabel }: Props) 
                 // biome-ignore lint/suspicious/noArrayIndexKey: one pill per syllable, fixed order #177
                 key={`${syllable}-${index}`}
                 className={cx(
-                  "h-1.5 rounded-full transition-all duration-(--duration) ease-out",
+                  "h-1.5 rounded-full",
                   index < placed ? "w-6 bg-teal" : "w-3 bg-navy/15",
                 )}
               />
