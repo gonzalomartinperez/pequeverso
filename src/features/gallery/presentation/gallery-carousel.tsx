@@ -43,8 +43,7 @@ type Props = {
 };
 
 /** Product-gallery stage: paper frame on a soft sky ground, the page contained (portrait or landscape). */
-const ZOOM =
-  "group/zoom relative block w-full cursor-zoom-in overflow-hidden rounded-lg border border-white bg-[linear-gradient(160deg,var(--pv-white),var(--pv-celeste))] p-0 [&_img]:aspect-[4/3] [&_img]:w-full [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-500 [&_img]:ease-out motion-safe:hover:[&_img]:scale-[1.025]";
+const ZOOM = "group/zoom pv-zoom";
 const ARROW =
   "pointer-events-auto grid size-11 cursor-pointer place-items-center rounded-full bg-white/95 text-navy shadow-md transition duration-(--duration-fast) ease-out hover:scale-105 hover:bg-white active:scale-95 sm:size-12 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100";
 const THUMB =
@@ -110,10 +109,7 @@ export function GalleryZoomButton({ label, children }: { label: string; children
       aria-label={label}
     >
       {children}
-      <span
-        className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-white/95 text-navy shadow-md transition-transform duration-(--duration-fast) ease-out group-hover/zoom:scale-110"
-        aria-hidden="true"
-      >
+      <span className="pv-zoom-icon" aria-hidden="true">
         <Maximize2 size={17} strokeWidth={2.4} />
       </span>
     </button>

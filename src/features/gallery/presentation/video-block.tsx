@@ -40,7 +40,7 @@ export function VideoBlock({
               data-reveal=""
               style={{ "--i": index } as CSSProperties}
             >
-              <figure className="group/video grid h-full grid-cols-1 items-center gap-4 rounded-xl bg-white/75 p-2.5 shadow-float border border-white transition duration-(--duration) ease-out cq-xs:grid-cols-[40%_minmax(0,1fr)] cq-sm:grid-cols-1 cq-sm:items-start cq-sm:gap-3 cq-sm:p-3 motion-safe:hover:-translate-y-1">
+              <figure className="group/video pv-video-card transition duration-(--duration) ease-out">
                 <div
                   className="relative isolate overflow-hidden rounded-lg bg-navy-deep [&_img]:block [&_img]:size-full [&_img]:object-cover [&_video]:block [&_video]:size-full [&_video]:object-cover"
                   style={{ aspectRatio: `${item.width} / ${item.height}` }}
