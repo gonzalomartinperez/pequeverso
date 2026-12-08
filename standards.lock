@@ -1,0 +1,42 @@
+{
+  "standards": {
+    "repository": "gonzalomartinperez/engineering-standards",
+    "tag": "v1.0.0",
+    "commit": "1f33be46bcb95f42f550f74608bc679cae5575ad"
+  },
+  "flow": "release",
+  "files": [
+    {
+      "path": "SECURITY.md",
+      "template": "templates/community/SECURITY.md"
+    },
+    {
+      "path": "CODE_OF_CONDUCT.md",
+      "template": "templates/community/CODE_OF_CONDUCT.md"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "template": "templates/github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug.yml",
+      "template": "templates/github/ISSUE_TEMPLATE/bug.yml"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature.yml",
+      "template": "templates/github/ISSUE_TEMPLATE/feature.yml"
+    },
+    {
+      "path": "docs/master-plan/ecosystem.md",
+      "template": "standard/ecosystem.md"
+    },
+    {
+      "path": "docs/master-plan/rubrics.md",
+      "template": "standard/rubrics.md"
+    }
+  ],
+  "checks": [
+    "dependabot-policy",
+    "workflow-pins"
+  ]
+}
