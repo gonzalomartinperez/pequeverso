@@ -1,0 +1,106 @@
+{
+  "skill": "audit-visual",
+  "runs_per_query": 3,
+  "queries": [
+    {
+      "query": "Make the buy button green",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Review the visual regression diffs from the nightly",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Turn on the assistant",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Add the Meta pixel to a new page",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Update the visual snapshots in the pinned image",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "Audit how the site looks at every width",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Add a testimonial",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Check the layout at 320 and 1920 px",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Redesign the hero section",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Screenshot the kit page with the consent banner open",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "Change the price of the kit",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Run Lighthouse and compare with the baseline",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Audit accessibility with axe and the keyboard",
+      "should_trigger": false,
+      "split": "validation"
+    },
+    {
+      "query": "Fix the contrast of the footer links",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Run the visual spec and look at the changed PNGs",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Compare the hero screenshots in Chromium, Firefox and WebKit",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Is the 404 page rendered correctly at 390 px",
+      "should_trigger": true,
+      "split": "train"
+    },
+    {
+      "query": "Do the visual baselines need regenerating after this change",
+      "should_trigger": true,
+      "split": "validation"
+    },
+    {
+      "query": "Bump the Playwright version",
+      "should_trigger": false,
+      "split": "train"
+    },
+    {
+      "query": "Does the page overflow horizontally on a phone",
+      "should_trigger": true,
+      "split": "train"
+    }
+  ]
+}
