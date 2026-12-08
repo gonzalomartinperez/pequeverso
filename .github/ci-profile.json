@@ -12,7 +12,8 @@
         "LICENSE-CONTENT.md",
         ".worktreeinclude",
         ".editorconfig",
-        ".git-blame-ignore-revs"
+        ".git-blame-ignore-revs",
+        "standards.lock"
       ],
       "adds": ["docs"],
       "budgetP50Minutes": 2,
