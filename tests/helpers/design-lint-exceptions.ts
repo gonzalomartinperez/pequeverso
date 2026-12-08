@@ -437,12 +437,7 @@ export const LEGACY_EXCEPTIONS: Record<string, LegacyRule> = {
     },
   },
   "transition-all": {
-    reason:
-      "Legacy motion (animates colour, layout and painted effects); behaviour is preserved until the M5 design build.",
-    files: {
-      "src/features/gallery/presentation/gallery-carousel.tsx": ["before:transition-all"],
-      "src/features/playground/presentation/playground-game.tsx": ["transition-all"],
-      "src/shell/site-header.tsx": ["transition-all"],
-    },
+    reason: "Retired: no file freezes transition-all any more; the rule has no legacy exceptions.",
+    files: {},
   },
 };
