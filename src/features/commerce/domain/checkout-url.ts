@@ -17,17 +17,16 @@ export function buildCheckoutUrl(
   if (!base) return "";
   const url = new URL(base);
   const incoming = new URLSearchParams(pageSearch);
-  setAllowed(url, incoming.entries());
-  setAllowed(url, Object.entries(extra));
-  return url.toString();
-}
-
-/** Copies the non-empty, allowlisted params the URL does not already carry; `sck` is capped at 30. */
-function setAllowed(url: URL, entries: Iterable<[string, string]>): void {
-  for (const [key, value] of entries) {
+  for (const [key, value] of incoming.entries()) {
+    if (!value) continue;
+    if (isAllowedParam(key) && !url.searchParams.has(key))
+      url.searchParams.set(key, key.toLowerCase() === "sck" ? value.slice(0, 30) : value);
+  }
+  for (const [key, value] of Object.entries(extra)) {
     if (value && isAllowedParam(key) && !url.searchParams.has(key))
       url.searchParams.set(key, key.toLowerCase() === "sck" ? value.slice(0, 30) : value);
   }
+  return url.toString();
 }
 
 export function isAllowedParam(key: string): boolean {

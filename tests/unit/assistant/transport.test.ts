@@ -264,4 +264,36 @@ describe("HTTP transport", () => {
       { code: "protocol" },
     );
   });
+
+  const sendWith = async (body: Response) => {
+    const transport = createHttpTransport("", async (input) =>
+      String(input).endsWith("/session") ? json(session) : body,
+    );
+    await transport.openSession(new AbortController().signal, "es");
+    return transport.send(
+      { content: "x", page: null, key: "key-000001", locale: "es" },
+      new AbortController().signal,
+      () => {},
+    );
+  };
+
+  it("maps a malformed event stream to a protocol error", async () => {
+    await assert.rejects(sendWith(sse("event: message.delta\ndata: {not json}\n\n")), {
+      code: "protocol",
+    });
+  });
+
+  it("maps a stream that dies mid-read to a retryable network error", async () => {
+    const dying = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.error(new Error("connection reset"));
+      },
+    });
+    await assert.rejects(
+      sendWith(
+        new Response(dying, { status: 200, headers: { "content-type": "text/event-stream" } }),
+      ),
+      { code: "network", retryable: true },
+    );
+  });
 });
