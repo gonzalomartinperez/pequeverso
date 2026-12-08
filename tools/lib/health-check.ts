@@ -7,6 +7,13 @@ export type HealthVerdict = { status: "pass" | "warn" | "fail"; detail: string }
  * `pass` only for 200, `ready: true`, a real revision (equal to `expectedSha` when given) and
  * `no-store`. A 404 is a `warn`: the revision serving production predates the endpoint.
  */
+function revisionProblem(revision: string, expectedSha: string | undefined): string[] {
+  if (!revision || revision === "unknown") return ["no revision"];
+  if (expectedSha && revision !== expectedSha)
+    return [`revision ${revision} != expected ${expectedSha}`];
+  return [];
+}
+
 export function judgeHealth(probe: HealthProbe, expectedSha?: string): HealthVerdict {
   const body = (typeof probe.body === "object" && probe.body !== null ? probe.body : {}) as {
     ready?: unknown;
@@ -16,9 +23,7 @@ export function judgeHealth(probe: HealthProbe, expectedSha?: string): HealthVer
   const problems: string[] = [];
   if (probe.status !== 200) problems.push(`status ${probe.status}`);
   if (body.ready !== true) problems.push(`ready=${String(body.ready)}`);
-  if (!revision || revision === "unknown") problems.push("no revision");
-  else if (expectedSha && revision !== expectedSha)
-    problems.push(`revision ${revision} != expected ${expectedSha}`);
+  problems.push(...revisionProblem(revision, expectedSha));
   if (!/no-store/.test(probe.cacheControl))
     problems.push(`cache-control=${probe.cacheControl || "none"}`);
   if (problems.length === 0)
