@@ -16,7 +16,7 @@ may only fall. `measuredAt`, `commit` and `source` say where the baseline comes 
   A ratchet with a `mode` must set `calibrated: true` (values taken from real CI runs, not
   placeholders) once it enforces, and a unit test fails otherwise. Postponing `expires`, going
   enforce to warn or withdrawing `calibrated` counts as loosening.
-- Baselines today: `interaction` (frame time, LoAF and INP proxy; `mode` and `expires` are in the file, see docs/development.md), `mutation` (M2-3, scoped modules, no collector in the scorecard yet), `coverage`, `diff-coverage` (changed-line floor per PR, `tools/ci/diff-coverage.ts`), `bundle`, `lighthouse` (live, mobile), `lighthouse-lab` (production-config export, CI gate `tools/lhci-assert.ts`), `a11y`, `design-lint` (legacy counts of the design lint), `ci-duration` (wall-clock ceilings of `ci.yml` from the run history, refreshed by hand, no collector), `repo-size` and
+- Baselines today: `interaction` (frame time, LoAF and INP proxy; `mode` and `expires` are in the file, see docs/development.md), `mutation` (M2-3, scoped modules, no collector in the scorecard yet), `coverage`, `diff-coverage` (changed-line floor per PR, `tools/ci/diff-coverage.ts`), `bundle`, `lighthouse` (live, mobile), `lighthouse-lab` (production-config export, CI gate `tools/lhci-assert.ts`), `guard` (D1: violations of the architecture guards, collected by `tools/scorecard/guard.ts`, ceiling 0), `a11y`, `design-lint` (legacy counts of the design lint), `ci-duration` (wall-clock ceilings of `ci.yml` from the run history, refreshed by hand, no collector), `repo-size` and
   `complexity` (enforced by `tests/unit/complexity.test.ts`, M4-3). The plan adds more files as their gates land (`scorecard-axes`, ...); the nightly scorecard (M2-9) compares measurements with
   these baselines.
 
@@ -28,7 +28,7 @@ may only fall. `measuredAt`, `commit` and `source` say where the baseline comes 
 rounded; the baselines are rounded values, so a run within rounding of a baseline can read as a
 regression). Inputs: `coverage/lcov.info` (`coverage`), `bundle.json` from
 `node tools/check-bundle-budget.ts --json` (`bundle`), `.lighthouseci/` (`lighthouse`, median over
-all runs per URL and metric) and repo size from `git ls-files` (`repo-size`). `a11y` and `complexity`
+all runs per URL and metric), repo size from `git ls-files` (`repo-size`) and the architecture guard violations counted from the source tree (`guard`, the D1 input). `a11y` and `complexity`
 have no collector yet. Anything not measured is `missing` (never pass); an absent or malformed input
 is recorded with a reason under `inputProblems`. `--need` makes missing values of the listed
 metrics fail the run. `scorecard.json` lists per metric the baseline, the measurement and the status,
@@ -37,7 +37,7 @@ and per axis (D*, P*, C*) which metrics feed it (an axis with an absent or empty
 
 The nightly `scorecard` job produces coverage, bundle and repo size itself and requires all three; it is a
 prerequisite of `Nightly required checks` (`tools/ci/acceptance.ts`), so a regression or an incomplete
-required input turns the nightly red. It binds only what the nightly collects: `lighthouse` (live-site
+required input turns the nightly red. It binds only what the nightly collects (`guard` is measured in the same run): `lighthouse` (live-site
 baselines against the local lab export, not comparable), `a11y`, `complexity`, `design-lint`,
 `interaction`, `lighthouse-lab`, `mutation` and `diff-coverage` stay `missing` by design because the
 nightly has no receipt for them (they run in PR CI or the weekly run, each with its own gate).

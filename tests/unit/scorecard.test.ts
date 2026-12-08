@@ -91,7 +91,9 @@ test("axes list their inputs; judgement axes are marked evaluator and not comput
   assert.equal(card.axes.D3?.status, "fail");
   assert.deepEqual(card.axes.D6?.inputs, ["bundle", "lighthouse"]);
   assert.equal(card.axes.P6?.status, "evaluator");
-  assert.equal(card.axes.D1?.status, "unmeasured");
+  assert.deepEqual(card.axes.D1?.inputs, ["guard"]);
+  assert.equal(card.axes.D1?.status, "missing");
+  assert.equal(card.axes.D4?.status, "unmeasured");
 });
 
 const lcovAtFloor = "SF:a.ts\nFNF:1\nFNH:1\nLF:100\nLH:95\nBRF:100\nBRH:88\nend_of_record\n";
@@ -269,6 +271,7 @@ test("the committed ratchets load and every one is compared", () => {
     "coverage",
     "design-lint",
     "diff-coverage",
+    "guard",
     "interaction",
     "lighthouse",
     "lighthouse-lab",

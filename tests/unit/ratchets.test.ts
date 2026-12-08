@@ -32,6 +32,7 @@ const required = [
   "coverage",
   "design-lint",
   "diff-coverage",
+  "guard",
   "interaction",
   "lighthouse",
   "lighthouse-lab",
