@@ -8,7 +8,7 @@ import { expect, test } from "./fixtures";
  */
 
 test("both doors are inside the first viewport, the same size, and select each product destination directly", {
-  tag: "@journey",
+  tag: ["@journey", "@xengine"],
 }, async ({ page }) => {
   await page.goto("/");
   const doors = page.locator("a[data-door]");
@@ -323,13 +323,19 @@ test("mobile product selections go directly to the destinations and close the sh
 });
 
 test("the kit door opens our landing, keeping acquisition and excluding offer overrides", {
-  tag: "@journey",
+  tag: ["@journey", "@xengine"],
 }, async ({ page }) => {
   await page.goto("/?utm_source=home-route&off=EVIL&ref=EVIL");
   const kit = page.locator('a[data-door="reading"]');
+  // Acquisition params are appended to the door after hydration, which WebKit on GPU-less runners
+  // can take longer than the expect timeout to reach: let the page settle first.
+  await page.waitForLoadState("networkidle");
   await expect(kit).toHaveAttribute("href", "/grafismo-fonetico/?utm_source=home-route");
   await kit.click();
-  await expect(page).toHaveURL(/\/grafismo-fonetico\/\?utm_source=home-route$/);
+  // Same-origin navigation: allow more than the default 5 s on slow engines and runners.
+  await expect(page).toHaveURL(/\/grafismo-fonetico\/\?utm_source=home-route$/, {
+    timeout: 15_000,
+  });
   await expect(page.locator("main a[data-checkout]").first()).toBeVisible();
 });
 

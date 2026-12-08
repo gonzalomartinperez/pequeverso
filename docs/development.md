@@ -125,7 +125,9 @@ npm run test:browser -- tests/browser/text-zoom.spec.ts --project=chromium-390 -
 ```
 
 Projects: `chromium-1440`, `chromium-768`, `chromium-390`, `reduced-motion`, plus targeted text-zoom
-`firefox-390` and `webkit-390` (PR set), and `iphone-15` (iPhone 15, WebKit, PR set): it runs only the
+`firefox-390` and `webkit-390` (PR set: the three engine-sensitive specs in full plus every test tagged
+`@xengine`: hub doors, kit door, kit CTA href to the Hotmart origin, FAQ toggle, age selector, consent banner
+and notice; the age selector skips itself on WebKit), and `iphone-15` (iPhone 15, WebKit, PR set): it runs only the
 tests tagged `@journey` (`{ tag: "@journey" }` on the core journeys: hub door to kit, checkout links and
 intent, upsell widget, consent, legal, 404, playground, gallery and age selector; the gallery and
 age-selector tests skip on WebKit, so in the PR set they run on Chromium only). Tag a new core
@@ -135,8 +137,8 @@ journey there; do not widen the iPhone project to whole specs. Quarantine a WebK
 full functional set on `iphone-15` and `pixel-7` (Chromium);
 `PW_SET=visual` uses `visual-chromium-390` / `visual-chromium-1440` for reference comparisons.
 
-Journey coverage (testing.md, "User journeys"): the FAQ and the sample download have no tagged test
-yet. The consent-banner journey runs only in builds with a pixel id (CI sets `E2E_EXPECT_CONSENT=1`;
+Journey coverage (testing.md, "User journeys"): the sample download has no tagged test yet (the FAQ toggle is
+tagged in `faq.spec.ts`). The consent-banner journey runs only in builds with a pixel id (CI sets `E2E_EXPECT_CONSENT=1`;
 locally it skips). The nightly browser job has a 45-minute timeout over eight shards; after the
 `iphone-15` and `pixel-7` profiles joined, check its duration on the first nightlies.
 
