@@ -1,0 +1,15 @@
+{
+  "$comment": "D1 architecture guard receipt (docs/master-plan/scorecard.md). `violations` counts what tests/unit/architecture.test.ts asserts to be empty: unresolved or malformed owned imports, source placement outside the documented topology, runtime import cycles and client-to-server or build-time-registry edges. The ceiling stays 0; any violation is a regression.",
+  "metric": "guard",
+  "measuredAt": "2026-12-08",
+  "commit": "aed9dea",
+  "source": "node tools/scorecard/run.ts (tools/scorecard/guard.ts over the helpers of tests/unit/architecture.test.ts)",
+  "values": [
+    {
+      "key": "violations",
+      "value": 0,
+      "unit": "violations",
+      "direction": "max"
+    }
+  ]
+}
