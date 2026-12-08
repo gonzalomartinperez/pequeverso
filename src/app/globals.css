@@ -493,6 +493,93 @@
     }
   }
 
+  /* Gallery stage button and its zoom badge (src/features/gallery/presentation/gallery-carousel.tsx). */
+  .pv-zoom {
+    position: relative;
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+    overflow: hidden;
+    border: 1px solid var(--pv-white);
+    border-radius: var(--pv-radius-lg);
+    background-image: linear-gradient(160deg, var(--pv-white), var(--pv-celeste));
+    padding: 0;
+  }
+
+  .pv-zoom img {
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    object-fit: contain;
+    transition-property: transform, translate, scale, rotate;
+    transition-duration: 500ms;
+    transition-timing-function: var(--pv-ease-out);
+  }
+
+  .pv-zoom-icon {
+    position: absolute;
+    right: calc(var(--spacing) * 3);
+    bottom: calc(var(--spacing) * 3);
+    display: grid;
+    place-items: center;
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+    border-radius: calc(infinity * 1px);
+    background-color: color-mix(in oklab, var(--pv-white) 95%, transparent);
+    color: var(--pv-navy);
+    box-shadow: var(--pv-shadow-md);
+    transition-property: transform, translate, scale, rotate;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--pv-ease-out);
+  }
+
+  @media (hover: hover) {
+    .pv-zoom:hover .pv-zoom-icon {
+      scale: 110%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .pv-zoom:hover img {
+      scale: 1.025;
+    }
+  }
+
+  /* Video card (src/features/gallery/presentation/video-block.tsx); its `transition` stays a class
+     (design-lint legacy exceptions are per class string). */
+  .pv-video-card {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+    height: 100%;
+    border: 1px solid var(--pv-white);
+    border-radius: var(--pv-radius-xl);
+    background-color: color-mix(in oklab, var(--pv-white) 75%, transparent);
+    padding: calc(var(--spacing) * 2.5);
+    box-shadow: var(--pv-shadow-float);
+  }
+
+  @container (width >= 16rem) {
+    .pv-video-card {
+      grid-template-columns: 40% minmax(0, 1fr);
+    }
+  }
+
+  @container (width >= 40rem) {
+    .pv-video-card {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      align-items: flex-start;
+      gap: calc(var(--spacing) * 3);
+      padding: calc(var(--spacing) * 3);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .pv-video-card:hover {
+      translate: 0 calc(var(--spacing) * -1);
+    }
+  }
+
   /* First focusable element of every page (src/shared/navigation/skip-link.tsx). */
   .pv-skip-link {
     position: absolute;
