@@ -46,7 +46,18 @@ async function tlsDays(): Promise<void> {
 /** Last day production may still serve the report-only CSP (ADR-0014); bump only with the M7 date. */
 const CSP_ENFORCED_FROM = "2026-11-28";
 
-function recordCsp(h: Headers): void {
+async function headers(): Promise<void> {
+  const html = await get("/");
+  const h = html.headers;
+  const missing: Array<[string, RegExp]> = (
+    [
+      ["strict-transport-security", /max-age=\d+/],
+      ["x-content-type-options", /^nosniff$/],
+      ["referrer-policy", /./],
+      ["x-frame-options", /./],
+      ["cache-control", /no-cache/],
+    ] satisfies Array<[string, RegExp]>
+  ).filter(([name, re]) => !re.test(h.get(name) || ""));
   // Hostinger adds its own `content-security-policy: upgrade-insecure-requests`, so any CSP header
   // is not proof: the site policy must carry `default-src 'self'`. Production still serves the old
   // report-only policy until M7 (ADR-0014), so until CSP_ENFORCED_FROM the report-only form is a
@@ -64,21 +75,6 @@ function recordCsp(h: Headers): void {
         ? `report-only only (accepted until ${CSP_ENFORCED_FROM}, the M7 deploy)`
         : "no site policy with default-src 'self'",
   );
-}
-
-async function headers(): Promise<void> {
-  const html = await get("/");
-  const h = html.headers;
-  const missing: Array<[string, RegExp]> = (
-    [
-      ["strict-transport-security", /max-age=\d+/],
-      ["x-content-type-options", /^nosniff$/],
-      ["referrer-policy", /./],
-      ["x-frame-options", /./],
-      ["cache-control", /no-cache/],
-    ] satisfies Array<[string, RegExp]>
-  ).filter(([name, re]) => !re.test(h.get(name) || ""));
-  recordCsp(h);
   record(
     "Headers on /",
     missing.length ? "fail" : "pass",

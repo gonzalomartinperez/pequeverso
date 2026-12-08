@@ -190,49 +190,6 @@ function paramsHash(sourceSha: string, params: unknown): string {
 // ---------------------------------------------------------------------------
 // --check: manifest vs disk, no external sources needed (runs in CI).
 // ---------------------------------------------------------------------------
-function outputProblems(id: string, out: OutputRecord, abs: string, size: number): string[] {
-  const problems: string[] = [];
-  if (size !== out.bytes)
-    problems.push(`${id}: ${out.file} is ${size} bytes, manifest says ${out.bytes}`);
-  if (sha256File(abs) !== out.sha256)
-    problems.push(`${id}: ${out.file} sha256 differs from manifest`);
-  if (size > MAX_FILE_BYTES) problems.push(`${id}: ${out.file} exceeds 5 MB`);
-  return problems;
-}
-
-function checkOutput(
-  item: ManifestItem,
-  out: OutputRecord,
-  declared: Map<string, string>,
-  errors: string[],
-): number {
-  const abs = resolve(repoRoot, out.file);
-  if (declared.has(out.file)) errors.push(`${item.id}: duplicate output ${out.file}`);
-  declared.set(out.file, item.id);
-  if (!existsSync(abs)) {
-    errors.push(`${item.id}: missing ${out.file}`);
-    return 0;
-  }
-  const stat = statSync(abs);
-  errors.push(...outputProblems(item.id, out, abs, stat.size));
-  return out.file.startsWith("public/media/") ? stat.size : 0;
-}
-
-function checkVideo(item: ManifestItem, errors: string[]): void {
-  const mp4 = item.outputs.find((o) => o.format === "mp4");
-  if (!mp4) errors.push(`${item.id}: video without mp4 output`);
-  else if (mp4.bytes > MAX_VIDEO_BYTES) errors.push(`${item.id}: mp4 exceeds ${MAX_VIDEO_MB}`);
-  if (!item.outputs.some((o) => o.format === "webp"))
-    errors.push(`${item.id}: video without poster`);
-}
-
-function orphanProblems(declared: Map<string, string>): string[] {
-  return walk(mediaDir)
-    .map((file) => relRepo(file))
-    .filter((rel) => !declared.has(rel))
-    .map((rel) => `orphan file not in manifest: ${rel}`);
-}
-
 function checkManifest(): void {
   if (!existsSync(manifestPath)) fail("media/manifest.json is missing; run the build first");
   const manifest = readJson<Manifest>(manifestPath);
@@ -240,10 +197,34 @@ function checkManifest(): void {
   const declared = new Map<string, string>();
   let total = 0;
   for (const item of manifest.items) {
-    for (const out of item.outputs) total += checkOutput(item, out, declared, errors);
-    if (item.kind === "video") checkVideo(item, errors);
+    for (const out of item.outputs) {
+      const abs = resolve(repoRoot, out.file);
+      if (declared.has(out.file)) errors.push(`${item.id}: duplicate output ${out.file}`);
+      declared.set(out.file, item.id);
+      if (!existsSync(abs)) {
+        errors.push(`${item.id}: missing ${out.file}`);
+        continue;
+      }
+      const stat = statSync(abs);
+      if (stat.size !== out.bytes)
+        errors.push(`${item.id}: ${out.file} is ${stat.size} bytes, manifest says ${out.bytes}`);
+      if (sha256File(abs) !== out.sha256)
+        errors.push(`${item.id}: ${out.file} sha256 differs from manifest`);
+      if (stat.size > MAX_FILE_BYTES) errors.push(`${item.id}: ${out.file} exceeds 5 MB`);
+      if (out.file.startsWith("public/media/")) total += stat.size;
+    }
+    if (item.kind === "video") {
+      const mp4 = item.outputs.find((o) => o.format === "mp4");
+      if (!mp4) errors.push(`${item.id}: video without mp4 output`);
+      else if (mp4.bytes > MAX_VIDEO_BYTES) errors.push(`${item.id}: mp4 exceeds ${MAX_VIDEO_MB}`);
+      if (!item.outputs.some((o) => o.format === "webp"))
+        errors.push(`${item.id}: video without poster`);
+    }
   }
-  errors.push(...orphanProblems(declared));
+  for (const file of walk(mediaDir)) {
+    const rel = relRepo(file);
+    if (!declared.has(rel)) errors.push(`orphan file not in manifest: ${rel}`);
+  }
   if (total > MAX_TOTAL_BYTES)
     errors.push(`public/media total ${mb(total)} exceeds ${mb(MAX_TOTAL_BYTES)}`);
   log(
@@ -885,9 +866,14 @@ async function buildItem(item: SourceItem): Promise<ManifestItem> {
   return record;
 }
 
-async function buildAllItems(previousById: Map<string, ManifestItem>): Promise<ManifestItem[]> {
+async function main(): Promise<void> {
+  const previous: Manifest = existsSync(manifestPath)
+    ? readJson<Manifest>(manifestPath)
+    : { items: [] };
+  const previousById = new Map(previous.items.map((i) => [i.id, i]));
   const ids = new Set<string>();
   const items: ManifestItem[] = [];
+  const started = Date.now();
   for (const item of sources.items) {
     if (ids.has(item.id)) fail(`duplicate id ${item.id}`);
     ids.add(item.id);
@@ -904,25 +890,6 @@ async function buildAllItems(previousById: Map<string, ManifestItem>): Promise<M
     );
     items.push(record);
   }
-  return items;
-}
-
-function pruneUndeclared(declared: Set<string>): void {
-  for (const file of walk(mediaDir)) {
-    const rel = relRepo(file);
-    if (declared.has(rel)) continue;
-    rmSync(file);
-    log(`  pruned ${rel}`);
-  }
-}
-
-async function main(): Promise<void> {
-  const previous: Manifest = existsSync(manifestPath)
-    ? readJson<Manifest>(manifestPath)
-    : { items: [] };
-  const previousById = new Map(previous.items.map((i) => [i.id, i]));
-  const started = Date.now();
-  const items = await buildAllItems(previousById);
   if (ONLY && items.length !== sources.items.length) {
     log(
       "note: partial build (--only) without previous records for the other ids; manifest is incomplete",
@@ -930,7 +897,15 @@ async function main(): Promise<void> {
   }
 
   const declared = new Set(items.flatMap((i) => i.outputs.map((o) => o.file)));
-  if (PRUNE && !ONLY) pruneUndeclared(declared);
+  if (PRUNE && !ONLY) {
+    for (const file of walk(mediaDir)) {
+      const rel = relRepo(file);
+      if (!declared.has(rel)) {
+        rmSync(file);
+        log(`  pruned ${rel}`);
+      }
+    }
+  }
 
   let total = 0;
   for (const file of walk(mediaDir)) total += statSync(file).size;

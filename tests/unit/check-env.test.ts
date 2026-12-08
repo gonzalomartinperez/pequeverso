@@ -56,3 +56,14 @@ test("a missing site URL and checkout are both required", () => {
   assert.match(result.stderr, /NEXT_PUBLIC_SITE_URL is required/);
   assert.match(result.stderr, /NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO is required/);
 });
+
+test("an invalid product analytics flag is reported", () => {
+  const result = check({ NEXT_PUBLIC_PRODUCT_ANALYTICS_ENABLED: "maybe" });
+  assert.equal(result.status, 1);
+  assert.ok(
+    result.stderr.includes(
+      "check-env: Product analytics requires a valid flag and bare API origin",
+    ),
+    result.stderr,
+  );
+});
