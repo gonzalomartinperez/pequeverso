@@ -36,12 +36,14 @@ function isHttpsUrl(value: string): boolean {
  * Variables every build needs. The repository ships no inline defaults for them: copy
  * `.env.example` to `.env.local` for a local build; hPanel and the workflows set them.
  */
-function validate(): string[] {
-  const errors: string[] = [];
+function siteUrlErrors(): string[] {
   const siteUrl = read("NEXT_PUBLIC_SITE_URL");
-  if (!siteUrl) errors.push("NEXT_PUBLIC_SITE_URL is required (https:// origin of the deployment)");
-  else if (!isHttpsUrl(siteUrl)) errors.push("NEXT_PUBLIC_SITE_URL must be an https:// origin");
+  if (!siteUrl) return ["NEXT_PUBLIC_SITE_URL is required (https:// origin of the deployment)"];
+  return isHttpsUrl(siteUrl) ? [] : ["NEXT_PUBLIC_SITE_URL must be an https:// origin"];
+}
 
+function checkoutErrors(): string[] {
+  const errors: string[] = [];
   const checkoutNames = [
     "NEXT_PUBLIC_CHECKOUT_URL_GRAFISMO_FONETICO",
     "NEXT_PUBLIC_CHECKOUT_URL",
@@ -56,37 +58,49 @@ function validate(): string[] {
     if (value && !value.startsWith(CHECKOUT_ORIGIN))
       errors.push(`${name} must start with ${CHECKOUT_ORIGIN}`);
   }
+  return errors;
+}
 
+function metaErrors(): string[] {
+  const errors: string[] = [];
   const pixel = read("NEXT_PUBLIC_META_PIXEL_ID");
   if (pixel && !/^\d{15,16}$/.test(pixel))
     errors.push("NEXT_PUBLIC_META_PIXEL_ID must be 15-16 digits");
-
   const token = process.env.META_CAPI_ACCESS_TOKEN;
   if (token !== undefined && token !== "" && (token.length < 32 || /\s/.test(token)))
     errors.push("META_CAPI_ACCESS_TOKEN must be at least 32 characters without whitespace");
+  return errors;
+}
 
-  for (const name of affiliateNames()) {
-    if (!isAffiliateUrl(read(name)))
-      errors.push(`${name} must be a plain https:// affiliate link (no spaces, quotes or $)`);
-  }
-
-  const assistant = assistantFlag();
-  if (!assistant.ok) errors.push(...assistant.errors);
-
-  const cspMode = read("CSP_MODE");
-  if (cspMode && cspMode !== "enforce" && cspMode !== "report-only")
-    errors.push('CSP_MODE must be empty, "enforce" or "report-only"');
-
+function analyticsErrors(): string[] {
   try {
     parseAnalyticsEnv({
       enabled: process.env.NEXT_PUBLIC_PRODUCT_ANALYTICS_ENABLED,
       apiOrigin: process.env.NEXT_PUBLIC_PRODUCT_ANALYTICS_API_ORIGIN,
       localTestBuild: process.env.PRODUCT_ANALYTICS_LOCAL_TEST_BUILD,
     });
+    return [];
   } catch {
-    errors.push("Product analytics requires a valid flag and bare API origin");
+    return ["Product analytics requires a valid flag and bare API origin"];
   }
-  return errors;
+}
+
+function validate(): string[] {
+  const cspMode = read("CSP_MODE");
+  const assistant = assistantFlag();
+  return [
+    ...siteUrlErrors(),
+    ...checkoutErrors(),
+    ...metaErrors(),
+    ...affiliateNames()
+      .filter((name) => !isAffiliateUrl(read(name)))
+      .map((name) => `${name} must be a plain https:// affiliate link (no spaces, quotes or $)`),
+    ...(assistant.ok ? [] : assistant.errors),
+    ...(cspMode && cspMode !== "enforce" && cspMode !== "report-only"
+      ? ['CSP_MODE must be empty, "enforce" or "report-only"']
+      : []),
+    ...analyticsErrors(),
+  ];
 }
 
 /** Affiliate redirect destinations that are set (config/edge-rules.json `destinationEnv`). */

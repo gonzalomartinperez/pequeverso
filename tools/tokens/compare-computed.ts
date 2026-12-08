@@ -11,7 +11,7 @@
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, type Page as PlaywrightPage } from "@playwright/test";
 
 const WIDTHS = [390, 1280];
 export const PROPERTIES = [
@@ -57,6 +57,56 @@ function routes(dir: string, rel = ""): string[] {
   });
 }
 
+/** Runs inside the page: must stay self-contained (no outer references). */
+function rootVars(): Record<string, string> {
+  const readRules = (sheet: CSSStyleSheet): CSSRule[] => {
+    try {
+      return [...sheet.cssRules];
+    } catch {
+      return []; // cross-origin sheet
+    }
+  };
+  const names = new Set<string>();
+  const addCustomProperties = (rule: CSSStyleRule): void => {
+    for (const n of rule.style) if (n.startsWith("--")) names.add(n);
+  };
+  const queue = [...document.styleSheets].flatMap(readRules);
+  for (const rule of queue) {
+    const isRoot = rule instanceof CSSStyleRule && rule.selectorText === ":root";
+    if (isRoot) addCustomProperties(rule as CSSStyleRule);
+    else if ("cssRules" in rule) queue.push(...(rule as CSSGroupingRule).cssRules);
+  }
+  const root = getComputedStyle(document.documentElement);
+  return Object.fromEntries([...names].sort().map((n) => [n, root.getPropertyValue(n).trim()]));
+}
+
+/** Runs inside the page: must stay self-contained (no outer references). */
+function elementStyles(properties: string[]): Record<string, Record<string, string>> {
+  const pathOf = (el: Element): string => {
+    const path: string[] = [];
+    for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
+      path.unshift(`${n.tagName}:${[...(n.parentElement?.children ?? [])].indexOf(n)}`);
+    }
+    return path.join(">");
+  };
+  const els: Record<string, Record<string, string>> = {};
+  const all = document.querySelectorAll(
+    "body *:not(next-route-announcer):not(next-route-announcer *)",
+  );
+  for (const el of all) {
+    const style = getComputedStyle(el) as unknown as Record<string, string>;
+    els[pathOf(el)] = Object.fromEntries(properties.map((p) => [p, style[p] ?? ""]));
+  }
+  return els;
+}
+
+async function snapshotPage(page: PlaywrightPage): Promise<Page> {
+  return {
+    vars: await page.evaluate(rootVars),
+    els: await page.evaluate(elementStyles, PROPERTIES),
+  };
+}
+
 async function capture(base: string, dir: string, out: string): Promise<void> {
   const browser = await chromium.launch();
   const result: Record<string, Page> = {};
@@ -69,39 +119,7 @@ async function capture(base: string, dir: string, out: string): Promise<void> {
       await page.goto(base + route, { waitUntil: "load" });
       await page.addStyleTag({ content: "*{animation:none!important;transition:none!important}" });
       await page.waitForTimeout(1500);
-      result[`${width}${route}`] = await page.evaluate((properties) => {
-        const root = getComputedStyle(document.documentElement);
-        const names = new Set<string>();
-        for (const sheet of document.styleSheets) {
-          const walk = (rules: CSSRuleList): void => {
-            for (const rule of rules) {
-              if (rule instanceof CSSStyleRule && rule.selectorText === ":root") {
-                for (const n of rule.style) if (n.startsWith("--")) names.add(n);
-              } else if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules);
-            }
-          };
-          try {
-            walk(sheet.cssRules);
-          } catch {
-            /* cross-origin sheet */
-          }
-        }
-        const vars: Record<string, string> = {};
-        for (const n of [...names].sort()) vars[n] = root.getPropertyValue(n).trim();
-        const els: Record<string, Record<string, string>> = {};
-        const all = document.querySelectorAll(
-          "body *:not(next-route-announcer):not(next-route-announcer *)",
-        );
-        for (const el of all) {
-          const path: string[] = [];
-          for (let n: Element | null = el; n && n !== document.body; n = n.parentElement) {
-            path.unshift(`${n.tagName}:${[...(n.parentElement?.children ?? [])].indexOf(n)}`);
-          }
-          const style = getComputedStyle(el) as unknown as Record<string, string>;
-          els[path.join(">")] = Object.fromEntries(properties.map((p) => [p, style[p] ?? ""]));
-        }
-        return { vars, els };
-      }, PROPERTIES);
+      result[`${width}${route}`] = await snapshotPage(page);
     }
     await page.close();
   }
